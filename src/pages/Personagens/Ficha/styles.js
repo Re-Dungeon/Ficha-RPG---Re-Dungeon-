@@ -4,12 +4,12 @@ import { MOBILE } from 'common/styles/breakpoints';
 
 // Imagens da ficha em WebP, já no tamanho de uso (~2x o exibido); antes eram
 // PNGs de 1 a 2 MB no imgur. O fundo e os selos Salvar/Excluir também são WebP.
-import planetaRedungeonImg from './assets/planeta-redungeon.webp';
 import molduraRetratoImg from './assets/moldura-retrato.webp';
 import estrelaAtributosPrincipalImg from './assets/estrela-atributos.webp';
 import gemaAtributoImg from './assets/gema-atributo.webp';
 
 const FUNDO_FICHA_IMG = 'https://i.imgur.com/Fs3D2wd.png';
+export const IMAGEM_PADRAO_PERSONAGEM = 'https://i.imgur.com/QoOgmSe.png';
 
 export const FichaWrapper = styled.div`
   flex: 1;
@@ -646,7 +646,7 @@ export const HeroRetratoImg = styled.img`
   width: ${({ $isPlaceholder }) => ($isPlaceholder ? '66%' : '85%')};
   height: ${({ $isPlaceholder }) => ($isPlaceholder ? '66%' : '86%')};
   transform: translate(-50%, -50%);
-  object-fit: cover;
+  object-fit: ${({ $isPlaceholder }) => ($isPlaceholder ? 'contain' : 'cover')};
   border-radius: 4px;
 `;
 
@@ -656,8 +656,6 @@ export const HeroRetratoMoldura = styled.div`
   background: url(${molduraRetratoImg}) center / contain no-repeat;
   pointer-events: none;
 `;
-
-export { planetaRedungeonImg };
 
 export const DialogHeaderRow = styled.div`
   display: flex;
