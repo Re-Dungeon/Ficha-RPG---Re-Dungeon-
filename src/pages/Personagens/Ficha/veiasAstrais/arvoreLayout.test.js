@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { calcularLayoutArvore } from './arvoreLayout';
+import { calcularLayoutArvore, projetarXYZ, DIAGONAL_Z } from './arvoreLayout';
 
 describe('calcularLayoutArvore', () => {
   it('posiciona uma árvore simples com profundidade crescente por parentIds', () => {
@@ -187,5 +187,108 @@ describe('calcularLayoutArvore', () => {
 
     expect(posicoes.get('bonusNivelBaixo').x).toBeGreaterThan(posicoes.get('preRequisitoA').x);
     expect(posicoes.get('bonusNivelBaixo').x).toBeGreaterThan(posicoes.get('preRequisitoB').x);
+  });
+
+  it('usa posicao.x e posicao.y como coordenadas uniformemente espaçadas', () => {
+    const nos = [
+      { id: 'a', parentIds: [], posicao: { x: 1, y: 1, z: 0 } },
+      { id: 'b', parentIds: [], posicao: { x: 2, y: 1, z: 0 } },
+      { id: 'c', parentIds: [], posicao: { x: 1, y: 2, z: 0 } },
+      { id: 'd', parentIds: [], posicao: { x: 2, y: 2, z: 0 } },
+    ];
+
+    const { posicoes } = calcularLayoutArvore(nos);
+
+    expect(posicoes.get('b').x).toBe(posicoes.get('a').x + 150);
+    expect(posicoes.get('c').y).toBe(posicoes.get('a').y + 110);
+    expect(posicoes.get('d').x).toBe(posicoes.get('b').x);
+    expect(posicoes.get('d').y).toBe(posicoes.get('c').y);
+  });
+
+  it('diferencia nós com X e Y iguais em Z diferentes sem alterar Z', () => {
+    const nos = [
+      { id: 'z0', parentIds: [], posicao: { x: 3, y: 4, z: 0 } },
+      { id: 'z2', parentIds: [], posicao: { x: 3, y: 4, z: 2 } },
+    ];
+
+    const { posicoes, zValores } = calcularLayoutArvore(nos);
+
+    expect(zValores).toEqual([0, 2]);
+    expect(posicoes.get('z0').z).toBe(0);
+    expect(posicoes.get('z2').z).toBe(2);
+    expect(posicoes.get('z0').x).not.toBe(posicoes.get('z2').x);
+  });
+
+  it('mantém registros antigos sem coordenadas em fallback separado e marcado', () => {
+    const nos = [
+      { id: 'coordenado', parentIds: [], posicao: { x: 1, y: 1, z: 0 } },
+      { id: 'antigo-a', parentIds: [], nivel: 1 },
+      { id: 'antigo-b', parentIds: ['antigo-a'], nivel: 2 },
+    ];
+
+    const { posicoes } = calcularLayoutArvore(nos);
+
+    expect(posicoes.get('antigo-a').semCoordenadas).toBe(true);
+    expect(posicoes.get('antigo-b').semCoordenadas).toBe(true);
+    expect(posicoes.get('coordenado').semCoordenadas).toBe(false);
+    expect(posicoes.get('antigo-a').x).not.toBe(posicoes.get('antigo-b').x);
+  });
+
+  it('preserva o ponto XYZ e expõe somente o deslocamento diagonal de Z no layout', () => {
+    const nos = [
+      { id: 'z0', parentIds: [], posicao: { x: 2, y: 3, z: 0 } },
+      { id: 'z1', parentIds: [], posicao: { x: 2, y: 3, z: 1 } },
+    ];
+
+    const { posicoes } = calcularLayoutArvore(nos);
+
+    expect(posicoes.get('z0').x).not.toBe(posicoes.get('z1').x);
+    expect(posicoes.get('z1').x).toBe(posicoes.get('z0').x + DIAGONAL_Z);
+    expect(posicoes.get('z1').y).toBe(posicoes.get('z0').y + DIAGONAL_Z);
+    expect(posicoes.get('z0').zOffset).toBe(0);
+    expect(posicoes.get('z1').zOffset).toBe(DIAGONAL_Z);
+  });
+});
+
+describe('projetarXYZ', () => {
+  it('Z = 0 não acrescenta deslocamento diagonal', () => {
+    expect(projetarXYZ(2, 3, 0, 2, 3)).toEqual({ x: 75, y: 55 });
+  });
+
+  it('Z positivo altera X e Y na mesma direção diagonal', () => {
+    const z0 = projetarXYZ(2, 3, 0, 2, 3);
+    const z2 = projetarXYZ(2, 3, 2, 2, 3);
+
+    expect(z2.x).toBe(z0.x + 2 * DIAGONAL_Z);
+    expect(z2.y).toBe(z0.y + 2 * DIAGONAL_Z);
+  });
+
+  it('Z negativo desloca em sentido diagonal oposto ao Z positivo', () => {
+    const positivo = projetarXYZ(2, 3, 2, 2, 3);
+    const negativo = projetarXYZ(2, 3, -2, 2, 3);
+
+    expect(positivo.x).toBeGreaterThan(negativo.x);
+    expect(positivo.y).toBeGreaterThan(negativo.y);
+    expect(positivo.x - negativo.x).toBe(4 * DIAGONAL_Z);
+    expect(positivo.y - negativo.y).toBe(4 * DIAGONAL_Z);
+  });
+
+  it('combina X, Y e Z em uma posição XYZ consistente', () => {
+    expect(projetarXYZ(3, 4, 2, 1, 2)).toEqual({
+      x: 75 + 2 * 150 + 2 * DIAGONAL_Z,
+      y: 55 + 2 * 110 + 2 * DIAGONAL_Z,
+    });
+  });
+
+  it('aplica Z diagonalmente no layout', () => {
+    const nos = [
+      { id: 'z0', parentIds: [], posicao: { x: 2, y: 3, z: 0 } },
+      { id: 'z1', parentIds: [], posicao: { x: 2, y: 3, z: 1 } },
+    ];
+
+    const { posicoes } = calcularLayoutArvore(nos);
+
+    expect(posicoes.get('z1').x).toBe(posicoes.get('z0').x + DIAGONAL_Z);
+    expect(posicoes.get('z1').y).toBe(posicoes.get('z0').y + DIAGONAL_Z);
   });
 });

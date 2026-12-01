@@ -130,7 +130,7 @@ const GerenciarAptidoesDialog = ({
                     <CheckIcon fontSize="inherit" />
                   </CatalogoCheckBadge>
                 )}
-                <CatalogoIcone src={item.linkImagem} alt="" />
+                {item.linkImagem && <CatalogoIcone src={item.linkImagem} alt="" />}
                 <CatalogoNome>{getNome(item)}</CatalogoNome>
               </CatalogoCard>
             );

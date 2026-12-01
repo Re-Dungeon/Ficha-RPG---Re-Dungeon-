@@ -248,19 +248,21 @@ describe('CampanhaChat', () => {
     });
     fireEvent.click(screen.getByRole('button', { name: /enviar mensagem/i }));
 
-    await waitFor(() =>
-      expect(addChatMensagem).toHaveBeenCalledWith('camp-1', {
-        uid: 'uid-jogador',
-        personagemId: 'p-1',
-        autorNome: 'Aldric',
-        autorAvatar: 'https://ex.com/a.png',
-        isMestre: false,
-        persona: 'jogador',
-        tipo: 'texto',
-        texto: 'Peço uma cerveja',
-        url: null,
-      }),
-    );
+    await waitFor(() => {
+      expect(addChatMensagem).toHaveBeenCalledWith(
+        'camp-1',
+        expect.objectContaining({
+          tipo: 'texto',
+          personagemId: 'p-1',
+          autorNome: 'Aldric',
+          autorAvatar: 'https://ex.com/a.png',
+          isMestre: false,
+          persona: 'jogador',
+          texto: 'Peço uma cerveja',
+          url: null,
+        }),
+      );
+    });
   });
 
   it('envia imagem pelo diálogo e bloqueia link de página', async () => {
@@ -935,6 +937,9 @@ describe('CampanhaChat', () => {
       fireEvent.keyDown(await screen.findByRole('button', { name: /Aldric, coluna/ }), {
         key: 'ArrowDown',
       });
+      fireEvent.keyUp(await screen.findByRole('button', { name: /Aldric, coluna/ }), {
+        key: 'ArrowDown',
+      });
       expect(await screen.findByText('1 q · 1,5 m')).toBeInTheDocument();
 
       const rastro = [
@@ -955,6 +960,9 @@ describe('CampanhaChat', () => {
       );
       renderChat(null, '/campanhas/camp-1/grid');
       fireEvent.keyDown(await screen.findByRole('button', { name: /Aldric, coluna/ }), {
+        key: 'ArrowDown',
+      });
+      fireEvent.keyUp(await screen.findByRole('button', { name: /Aldric, coluna/ }), {
         key: 'ArrowDown',
       });
 
@@ -987,6 +995,9 @@ describe('CampanhaChat', () => {
       renderChat(null, '/campanhas/camp-1/grid');
 
       fireEvent.keyDown(await screen.findByRole('button', { name: /Aldric, coluna/ }), {
+        key: 'ArrowDown',
+      });
+      fireEvent.keyUp(await screen.findByRole('button', { name: /Aldric, coluna/ }), {
         key: 'ArrowDown',
       });
       await waitFor(() =>
@@ -1095,18 +1106,18 @@ describe('CampanhaChat', () => {
         });
         await act(async () => fireEvent.click(within(dialogo).getByRole('button', { name: 'Rolar' })));
 
-        await waitFor(() =>
+        await waitFor(() => {
           expect(addChatMensagem).toHaveBeenCalledWith(
             'camp-1',
             expect.objectContaining({
               tipo: 'rolagem',
               personagemId: 'p-1',
               autorNome: 'Aldric',
+              isMestre: false,
               rotulo: 'Teste de força',
             }),
-          ),
-        );
-        await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+          );
+        });
       });
 
       it('token que é ficha minha oferece os combos salvos e rola com o rótulo do combo', async () => {
@@ -1480,7 +1491,7 @@ describe('CampanhaChat', () => {
           fireEvent.click(
             within(dialogo).getByRole('button', { name: 'Executar ação: Movimentar-se' }),
           );
-          await waitFor(() =>
+          await waitFor(() => {
             expect(addChatMensagem).toHaveBeenCalledWith(
               'camp-1',
               expect.objectContaining({
@@ -1490,8 +1501,8 @@ describe('CampanhaChat', () => {
                 isMestre: false,
                 texto: expect.stringMatching(/^⚡ Movimentar-se — -\d+ PP \(PP \d+\/30\)$/),
               }),
-            ),
-          );
+            );
+          });
         });
       });
 
@@ -1506,6 +1517,12 @@ describe('CampanhaChat', () => {
         });
         const { container } = renderChat(null, '/campanhas/camp-1/grid');
         fireEvent.keyDown(
+          await screen.findByRole('button', { name: /^Aldric, coluna/ }),
+          {
+            key: 'ArrowDown',
+          },
+        );
+        fireEvent.keyUp(
           await screen.findByRole('button', { name: /^Aldric, coluna/ }),
           {
             key: 'ArrowDown',

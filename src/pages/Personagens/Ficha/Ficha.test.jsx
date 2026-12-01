@@ -203,7 +203,7 @@ describe('Ficha — navegação no celular x desktop', () => {
     expect(await screen.findByText('Aba atributos')).toBeInTheDocument();
   });
 
-  it('faixa de status aparece nas outras abas, mas não em Atributos', async () => {
+  it('faixa de status aparece nas outras abas, mas não em Atributos nem em Veias Astrais', async () => {
     useIsMobile.mockReturnValue(false);
     getPersonagem.mockResolvedValue({
       id: 'p1',
@@ -214,6 +214,14 @@ describe('Ficha — navegação no celular x desktop', () => {
     });
     renderFicha();
     await screen.findByText('Aba atributos');
+    expect(screen.queryByTestId('faixa-pv')).not.toBeInTheDocument();
+
+    fireEvent.click(await screen.findByRole('tab', { name: 'Artes' }));
+    await screen.findByText('Aba arts');
+    expect(screen.getByTestId('faixa-pv')).toBeInTheDocument();
+
+    fireEvent.click(await screen.findByRole('tab', { name: 'Veias Astrais' }));
+    await screen.findByText('Aba veias');
     expect(screen.queryByTestId('faixa-pv')).not.toBeInTheDocument();
 
     fireEvent.click(await screen.findByRole('tab', { name: 'Artes' }));

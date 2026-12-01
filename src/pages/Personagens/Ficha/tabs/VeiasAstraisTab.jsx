@@ -14,7 +14,7 @@ import {
 } from 'common/utils/formulas';
 import { useSaving } from 'context/SavingContext';
 
-import ConstelacaoArvoreModal from '../veiasAstrais/ConstelacaoArvoreModal';
+import ConstelacaoArvoreView from '../veiasAstrais/ConstelacaoArvoreView';
 import { agruparVeiasPorDivindade, normalizarVeia } from '../veiasAstrais/constants';
 import DivindadeCard from '../veiasAstrais/DivindadeCard';
 import NucleoCentralModal from '../veiasAstrais/NucleoCentralModal';
@@ -126,71 +126,75 @@ const VeiasAstraisTab = ({ personagem, onSave }) => {
 
   return (
     <div>
-      <SectionTitle>Veias Astrais</SectionTitle>
+      {grupoAberto ? (
+        <ConstelacaoArvoreView
+          veias={grupoAberto.veias}
+          divindade={grupoAberto.divindade}
+          idsDesbloqueados={idsDesbloqueados}
+          pcDisponivel={pcDisponivel}
+          onVoltar={() => setDivindadeAbertaId(null)}
+          onFechar={() => setDivindadeAbertaId(null)}
+          onDesbloquear={handleDesbloquear}
+          onBloquear={handleBloquear}
+        />
+      ) : (
+        <>
+          <SectionTitle>Veias Astrais</SectionTitle>
 
-      <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap', marginTop: 16 }}>
-        <AtributoCardWrapper style={{ minWidth: 160 }}>
-          <CardTitle>Power Combat</CardTitle>
-          <CardTotal>{powerCombat}</CardTotal>
-        </AtributoCardWrapper>
-        <AtributoCardWrapper style={{ minWidth: 160 }}>
-          <CardTitle>PC Gasto</CardTitle>
-          <CardTotal>{pcGasto}</CardTotal>
-        </AtributoCardWrapper>
-        <AtributoCardWrapper style={{ minWidth: 160 }}>
-          <CardTitle>PC Disponível</CardTitle>
-          <CardTotal>{pcDisponivel}</CardTotal>
-        </AtributoCardWrapper>
-      </div>
+          <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap', marginTop: 16 }}>
+            <AtributoCardWrapper style={{ minWidth: 160 }}>
+              <CardTitle>Power Combat</CardTitle>
+              <CardTotal>{powerCombat}</CardTotal>
+            </AtributoCardWrapper>
+            <AtributoCardWrapper style={{ minWidth: 160 }}>
+              <CardTitle>PC Gasto</CardTitle>
+              <CardTotal>{pcGasto}</CardTotal>
+            </AtributoCardWrapper>
+            <AtributoCardWrapper style={{ minWidth: 160 }}>
+              <CardTitle>PC Disponível</CardTitle>
+              <CardTotal>{pcDisponivel}</CardTotal>
+            </AtributoCardWrapper>
+          </div>
 
-      <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', marginTop: 16 }}>
-        <Button variant="outlined" startIcon={<AutoAwesomeIcon />} onClick={() => setNucleoAberto(true)}>
-          Núcleo Central
-        </Button>
-        <Button
-          variant="outlined"
-          color="error"
-          startIcon={<LockIcon />}
-          disabled={idsDesbloqueados.length === 0}
-          onClick={() => setResetarAberto(true)}
-        >
-          Bloquear Todas as Veias
-        </Button>
-      </div>
+          <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', marginTop: 16 }}>
+            <Button variant="outlined" startIcon={<AutoAwesomeIcon />} onClick={() => setNucleoAberto(true)}>
+              Núcleo Central
+            </Button>
+            <Button
+              variant="outlined"
+              color="error"
+              startIcon={<LockIcon />}
+              disabled={idsDesbloqueados.length === 0}
+              onClick={() => setResetarAberto(true)}
+            >
+              Bloquear Todas as Veias
+            </Button>
+          </div>
 
-      {!personagem.universo && (
-        <StatusValueRow style={{ display: 'block', marginTop: 16 }}>
-          Selecione um Universo no menu lateral Info primeiro.
-        </StatusValueRow>
+          {!personagem.universo && (
+            <StatusValueRow style={{ display: 'block', marginTop: 16 }}>
+              Selecione um Universo no menu lateral Info primeiro.
+            </StatusValueRow>
+          )}
+
+          <DivindadeGrid>
+            {grupos.map(grupo => (
+              <DivindadeCard
+                key={grupo.divindadeId}
+                divindade={grupo.divindade}
+                veias={grupo.veias}
+                totalDesbloqueados={grupo.veias.filter(no => idsDesbloqueados.includes(no.id)).length}
+                onClick={() => setDivindadeAbertaId(grupo.divindadeId)}
+              />
+            ))}
+          </DivindadeGrid>
+          {personagem.universo && grupos.length === 0 && (
+            <StatusValueRow style={{ display: 'block', marginTop: 16 }}>
+              Nenhuma veia astral cadastrada para este universo.
+            </StatusValueRow>
+          )}
+        </>
       )}
-
-      <DivindadeGrid>
-        {grupos.map(grupo => (
-          <DivindadeCard
-            key={grupo.divindadeId}
-            divindade={grupo.divindade}
-            veias={grupo.veias}
-            totalDesbloqueados={grupo.veias.filter(no => idsDesbloqueados.includes(no.id)).length}
-            onClick={() => setDivindadeAbertaId(grupo.divindadeId)}
-          />
-        ))}
-      </DivindadeGrid>
-      {personagem.universo && grupos.length === 0 && (
-        <StatusValueRow style={{ display: 'block', marginTop: 16 }}>
-          Nenhuma veia astral cadastrada para este universo.
-        </StatusValueRow>
-      )}
-
-      <ConstelacaoArvoreModal
-        open={Boolean(grupoAberto)}
-        veias={grupoAberto?.veias ?? []}
-        divindade={grupoAberto?.divindade ?? null}
-        idsDesbloqueados={idsDesbloqueados}
-        pcDisponivel={pcDisponivel}
-        onClose={() => setDivindadeAbertaId(null)}
-        onDesbloquear={handleDesbloquear}
-        onBloquear={handleBloquear}
-      />
 
       <NucleoCentralModal
         open={nucleoAberto}

@@ -60,8 +60,8 @@ describe('VeiasAstraisTab', () => {
     );
 
     fireEvent.click(await screen.findByRole('button', { name: /solara/i }));
-    const dialog = await screen.findByRole('dialog');
-    expect(dialog).toBeInTheDocument();
-    expect(dialog).toHaveClass('MuiDialog-paperWidthXl');
+    expect(await screen.findByLabelText('Fechar árvore')).toBeInTheDocument();
+    expect(screen.getByText('Solara')).toBeInTheDocument();
+    expect(document.querySelector('[data-veias-canvas="true"]')).toBeInTheDocument();
   });
 });
