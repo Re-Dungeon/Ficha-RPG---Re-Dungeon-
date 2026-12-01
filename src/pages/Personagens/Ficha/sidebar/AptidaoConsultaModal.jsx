@@ -18,8 +18,8 @@ import {
   DetalheHeader,
   DetalheIcone,
   DetalheNome,
+  EnciclopediaAcoes,
   EnciclopediaCard,
-  EnciclopediaDescricao,
   EnciclopediaGrid,
   EnciclopediaIcone,
   EnciclopediaNome,
@@ -88,8 +88,17 @@ const AptidaoConsultaModal = ({ open, onClose, personagem }) => {
       open={open}
       onClose={onClose}
       fullWidth
-      maxWidth="md"
-      slotProps={{ paper: { sx: { width: 'min(100%, 840px)', ...PAPER_TELA_CHEIA } } }}
+      maxWidth="xl"
+      slotProps={{
+        paper: {
+          sx: {
+            width: 'min(1180px, 94vw)',
+            maxWidth: '94vw',
+            maxHeight: '90vh',
+            ...PAPER_TELA_CHEIA,
+          },
+        },
+      }}
     >
       <DialogHeaderRow>
         <DialogHeaderTitle>{aptidaoSelecionada ? 'Detalhes da Aptidão' : 'Enciclopédia de Aptidões'}</DialogHeaderTitle>
@@ -128,22 +137,34 @@ const AptidaoConsultaModal = ({ open, onClose, personagem }) => {
             <EnciclopediaGrid>
               {catalogoFiltrado.map(item => (
                 <EnciclopediaCard key={item.id}>
-                  <EnciclopediaIcone src={item.linkImagem} alt="" />
+                  {item.linkImagem && <EnciclopediaIcone src={item.linkImagem} alt="" />}
                   <EnciclopediaNome>{getNome(item)}</EnciclopediaNome>
-                  {item.descricao && <EnciclopediaDescricao>{item.descricao}</EnciclopediaDescricao>}
-                  <Button
-                    size="small"
-                    fullWidth
-                    onClick={() => setAptidaoSelecionada(item)}
-                    sx={{
-                      mt: 'auto',
-                      border: '1px solid var(--color-accent)',
-                      color: 'var(--color-accent)',
-                      background: 'rgba(91, 124, 250, 0.1)',
-                    }}
-                  >
-                    Visualizar
-                  </Button>
+                  <EnciclopediaAcoes>
+                    <Button
+                      size="small"
+                      fullWidth
+                      onClick={() => setAptidaoSelecionada(item)}
+                      sx={{
+                        width: 'calc(100% - 18px)',
+                        maxWidth: 190,
+                        height: 34,
+                        mt: 'auto',
+                        border: '1px solid rgba(91, 124, 250, 0.72)',
+                        borderRadius: '8px',
+                        color: 'var(--color-accent)',
+                        background: 'rgba(91, 124, 250, 0.12)',
+                        fontSize: '0.72rem',
+                        fontWeight: 700,
+                        letterSpacing: '0.04em',
+                        '&:hover': {
+                          background: 'rgba(91, 124, 250, 0.20)',
+                          borderColor: 'var(--color-accent)',
+                        },
+                      }}
+                    >
+                      Visualizar
+                    </Button>
+                  </EnciclopediaAcoes>
                 </EnciclopediaCard>
               ))}
             </EnciclopediaGrid>
@@ -153,7 +174,7 @@ const AptidaoConsultaModal = ({ open, onClose, personagem }) => {
         {aptidaoSelecionada && (
           <div style={{ marginTop: 8 }}>
             <DetalheHeader>
-              <DetalheIcone src={aptidaoSelecionada.linkImagem} alt="" />
+              {aptidaoSelecionada.linkImagem && <DetalheIcone src={aptidaoSelecionada.linkImagem} alt="" />}
               <div>
                 <DetalheNome>{getNome(aptidaoSelecionada)}</DetalheNome>
                 {aptidaoSelecionada.descricao && <DetalheDescricao>{aptidaoSelecionada.descricao}</DetalheDescricao>}

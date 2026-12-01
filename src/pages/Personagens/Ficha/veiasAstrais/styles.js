@@ -1,4 +1,7 @@
 import styled from 'styled-components';
+import Accordion from '@mui/material/Accordion';
+import AccordionDetails from '@mui/material/AccordionDetails';
+import AccordionSummary from '@mui/material/AccordionSummary';
 
 /* Keyframes will be declared inside the component to scope them */
 
@@ -322,35 +325,45 @@ export const ArvoreCanvas = styled.div`
 export const NoWrapper = styled.div`
   position: absolute;
   transform: translate(-50%, -50%);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 6px;
-  width: 118px;
+  width: 72px;
+  height: 72px;
   z-index: 1;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
 `;
 
 export const NoCirculo = styled.button`
   all: unset;
   box-sizing: border-box;
-  width: 60px;
-  height: 60px;
+  width: 72px;
+  height: 72px;
   border-radius: 50%;
   cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
   overflow: hidden;
-  font-size: 1.4rem;
-  background: ${({ $desbloqueado, $cor }) => ($desbloqueado ? `${$cor}1f` : 'var(--bg-card)')};
+  font-size: 1.55rem;
+  background: ${({ $desbloqueado, $cor }) =>
+    $desbloqueado
+      ? `radial-gradient(circle, ${$cor}38 0%, rgba(12,16,32,.92) 72%)`
+      : 'radial-gradient(circle, rgba(44,48,72,.94), rgba(12,13,26,.98))'};
   border: 2px solid
-    ${({ $desbloqueado, $disponivel, $cor }) =>
-      $desbloqueado ? $cor : $disponivel ? `${$cor}80` : 'var(--border-primary)'};
-  box-shadow: ${({ $desbloqueado, $cor }) => ($desbloqueado ? `0 0 14px ${$cor}73` : 'none')};
-  opacity: ${({ $desbloqueado, $disponivel }) => ($desbloqueado || $disponivel ? 1 : 0.5)};
-  transition:
-    transform 0.15s ease,
-    filter 0.15s ease;
+    ${({ $desbloqueado, $disponivel, $selecionado, $cor }) =>
+      $selecionado ? '#e8cb85'
+      : $desbloqueado ? $cor
+      : $disponivel ? `${$cor}cc`
+      : 'rgba(190,190,210,.38)'};
+  box-shadow:
+    ${({ $desbloqueado, $selecionado, $disponivel, $cor }) =>
+      $selecionado ? `0 0 0 4px ${$cor}24, 0 0 26px ${$cor}88, 0 12px 24px rgba(0,0,0,.48)`
+      : $desbloqueado ? `0 0 18px ${$cor}55, 0 0 36px ${$cor}20, 0 10px 22px rgba(0,0,0,.42)`
+      : $disponivel ? `0 0 16px ${$cor}44, 0 8px 18px rgba(0,0,0,.38)`
+      : '0 7px 16px rgba(0,0,0,.46)'};
+  opacity: ${({ $desbloqueado, $disponivel }) => ($desbloqueado || $disponivel ? 1 : 0.72)};
+  filter: ${({ $desbloqueado }) => ($desbloqueado ? 'saturate(1.12) contrast(1.06)' : 'saturate(.72) contrast(1.02)')};
+  transition: transform 0.15s ease, filter 0.15s ease, box-shadow 0.15s ease;
 
   img {
     width: 100%;
@@ -361,11 +374,44 @@ export const NoCirculo = styled.button`
 
   &:hover {
     transform: scale(1.08);
-    filter: brightness(1.15);
+    filter: brightness(1.18) contrast(1.05);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    ${({ $desbloqueado, $podeDesbloquear }) =>
+      $desbloqueado
+        ? 'animation: veia-aura 3.2s ease-in-out infinite;'
+        : $podeDesbloquear
+          ? 'animation: veia-disponivel 2.1s ease-in-out infinite;'
+          : ''}
+  }
+
+  @keyframes veia-disponivel {
+    0%, 100% {
+      box-shadow:
+        0 0 12px ${({ $cor }) => $cor}44,
+        0 0 24px ${({ $cor }) => $cor}18,
+        0 8px 18px rgba(0,0,0,.38);
+      filter: brightness(.96) saturate(.92);
+    }
+    50% {
+      box-shadow:
+        0 0 22px ${({ $cor }) => $cor}88,
+        0 0 44px ${({ $cor }) => $cor}44,
+        0 0 62px rgba(91,124,250,.16),
+        0 8px 18px rgba(0,0,0,.38);
+      filter: brightness(1.16) saturate(1.12);
+    }
+  }
+
+  @keyframes veia-aura {
+    0%, 100% { box-shadow: 0 0 16px ${({ $cor }) => $cor}55, 0 0 30px ${({ $cor }) => $cor}18, 0 10px 22px rgba(0,0,0,.42); }
+    50% { box-shadow: 0 0 22px ${({ $cor }) => $cor}78, 0 0 42px ${({ $cor }) => $cor}28, 0 10px 22px rgba(0,0,0,.42); }
   }
 `;
 
 export const NoNomeLabel = styled.span`
+  width: 150px;
   font-size: 0.7rem;
   text-align: center;
   line-height: 1.2;
@@ -373,6 +419,8 @@ export const NoNomeLabel = styled.span`
 `;
 
 export const NoCustoBadge = styled.span`
+  width: 150px;
+  text-align: center;
   font-size: 0.62rem;
   font-weight: 700;
   color: var(--color-accent);
@@ -383,50 +431,75 @@ export const NoCustoBadge = styled.span`
 // bloqueado/desbloqueado só muda o ícone/rótulo, não a cor do card.
 
 export const VeiaDialogHeader = styled.div`
+  flex: 0 0 auto;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 16px 20px;
+  padding: 14px 18px;
   border-bottom: 1px solid ${({ $cor }) => $cor}55;
+  background:
+    radial-gradient(circle at 18% 20%, ${({ $cor }) => $cor}22, transparent 38%),
+    linear-gradient(180deg, rgba(20,24,48,.98), rgba(12,12,26,.96));
+
+  @media (max-width: 599.95px) {
+    padding: 12px;
+  }
 `;
 
 export const VeiaDialogTitulo = styled.h3`
   margin: 0;
+  max-width: 560px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   font-family: 'Cinzel', Georgia, 'Times New Roman', serif;
-  font-size: 1.15rem;
+  font-size: clamp(1.05rem, 2vw, 1.42rem);
   font-weight: 700;
   color: ${({ $cor }) => $cor};
-  text-shadow: 0 0 12px ${({ $cor }) => $cor}66;
+  text-shadow: 0 0 16px ${({ $cor }) => $cor}66;
+
+  @media (max-width: 599.95px) {
+    max-width: 190px;
+  }
 `;
 
 export const VeiaDialogFechar = styled.button`
   all: unset;
   box-sizing: border-box;
   flex-shrink: 0;
-  width: 30px;
-  height: 30px;
+  width: 34px;
+  height: 34px;
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  border: 1px solid ${({ $cor }) => $cor};
-  border-radius: 6px;
+  border: 1px solid ${({ $cor }) => $cor}88;
+  border-radius: 9px;
   color: ${({ $cor }) => $cor};
+  background: rgba(8,10,24,.58);
 
-  &:hover {
-    background: ${({ $cor }) => $cor}1a;
-  }
+  &:hover { background: ${({ $cor }) => $cor}1a; }
 `;
 
 export const VeiaDialogBody = styled.div`
-  padding: 16px 20px 20px;
+  min-height: 0;
+  max-height: calc(92vh - 98px);
+  overflow-y: auto;
+  padding: 14px 18px 18px;
   display: flex;
   flex-direction: column;
   gap: 12px;
-  /* centraliza o corpo e limita largura de leitura para melhorar hierarquia */
-  max-width: 760px;
-  margin: 0 auto;
+  width: 100%;
+  box-sizing: border-box;
+
+  &::-webkit-scrollbar { width: 7px; }
+  &::-webkit-scrollbar-thumb { background: rgba(232,203,133,.24); border-radius: 999px; }
+
+  @media (max-width: 599.95px) {
+    max-height: calc(92vh - 82px);
+    padding: 12px;
+  }
 `;
 
 export const VeiaSecaoLabel = styled.span`
@@ -582,6 +655,27 @@ export const NucleoDialogContagem = styled.p`
   color: var(--text-secondary);
 `;
 
+export const NucleoGrupoAccordion = styled(Accordion)`
+  margin-bottom: 10px;
+  overflow: hidden;
+  background: var(--bg-card);
+  border: 1px solid ${({ $cor }) => $cor}55;
+  border-left: 3px solid ${({ $cor }) => $cor};
+  border-radius: 10px;
+
+  &::before { display: none; }
+  &.Mui-expanded { margin: 0 0 10px; }
+`;
+
+export const NucleoGrupoSummary = styled(AccordionSummary)`
+  min-height: 52px;
+
+  &.MuiAccordionSummary-root { padding: 8px 12px; }
+  & .MuiAccordionSummary-content { align-items: center; justify-content: space-between; gap: 12px; }
+  & .MuiAccordionSummary-expandIconWrapper { color: ${({ $cor }) => $cor}; transition: transform 0.22s ease; }
+  &.Mui-expanded .MuiAccordionSummary-expandIconWrapper { transform: rotate(180deg); }
+`;
+
 export const NucleoGrupo = styled.div`
   border-left: 3px solid ${({ $cor }) => $cor};
   padding-left: 16px;
@@ -595,6 +689,72 @@ export const NucleoGrupoHeader = styled.div`
   margin-bottom: 10px;
 `;
 
+export const NucleoGrupoDetails = styled(AccordionDetails)`
+  max-height: ${({ $comRolagem }) => ($comRolagem ? '300px' : 'none')};
+  overflow-y: ${({ $comRolagem }) => ($comRolagem ? 'auto' : 'visible')};
+  overflow-x: hidden;
+  padding: 4px 10px 10px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(232, 203, 133, 0.55) rgba(255, 255, 255, 0.04);
+
+  &::-webkit-scrollbar { width: 6px; }
+  &::-webkit-scrollbar-track { background: rgba(255, 255, 255, 0.04); border-radius: 999px; }
+  &::-webkit-scrollbar-thumb { background: rgba(232, 203, 133, 0.55); border-radius: 999px; }
+`;
+
+export const NucleoVeiaAccordion = styled(Accordion)`
+  margin-bottom: 8px;
+  background: rgba(255, 255, 255, 0.025);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 8px;
+
+  &::before { display: none; }
+  &.Mui-expanded { margin: 0 0 8px; }
+`;
+
+export const NucleoVeiaSummary = styled(AccordionSummary)`
+  min-height: 48px;
+
+  &.MuiAccordionSummary-root { gap: 10px; padding: 7px 10px; }
+  & .MuiAccordionSummary-content { min-width: 0; align-items: center; }
+  & .MuiAccordionSummary-expandIconWrapper { color: ${({ $cor }) => $cor}; transition: transform 0.22s ease; }
+  &.Mui-expanded .MuiAccordionSummary-expandIconWrapper { transform: rotate(180deg); }
+`;
+
+export const NucleoVeiaDetails = styled(AccordionDetails)`
+  display: grid;
+  gap: 8px;
+  padding: 4px 14px 12px;
+  border-top: 1px solid var(--border-primary);
+  color: var(--text-secondary);
+  font-size: 0.84rem;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+
+  strong { color: var(--text-primary); }
+`;
+
+export const NucleoVeiasConteudo = styled.div`
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding-right: 4px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(232, 203, 133, 0.55) rgba(255, 255, 255, 0.04);
+
+  &::-webkit-scrollbar { width: 6px; }
+  &::-webkit-scrollbar-track { background: rgba(255, 255, 255, 0.04); border-radius: 999px; }
+  &::-webkit-scrollbar-thumb { background: rgba(232, 203, 133, 0.55); border-radius: 999px; }
+`;
+
+export const NucleoVazio = styled.p`
+  text-align: center;
+  color: var(--text-muted);
+  font-style: italic;
+  padding: 24px 0;
+`;
+
 export const NucleoGrupoNome = styled.span`
   font-weight: 700;
   font-size: 0.95rem;
@@ -604,61 +764,46 @@ export const NucleoGrupoNome = styled.span`
 export const NucleoGrupoContagem = styled.span`
   min-width: 24px;
   height: 24px;
-  padding: 0 6px;
+  margin-left: auto;
+  padding: 0 8px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.08);
+  background: ${({ $cor }) => $cor}18;
+  border: 1px solid ${({ $cor }) => $cor}55;
   color: var(--text-secondary);
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 0.75rem;
+  font-size: 0.72rem;
   font-weight: 700;
 `;
 
-export const NucleoVeiaCard = styled.div`
-  display: flex;
-  align-items: flex-start;
-  gap: 12px;
-  background: var(--bg-card);
-  border-radius: 8px;
-  padding: 12px 14px;
-  margin-bottom: 8px;
-`;
-
 export const NucleoVeiaCheck = styled.span`
-  flex-shrink: 0;
-  margin-top: 2px;
-  color: #4ade80;
+  width: 16px;
+  height: 16px;
   display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  background: ${({ $cor }) => $cor}22;
+  color: ${({ $cor }) => $cor};
+  border-radius: 50%;
+  overflow: hidden;
 
-  svg {
-    width: 16px;
-    height: 16px;
-  }
+  svg { width: 14px; height: 14px; }
 `;
 
 export const NucleoVeiaIcone = styled.div`
   width: 24px;
   height: 24px;
-  border-radius: 6px;
-  flex-shrink: 0;
   display: flex;
   align-items: center;
   justify-content: center;
-  background: ${({ $cor }) => $cor}22;
-  color: ${({ $cor }) => $cor};
+  flex-shrink: 0;
   overflow: hidden;
+  border-radius: 50%;
+  color: ${({ $cor }) => $cor};
 
-  svg {
-    width: 14px;
-    height: 14px;
-  }
-
-  img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
+  img { width: 100%; height: 100%; object-fit: cover; }
 `;
 
 export const NucleoVeiaTexto = styled.div`
@@ -681,21 +826,178 @@ export const NucleoVeiaNivel = styled.span`
 `;
 
 export const NucleoDialogRodape = styled.div`
+  flex: 0 0 auto;
   text-align: center;
-  margin-top: 8px;
-  padding-top: 16px;
+  margin: 0;
+  padding: 12px 16px 16px;
   border-top: 1px solid var(--border-primary);
   font-size: 0.85rem;
   color: var(--text-secondary);
 
-  strong {
-    color: var(--status-gold-strong);
+  strong { color: var(--status-gold-strong); }
+`;
+
+export const VeiaModalHero = styled.div`
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+`;
+
+export const VeiaModalImagem = styled.div`
+  width: 68px;
+  height: 68px;
+  flex: 0 0 68px;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 50%;
+  border: 1px solid ${({ $cor }) => $cor}aa;
+  color: ${({ $cor }) => $cor};
+  background: ${({ $cor }) => $cor}12;
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  svg {
+    width: 32px;
+    height: 32px;
+  }
+
+  @media (max-width: 599.95px) {
+    width: 52px;
+    height: 52px;
+    flex-basis: 52px;
   }
 `;
 
-export const NucleoVazio = styled.p`
-  text-align: center;
-  color: var(--text-muted);
-  font-style: italic;
-  padding: 24px 0;
+export const VeiaModalIdentidade = styled.div`
+  min-width: 0;
+`;
+
+export const VeiaModalSubtitulo = styled.div`
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;
+  color: var(--text-secondary);
+  font-size: 0.78rem;
+`;
+
+export const VeiaModalConteudo = styled.div`
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+`;
+
+export const VeiaModalSecao = styled.section`
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid var(--border-primary);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.025);
+`;
+
+export const VeiaRequisitosLista = styled.div`
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+
+  @media (max-width: 599.95px) {
+    grid-template-columns: 1fr;
+  }
+`;
+
+export const VeiaRequisitoCard = styled.div`
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px;
+  border: 1px solid ${({ $concluido, $cor }) => ($concluido ? `${$cor}88` : 'var(--border-primary)')};
+  border-radius: 8px;
+  background: ${({ $concluido, $cor }) => ($concluido ? `${$cor}12` : 'rgba(255, 255, 255, 0.02)')};
+`;
+
+export const VeiaRequisitoImagem = styled.div`
+  width: 38px;
+  height: 38px;
+  flex: 0 0 38px;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 50%;
+  color: ${({ $concluido }) => ($concluido ? '#5eead4' : 'var(--text-muted)')};
+  background: rgba(255, 255, 255, 0.04);
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  svg {
+    width: 18px;
+    height: 18px;
+  }
+`;
+
+export const VeiaRequisitoInfo = styled.div`
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+`;
+
+export const VeiaRequisitoNome = styled.span`
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text-primary);
+  font-size: 0.82rem;
+  font-weight: 700;
+`;
+
+export const VeiaRequisitoEstado = styled.span`
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: ${({ $concluido }) => ($concluido ? '#5eead4' : 'var(--text-muted)')};
+  font-size: 0.72rem;
+
+  svg {
+    width: 13px;
+    height: 13px;
+  }
+`;
+
+export const VeiaSemRequisitos = styled.div`
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text-secondary);
+  font-size: 0.84rem;
+
+  svg {
+    width: 18px;
+    height: 18px;
+    color: #5eead4;
+  }
+`;
+
+export const VeiaAcoes = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 4px;
+`;
+
+export const VeiaPcDisponivel = styled.span`
+  color: var(--status-gold-strong);
+  font-size: 0.9rem;
+  font-weight: 700;
 `;

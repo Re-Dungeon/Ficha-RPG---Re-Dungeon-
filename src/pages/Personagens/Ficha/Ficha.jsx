@@ -353,7 +353,7 @@ const Ficha = () => {
 
           <FichaMain>
             {/* A aba Atributos já tem os cards de status — a faixa seria repetida. */}
-            {aba !== 'atributos' && <StatusFaixa personagem={personagem} />}
+            {aba !== 'atributos' && aba !== 'veiasAstrais' && <StatusFaixa personagem={personagem} />}
 
             <ErrorBoundary
               key={aba}

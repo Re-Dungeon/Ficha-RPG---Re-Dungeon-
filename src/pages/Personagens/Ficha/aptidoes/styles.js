@@ -298,7 +298,7 @@ export const CatalogoNome = styled.span`
 
 export const EnciclopediaGrid = styled.div`
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
   gap: 16px;
 `;
 
@@ -306,17 +306,18 @@ export const EnciclopediaCard = styled.div`
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 10px;
-  padding: 14px;
-  min-height: 260px;
-  height: 100%;
+  gap: 8px;
+  padding: 12px;
+  min-height: 250px;
+  height: 250px;
   border-radius: 10px;
   background: var(--bg-card);
   border: 1px solid var(--border-primary);
+  min-width: 0;
 `;
 
 export const EnciclopediaIcone = styled.img`
-  width: 100%;
+  width: min(160px, 100%);
   aspect-ratio: 1 / 1;
   object-fit: cover;
   border-radius: 8px;
@@ -333,9 +334,33 @@ export const EnciclopediaNome = styled.span`
 `;
 
 export const EnciclopediaDescricao = styled.span`
+  width: 100%;
+  height: 3.6em;
+  max-height: 3.6em;
+  overflow-y: auto;
+  overflow-x: hidden;
+  display: block;
+  padding-right: 6px;
+  box-sizing: border-box;
   font-size: 0.75rem;
+  line-height: 1.2;
   text-align: center;
   color: var(--text-secondary);
+  scrollbar-width: thin;
+  scrollbar-color: rgba(232, 203, 133, 0.55) transparent;
+
+  &::-webkit-scrollbar {
+    width: 5px;
+  }
+
+  &::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    border-radius: 999px;
+    background: rgba(232, 203, 133, 0.55);
+  }
 `;
 
 export const DetalheHeader = styled.div`
@@ -444,4 +469,13 @@ export const CatalogoCheckBadge = styled.span`
     width: 13px;
     height: 13px;
   }
+`;
+
+export const EnciclopediaAcoes = styled.div`
+  width: 100%;
+  min-height: 34px;
+  margin-top: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 `;

@@ -17,7 +17,7 @@ import {
   HeroTitulo,
   HeroTokenList,
   HeroToken,
-  planetaRedungeonImg,
+  IMAGEM_PADRAO_PERSONAGEM,
 } from './styles';
 
 import salvarBadgeImg from './assets/badge-salvar.webp';
@@ -59,7 +59,7 @@ const PersonagemHeroCard = ({
 
       <HeroRetratoFrame>
         <HeroRetratoImg
-          src={personagem.linkImagem || planetaRedungeonImg}
+          src={personagem.linkImagem || IMAGEM_PADRAO_PERSONAGEM}
           alt={personagem.nome}
           $isPlaceholder={!personagem.linkImagem}
         />

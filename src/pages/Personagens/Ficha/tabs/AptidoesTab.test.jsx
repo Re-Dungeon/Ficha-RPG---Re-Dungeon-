@@ -105,4 +105,15 @@ describe('AptidoesTab — fluxo de aquisição/remoção', () => {
     expect(screen.queryByText('Foco Arcano')).not.toBeInTheDocument();
     await waitFor(() => expect(removeAptidaoAdquirida).toHaveBeenCalledWith('p1', 'foco-arcano'));
   });
+
+  it('não renderiza src vazio ao abrir o gerenciador com uma aptidão sem imagem', async () => {
+    getAptidoesPorUniverso.mockResolvedValue([{ ...catalogo[0], linkImagem: '' }]);
+
+    render(<AptidoesTab personagem={personagem} onSave={vi.fn()} />);
+
+    fireEvent.click(await screen.findByRole('button', { name: /gerenciar aptidões/i }));
+
+    expect(await screen.findByRole('dialog', { name: /gerenciar aptidões/i })).toBeInTheDocument();
+    expect(document.querySelector('img[src=""]')).not.toBeInTheDocument();
+  });
 });

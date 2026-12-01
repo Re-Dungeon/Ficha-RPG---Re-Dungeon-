@@ -1,29 +1,48 @@
-// Layout puro (sem dependência de React) de um grafo acíclico de nós ligados
-// por `parentIds` (um nó pode exigir 2+ veias-pai) — usado pelo
-// ConstelacaoArvoreModal pra posicionar cada nó em x/y antes de desenhar os
-// círculos e as linhas de conexão em SVG.
+// Layout puro da constelação. Nós com `posicao.x/y/z` usam coordenadas
+// abstratas uniformemente espaçadas; nós antigos ficam em um bloco de fallback
+// visual marcado como sem coordenadas e não têm o Firestore alterado.
 const COLUMN_WIDTH = 150;
 const ROW_HEIGHT = 110;
+export const DIAGONAL_Z = 24;
 
-// Profundidade (coluna) determinada primariamente por `nivel` do catálogo
-// (coluna = nivel - 1, então dois nós de mesmo nivel sempre caem na mesma
-// coluna, e um nó nivel 3 sem nenhum `parentIds` ainda vai pra 3ª coluna) —
-// mas nunca antes de qualquer um de seus pais: se o catálogo tiver um nó cujo
-// nivel é MENOR que o de algum pré-requisito seu (dado real observado: uma
-// veia nivel 3 exigindo 2 veias nivel 4), a cadeia de `parentIds` vence e o
-// nó é empurrado pra estritamente à direita do pai mais profundo, evitando
-// uma seta desenhada "voltando" pra esquerda.
-const calcularProfundidades = (nos, porId) => {
+const numeroCoordenada = valor => {
+  const numero = Number(valor);
+  return Number.isFinite(numero) ? numero : null;
+};
+
+export const obterPosicaoCoordenada = no => {
+  const posicao = no?.posicao;
+  if (!posicao || typeof posicao !== 'object') return null;
+
+  const x = numeroCoordenada(posicao.x);
+  const y = numeroCoordenada(posicao.y);
+  if (x === null || y === null) return null;
+
+  return {
+    x,
+    y,
+    z: numeroCoordenada(posicao.z) ?? 0,
+  };
+};
+
+export const projetarXYZ = (x, y, z, minX = 0, minY = 0) => ({
+  x: COLUMN_WIDTH / 2 + (x - minX) * COLUMN_WIDTH + z * DIAGONAL_Z,
+  y: ROW_HEIGHT / 2 + (y - minY) * ROW_HEIGHT + z * DIAGONAL_Z,
+});
+
+// Mantém o algoritmo antigo somente como fallback temporário dos registros
+// sem coordenadas. Ele nunca mistura esses nós com a grade X/Y cadastrada.
+const calcularFallbackAntigo = nos => {
+  if (nos.length === 0) {
+    return { posicoes: new Map(), profundidade: new Map(), maiorLinha: 0 };
+  }
+
+  const porId = new Map(nos.map(no => [no.id, no]));
   const profundidade = new Map();
-  // `visitando` guarda os nós no caminho de recursão atual: dado de catálogo é
-  // admin-managed e este site só lê, então um `parentIds` formando ciclo (ex. A
-  // aponta pra B e B aponta de volta pra A) não pode virar recursão infinita —
-  // trata o nó que fecha o ciclo como raiz (profundidade 0) em vez de travar.
   const visitando = new Set();
+
   const resolver = no => {
-    if (profundidade.has(no.id)) {
-      return profundidade.get(no.id);
-    }
+    if (profundidade.has(no.id)) return profundidade.get(no.id);
     if (visitando.has(no.id)) {
       profundidade.set(no.id, 0);
       return 0;
@@ -38,25 +57,6 @@ const calcularProfundidades = (nos, porId) => {
     return valor;
   };
   nos.forEach(resolver);
-  return profundidade;
-};
-
-// Resolve colisões dentro de UMA coluna (nós que acabariam com linhas iguais
-// ou próximas demais), empurrando pra a próxima linha livre e preservando a
-// ordem relativa das linhas "ideais" já atribuídas em `linhaPorId`.
-const resolverColisoesNaColuna = (nosDaColuna, linhaPorId) => {
-  const ordenados = [...nosDaColuna].sort((a, b) => linhaPorId.get(a.id) - linhaPorId.get(b.id));
-  let linhaAnterior = -Infinity;
-  ordenados.forEach(no => {
-    const linhaFinal = Math.max(linhaPorId.get(no.id), linhaAnterior + 1);
-    linhaPorId.set(no.id, linhaFinal);
-    linhaAnterior = linhaFinal;
-  });
-};
-
-export const calcularLayoutArvore = nos => {
-  const porId = new Map(nos.map(no => [no.id, no]));
-  const profundidade = calcularProfundidades(nos, porId);
 
   const filhosPorPai = new Map();
   const paisPorFilho = new Map();
@@ -64,9 +64,7 @@ export const calcularLayoutArvore = nos => {
     const pais = (no.parentIds ?? []).map(id => porId.get(id)).filter(Boolean);
     paisPorFilho.set(no.id, pais);
     pais.forEach(pai => {
-      if (!filhosPorPai.has(pai.id)) {
-        filhosPorPai.set(pai.id, []);
-      }
+      if (!filhosPorPai.has(pai.id)) filhosPorPai.set(pai.id, []);
       filhosPorPai.get(pai.id).push(no);
     });
   });
@@ -74,73 +72,133 @@ export const calcularLayoutArvore = nos => {
   const colunas = new Map();
   nos.forEach(no => {
     const coluna = profundidade.get(no.id);
-    if (!colunas.has(coluna)) {
-      colunas.set(coluna, []);
-    }
+    if (!colunas.has(coluna)) colunas.set(coluna, []);
     colunas.get(coluna).push(no);
   });
-  const colunasCrescentes = [...colunas.keys()].sort((a, b) => a - b);
-  const colunasDecrescentes = [...colunas.keys()].sort((a, b) => b - a);
 
   const linhaPorId = new Map();
-
-  // FASE 1 (direita pra esquerda): `profundidade(filho)` é sempre
-  // estritamente maior que a de QUALQUER pai seu, então processar as colunas
-  // da mais profunda pra mais rasa garante que, ao chegar num nó, todos os
-  // seus filhos já têm linha definitiva — isso centraliza um nó de
-  // ramificação (2+ filhos, ex. a raiz) na média deles.
   let proximaLinhaLivre = 0;
-  colunasDecrescentes.forEach(coluna => {
-    const nosDaColuna = colunas.get(coluna);
-    nosDaColuna.forEach(no => {
-      // Só considera filhos que já têm linha definitiva — um `parentIds`
-      // formando ciclo (dado de catálogo malformado) pode apontar pra um nó
-      // na mesma coluna ou numa coluna ainda não processada; nesse caso trata
-      // como se não tivesse filho, em vez de centralizar num valor ausente.
+  const resolverColisoes = nosDaColuna => {
+    const ordenados = [...nosDaColuna].sort((a, b) => linhaPorId.get(a.id) - linhaPorId.get(b.id));
+    let linhaAnterior = -Infinity;
+    ordenados.forEach(no => {
+      const linhaFinal = Math.max(linhaPorId.get(no.id), linhaAnterior + 1);
+      linhaPorId.set(no.id, linhaFinal);
+      linhaAnterior = linhaFinal;
+    });
+  };
+
+  [...colunas.keys()].sort((a, b) => b - a).forEach(coluna => {
+    colunas.get(coluna).forEach(no => {
       const filhos = (filhosPorPai.get(no.id) ?? []).filter(filho => linhaPorId.has(filho.id));
       if (filhos.length === 0) {
         linhaPorId.set(no.id, proximaLinhaLivre);
         proximaLinhaLivre += 1;
       } else {
-        const soma = filhos.reduce((total, filho) => total + linhaPorId.get(filho.id), 0);
-        linhaPorId.set(no.id, soma / filhos.length);
+        linhaPorId.set(no.id, filhos.reduce((total, filho) => total + linhaPorId.get(filho.id), 0) / filhos.length);
       }
     });
-    resolverColisoesNaColuna(nosDaColuna, linhaPorId);
+    resolverColisoes(colunas.get(coluna));
   });
 
-  // FASE 2 (esquerda pra direita): um nó com 2+ pais (requisito duplo) deve
-  // ficar centralizado entre ESSES pais, não na posição herdada dos seus
-  // próprios filhos calculada na fase 1 — sobrescreve a linha dele pela média
-  // das linhas dos pais (já definitivas: pais moram em colunas mais rasas,
-  // processadas antes nesta mesma fase). Nós com 0 ou 1 pai mantêm a linha da
-  // fase 1 (raiz continua centralizada nos filhos; cadeia simples só herda).
-  colunasCrescentes.forEach(coluna => {
-    const nosDaColuna = colunas.get(coluna);
-    nosDaColuna.forEach(no => {
+  [...colunas.keys()].sort((a, b) => a - b).forEach(coluna => {
+    colunas.get(coluna).forEach(no => {
       const pais = (paisPorFilho.get(no.id) ?? []).filter(pai => linhaPorId.has(pai.id));
       if (pais.length >= 2) {
-        const soma = pais.reduce((total, pai) => total + linhaPorId.get(pai.id), 0);
-        linhaPorId.set(no.id, soma / pais.length);
+        linhaPorId.set(no.id, pais.reduce((total, pai) => total + linhaPorId.get(pai.id), 0) / pais.length);
       }
     });
-    resolverColisoesNaColuna(nosDaColuna, linhaPorId);
+    resolverColisoes(colunas.get(coluna));
   });
 
-  const posicoes = new Map(
-    nos.map(no => [
-      no.id,
-      {
-        x: profundidade.get(no.id) * COLUMN_WIDTH + COLUMN_WIDTH / 2,
-        y: linhaPorId.get(no.id) * ROW_HEIGHT + ROW_HEIGHT / 2,
-      },
-    ]),
-  );
+  const posicoes = new Map(nos.map(no => [no.id, {
+    x: profundidade.get(no.id),
+    y: linhaPorId.get(no.id),
+  }]));
 
-  const maiorProfundidade = nos.length === 0 ? 0 : Math.max(...nos.map(no => profundidade.get(no.id)));
-  const largura = (maiorProfundidade + 1) * COLUMN_WIDTH;
-  const maiorLinha = nos.length === 0 ? 0 : Math.max(...nos.map(no => linhaPorId.get(no.id)));
-  const altura = (maiorLinha + 1) * ROW_HEIGHT;
+  return {
+    posicoes,
+    profundidade,
+    maiorLinha: Math.max(...linhaPorId.values(), 0),
+  };
+};
 
-  return { posicoes, largura, altura };
+export const calcularLayoutArvore = nos => {
+  const coordenados = [];
+  const semCoordenadas = [];
+
+  nos.forEach(no => {
+    const coordenada = obterPosicaoCoordenada(no);
+    if (coordenada) coordenados.push({ no, coordenada });
+    else semCoordenadas.push(no);
+  });
+
+  const posicoes = new Map();
+  const xs = coordenados.map(item => item.coordenada.x);
+  const ys = coordenados.map(item => item.coordenada.y);
+  const zs = [...new Set(coordenados.map(item => item.coordenada.z))].sort((a, b) => a - b);
+  const minX = xs.length ? Math.min(...xs) : 0;
+  const maxX = xs.length ? Math.max(...xs) : 0;
+  const minY = ys.length ? Math.min(...ys) : 0;
+  const maxY = ys.length ? Math.max(...ys) : 0;
+
+  coordenados.forEach(({ no, coordenada }) => {
+    const ponto = projetarXYZ(coordenada.x, coordenada.y, coordenada.z, minX, minY);
+    posicoes.set(no.id, {
+      ...ponto,
+      z: coordenada.z,
+      zOffset: coordenada.z * DIAGONAL_Z,
+      semCoordenadas: false,
+    });
+  });
+
+  if (semCoordenadas.length > 0) {
+    const fallback = calcularFallbackAntigo(semCoordenadas);
+    const baseX = xs.length ? maxX - minX + 2 : 0;
+    const baseY = ys.length ? maxY - minY + 2 : 0;
+
+    semCoordenadas.forEach(no => {
+      const antiga = fallback.posicoes.get(no.id);
+      posicoes.set(no.id, {
+        x: COLUMN_WIDTH / 2 + (baseX + antiga.x) * COLUMN_WIDTH,
+        y: ROW_HEIGHT / 2 + (baseY + antiga.y) * ROW_HEIGHT,
+        z: 0,
+        zOffset: 0,
+        semCoordenadas: true,
+      });
+    });
+  }
+
+  const todasX = [...posicoes.values()].map(posicao => posicao.x);
+  const todasY = [...posicoes.values()].map(posicao => posicao.y);
+  const coordenadasAlemDoOffset = coordenados.length > 0;
+  const larguraCoordenada = coordenadasAlemDoOffset ? (maxX - minX + 1) * COLUMN_WIDTH : 0;
+  const alturaCoordenada = coordenadasAlemDoOffset ? (maxY - minY + 1) * ROW_HEIGHT : 0;
+
+  const maiorLinhaFallback = semCoordenadas.length > 0
+    ? (ys.length ? maxY - minY + 2 : 0) + calcularFallbackAntigo(semCoordenadas).maiorLinha
+    : 0;
+
+  const largura = nos.length === 0
+    ? 600
+    : Math.max(600, ...todasX.map(x => x + COLUMN_WIDTH / 2 + 18));
+  const altura = nos.length === 0
+    ? 440
+    : Math.max(440, ...todasY.map(y => y + ROW_HEIGHT / 2 + 18),
+      semCoordenadas.length ? (maiorLinhaFallback + 2) * ROW_HEIGHT : 0);
+
+  return {
+    posicoes,
+    largura,
+    altura,
+    minX,
+    maxX,
+    minY,
+    maxY,
+    larguraCoordenada,
+    alturaCoordenada,
+    xValores: [...new Set(coordenados.map(item => item.coordenada.x))].sort((a, b) => a - b),
+    yValores: [...new Set(coordenados.map(item => item.coordenada.y))].sort((a, b) => a - b),
+    zValores: zs,
+  };
 };
