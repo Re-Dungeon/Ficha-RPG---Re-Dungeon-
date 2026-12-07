@@ -1,9 +1,10 @@
 import React from 'react';
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 
 import { SavingProvider } from 'context/SavingContext';
 import * as formulas from 'common/utils/formulas';
+import { concluirTreinamentoAtributoTransacional } from 'service/storage';
 
 import TreinamentoTab from './TreinamentoTab';
 
@@ -25,6 +26,9 @@ vi.mock('common/utils/formulas', async importOriginal => {
     })),
   };
 });
+vi.mock('service/storage', () => ({
+  concluirTreinamentoAtributoTransacional: vi.fn(),
+}));
 
 const personagem = {
   id: 'p1',
@@ -35,11 +39,16 @@ const personagem = {
 };
 
 describe('TreinamentoTab — fluxo de treino', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    concluirTreinamentoAtributoTransacional.mockReset();
+  });
+
   it('abre o diálogo do atributo e salva o novo nível/xp ao concluir o treino', async () => {
-    const onSave = vi.fn().mockResolvedValue();
+    concluirTreinamentoAtributoTransacional.mockResolvedValue({ idempotente: false, resultado: {} });
     render(
       <SavingProvider>
-        <TreinamentoTab personagem={personagem} onSave={onSave} />
+        <TreinamentoTab personagem={personagem} />
       </SavingProvider>,
     );
 
@@ -51,10 +60,28 @@ describe('TreinamentoTab — fluxo de treino', () => {
     const dialog = await screen.findByRole('dialog');
     fireEvent.click(within(dialog).getByRole('button', { name: /iniciar treinamento/i }));
 
-    await waitFor(() => expect(onSave).toHaveBeenCalledTimes(1));
-    const patch = onSave.mock.calls[0][0];
-    expect(patch.atributosBase.forca).toBe(10);
-    expect(patch.treinamento.forca.xpAtual).toBe(8);
+    await waitFor(() => expect(concluirTreinamentoAtributoTransacional).toHaveBeenCalledTimes(1));
+    const payload = concluirTreinamentoAtributoTransacional.mock.calls[0][1];
+    expect(payload.atributoId).toBe('forca');
+    expect(payload.xpConquistada).toBe(8);
     expect(formulas.calcularResultadoTreino).toHaveBeenCalled();
+  });
+
+  it('não apresenta resultado quando a persistência falha', async () => {
+    concluirTreinamentoAtributoTransacional.mockRejectedValueOnce(new Error('offline'));
+    render(
+      <SavingProvider>
+        <TreinamentoTab personagem={personagem} />
+      </SavingProvider>,
+    );
+
+    const [botaoTreinarForca] = screen.getAllByRole('button', { name: /^treinar$/i });
+    fireEvent.click(botaoTreinarForca);
+
+    const dialog = await screen.findByRole('dialog');
+    fireEvent.click(within(dialog).getByRole('button', { name: /iniciar treinamento/i }));
+
+    await waitFor(() => expect(concluirTreinamentoAtributoTransacional).toHaveBeenCalledTimes(1));
+    expect(within(dialog).queryByText(/resultado do treinamento/i)).not.toBeInTheDocument();
   });
 });

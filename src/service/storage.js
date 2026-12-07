@@ -17,11 +17,18 @@ import {
   updateDoc,
   where,
   writeBatch,
+  startAfter,
 } from 'firebase/firestore';
 import { db } from 'service/firebase';
 import { DESENHO_VALIDADE_MS } from 'common/utils/gridDesenho';
 import { mesclarTresVias } from 'common/utils/mesclaTresVias';
 import { normalizeSupportTicketCategory } from 'common/utils/supportTickets';
+import { aplicarXpTreino, calcularBonusCultivoTotal, calcularLimiteArtsFinal, calcularPrimariosTotais, dominioVarianteValido } from 'common/utils/formulas';
+import {
+  distribuirExperienciaTreinamento,
+  processarProgressaoTreinamento,
+  calcularRecompensaPendenteAptidao,
+} from 'common/utils/treinamento';
 import {
   CHAT_JANELA_MENSAGENS,
   CHAT_LIMITE_SECRETAS_MEMBRO,
@@ -202,6 +209,12 @@ export const updatePersonagem = async (id, data, { base } = {}) => {
 };
 
 export const removePersonagem = id => removeFirestoreItem('personagens', id);
+
+export const getProgressoTreinamentoArtes = personagemId =>
+  getSubcolecaoItems('personagens', personagemId, 'progressoTreinamento');
+
+export const getSessoesTreinamento = personagemId =>
+  getSubcolecaoItems('personagens', personagemId, 'sessoesTreinamento');
 
 export const getSupportAppContext = () => {
   const sourceApp = String(import.meta.env.VITE_SUPPORT_APP_ID || 'player-sheet');
@@ -1039,9 +1052,6 @@ export const getBeneficiosPorUniverso = async universoId => {
 // filtram por `subUniverso`; universos sem esse campo não têm o seletor de
 // sistema — os Reinos têm `subUniverso: ''` e o filtro é só por `universo`
 // (ainda assim podem formar várias trilhas paralelas — ver `separarTrilhasCultivo`).
-// A ordem da trilha NÃO vem de um campo de índice: cada Reino aponta o
-// anterior por `reinoAnterior` (id; "" no primeiro) — use `ordenarReinosCultivo`
-// (common/utils/formulas.js) para montar a sequência. Somente leitura.
 export const getReinosCultivo = (universoId, subUniverso = '') => {
   const constraints = [where('universo', '==', universoId)];
   if (subUniverso) {
@@ -1555,7 +1565,10 @@ export const removeGridArea = (campanhaId, cenaId, areaId) =>
 
 // "Remover todos": lotes de 400 (limite do Firestore é 500 por lote).
 export const removeGridAreas = async (campanhaId, cenaId, ids) => {
-  for (let i = 0; i < ids.length; i += 400) {
+
+
+
+  for (let i =     0; i < ids.length; i += 400) {
     const lote = writeBatch(db);
     ids
       .slice(i, i + 400)
@@ -1790,3 +1803,655 @@ export const setAudioMesa = (campanhaId, estado) =>
     referenciaEm: serverTimestamp(),
     updatedAt: serverTimestamp(),
   });
+
+const idSeguroTreinamento = valor =>
+  typeof valor === 'string' && valor.trim()
+    ? valor.trim().replace(/[^a-zA-Z0-9_-]/g, '_')
+    : '';
+
+export const concluirTreinamentoArteTransacional = async (personagemId, dadosSessao = {}) => {
+  const sessaoId = typeof dadosSessao.sessaoId === 'string' ? dadosSessao.sessaoId.trim() : '';
+  const arteCatalogoId = typeof dadosSessao.arteCatalogoId === 'string' ? dadosSessao.arteCatalogoId.trim() : '';
+  if (!personagemId || !sessaoId || !arteCatalogoId) throw new Error('Dados da sessão de treinamento de Arte inválidos.');
+
+  const xpConquistada = Number(dadosSessao.xpConquistada);
+  if (!Number.isFinite(xpConquistada) || xpConquistada < 0) throw new Error('Experiência conquistada da Arte inválida.');
+
+  const tipoAprendizado = dadosSessao.tipoAprendizado === 'variacao' ? 'variacao' : 'arte_normal';
+  const varianteArtBaseId = typeof dadosSessao.varianteArtBaseId === 'string' ? dadosSessao.varianteArtBaseId.trim() : '';
+  const varianteIdExistente = typeof dadosSessao.varianteIdExistente === 'string' ? dadosSessao.varianteIdExistente.trim() : '';
+  const varianteIdNovo = `variante_catalogo__${idSeguroTreinamento(arteCatalogoId)}__${idSeguroTreinamento(varianteArtBaseId)}`;
+  const progressoId = tipoAprendizado === 'variacao'
+    ? `variacao__${idSeguroTreinamento(arteCatalogoId)}__${idSeguroTreinamento(varianteArtBaseId)}`
+    : `arte__${idSeguroTreinamento(arteCatalogoId)}`;
+  const artIdExistente = typeof dadosSessao.artIdExistente === 'string' ? dadosSessao.artIdExistente.trim() : '';
+  const artIdNovo = `arte_catalogo__${idSeguroTreinamento(arteCatalogoId)}`;
+
+  const artsSnapshot = tipoAprendizado === 'arte_normal'
+    ? await getDocs(collection(db, 'personagens', personagemId, 'arts'))
+    : null;
+
+  return runTransaction(db, async transaction => {
+    const personagemRef = doc(db, 'personagens', personagemId);
+    const sessaoRef = doc(db, 'personagens', personagemId, 'sessoesTreinamento', sessaoId);
+    const progressoRef = doc(db, 'personagens', personagemId, 'progressoTreinamento', progressoId);
+    const artRef = doc(db, 'personagens', personagemId, 'arts', artIdExistente || artIdNovo);
+    const varianteRef = doc(db, 'personagens', personagemId, 'variantes', varianteIdExistente || varianteIdNovo);
+
+    const registroRef = tipoAprendizado === 'variacao' ? varianteRef : artRef;
+    const baseRef = varianteArtBaseId
+      ? doc(db, 'personagens', personagemId, 'arts', varianteArtBaseId)
+      : null;
+
+    const [personagemSnap, sessaoSnap, progressoSnap, registroSnap, baseSnap, ...artsSnap] = await Promise.all([
+      transaction.get(personagemRef),
+      transaction.get(sessaoRef),
+      transaction.get(progressoRef),
+      transaction.get(registroRef),
+      baseRef ? transaction.get(baseRef) : Promise.resolve({ exists: () => false }),
+      ...(artsSnapshot?.docs.map(item => transaction.get(doc(db, 'personagens', personagemId, 'arts', item.id))) ?? []),
+    ]);
+
+    if (sessaoSnap.exists() && sessaoSnap.data()?.aplicada === true) {
+      const sessaoExistente = sessaoSnap.data();
+      return {
+        idempotente: true,
+        sessaoId,
+        resultado: sessaoExistente.resultado ?? null,
+        artId: sessaoExistente.artId ?? artIdExistente ?? artIdNovo,
+      };
+    }
+
+    if (!personagemSnap.exists()) throw new Error('Personagem não encontrado.');
+
+    const personagemAtual = personagemSnap.data() ?? {};
+    const progressoAtual = progressoSnap.exists() ? progressoSnap.data() ?? {} : {};
+    if (progressoAtual.recompensaPendente && typeof progressoAtual.recompensaPendente === 'object') {
+      throw new Error('Você possui uma recompensa de treinamento pendente. Resgate-a antes de continuar treinando esta Arte.');
+    }
+
+    const registroAtual = registroSnap.exists() ? registroSnap.data() ?? null : null;
+    let nivelAtual = 0;
+
+    if (tipoAprendizado === 'variacao') {
+      if (!baseRef || !baseSnap.exists()) throw new Error('Selecione uma Arte base existente para a Variação.');
+      const baseAtual = baseSnap.data() ?? {};
+      const dominioBase = Math.max(0, Number(baseAtual.dominio ?? 0) || 0);
+      if (!dominioVarianteValido(1, dominioBase)) {
+        throw new Error('A Arte base ainda não possui domínio suficiente para uma Variação de domínio 1.');
+      }
+      nivelAtual = registroAtual ? Math.max(0, Number(registroAtual.dominio ?? 0) || 0) : 0;
+    } else {
+      nivelAtual = registroAtual ? Math.max(0, Number(registroAtual.dominio ?? 0) || 0) : 0;
+      if (registroAtual?.arteId && registroAtual.arteId !== arteCatalogoId) {
+        throw new Error('A Arte registrada não corresponde ao catálogo selecionado.');
+      }
+    }
+
+    const experienciaAtual = Math.max(0, Number(progressoAtual.experienciaAtual ?? 0) || 0);
+    let nivelMaximo = 5;
+    if (tipoAprendizado === 'variacao') {
+      const dominioBaseAtual = Math.max(0, Number(baseSnap.data()?.dominio ?? 0) || 0);
+      nivelMaximo = Math.max(0, Math.min(5, dominioBaseAtual - 1));
+    }
+
+    const progresso = processarProgressaoTreinamento({
+      modalidade: 'artes',
+      nivelInicial: nivelAtual,
+      nivelMaximo,
+      experienciaInicial: experienciaAtual,
+      experienciaConquistada: xpConquistada,
+      complexidade: typeof dadosSessao.complexidade === 'string' ? dadosSessao.complexidade : 'Comum',
+      requisitosPorNivel: dadosSessao.requisitosPorNivel ?? {},
+      personagem: personagemAtual,
+    });
+
+    const distribuicao = distribuirExperienciaTreinamento({
+      experienciaPrincipal: xpConquistada,
+      atributosAssociados: Array.isArray(dadosSessao.atributosAssociados) ? dadosSessao.atributosAssociados : [],
+    });
+
+    const treinamentoAtual = personagemAtual.treinamento && typeof personagemAtual.treinamento === 'object'
+      ? { ...personagemAtual.treinamento } : {};
+    const atributosBaseAtual = personagemAtual.atributosBase && typeof personagemAtual.atributosBase === 'object'
+      ? { ...personagemAtual.atributosBase } : {};
+    const atributosEvolucoes = [];
+
+    for (const adicional of distribuicao.adicionais) {
+      const chave = adicional.atributoId;
+      const nivelAtributo = Math.max(0, Number(atributosBaseAtual[chave] ?? 0) || 0);
+      const xpAtributo = Math.max(0, Number(treinamentoAtual[chave]?.xpAtual ?? 0) || 0);
+      const evolucao = aplicarXpTreino(nivelAtributo, xpAtributo, adicional.quantidade);
+      treinamentoAtual[chave] = { nivel: evolucao.nivel, xpAtual: evolucao.xpAtual };
+      atributosBaseAtual[chave] = evolucao.nivel;
+      atributosEvolucoes.push({ atributoId: chave, experiencia: adicional.quantidade, nivelAnterior: nivelAtributo, nivelNovo: evolucao.nivel });
+    }
+
+    let artFinalId = artIdExistente;
+    let varianteFinalId = varianteIdExistente;
+    let adquiriuAgora = false;
+
+    if (tipoAprendizado === 'variacao') {
+      if (progresso.novoNivel >= 1) {
+        const varianteData = dadosSessao.varianteData && typeof dadosSessao.varianteData === 'object'
+          ? dadosSessao.varianteData
+          : {};
+        if (registroAtual) {
+          if (registroAtual.dominio !== progresso.novoNivel) {
+            transaction.update(varianteRef, { dominio: progresso.novoNivel, updatedAt: serverTimestamp() });
+          }
+          varianteFinalId = varianteIdExistente || varianteRef.id;
+        } else {
+          transaction.set(varianteRef, {
+            ...varianteData,
+            artId: varianteArtBaseId,
+            arteCatalogoId: arteCatalogoId,
+            nome: varianteData.nome,
+            dominio: progresso.novoNivel,
+            createdAt: serverTimestamp(),
+            updatedAt: serverTimestamp(),
+          });
+          varianteFinalId = varianteRef.id;
+          adquiriuAgora = true;
+        }
+      }
+    } else if (progresso.novoNivel >= 1) {
+      if (registroAtual) {
+        if (registroAtual.dominio !== progresso.novoNivel) {
+          transaction.update(artRef, { dominio: progresso.novoNivel, updatedAt: serverTimestamp() });
+        }
+        artFinalId = artIdExistente || artRef.id;
+      } else {
+        const bonusCultivo = calcularBonusCultivoTotal(personagemAtual.cultivoBonus ?? {});
+        const primariosTotais = calcularPrimariosTotais(personagemAtual.atributosBase, personagemAtual.atributosExtra, personagemAtual.atributosBonus, bonusCultivo.primarios);
+        const adicionalAtual = Math.max(0, Number(personagemAtual.artsLimiteAdicional ?? 0) || 0);
+        const concedeuEspaco = dadosSessao.mestreConcedeuEspaco === true;
+        const limiteProjetado = calcularLimiteArtsFinal(primariosTotais, adicionalAtual + (concedeuEspaco ? 1 : 0));
+        const ativas = artsSnap.filter(snap => snap.exists() && snap.data()?.ativa === true).length;
+
+        if (ativas >= limiteProjetado) {
+          const artData = dadosSessao.artData && typeof dadosSessao.artData === 'object' ? dadosSessao.artData : {};
+          const nucleoId = typeof dadosSessao.nucleoId === 'string' ? dadosSessao.nucleoId.trim() : '';
+          if (!nucleoId) throw new Error('Selecione um núcleo para adquirir a Arte.');
+          const recompensaId = `${arteCatalogoId}:1:${sessaoId}`;
+          const recompensaPendente = {
+            recompensaId,
+            tipo: 'arte_normal',
+            arteCatalogoId,
+            nucleoId,
+            artData,
+            nivelOrigem: 0,
+            experienciaDisponivel: experienciaAtual + xpConquistada,
+            sessaoOrigemId: sessaoId,
+            complexidade: typeof dadosSessao.complexidade === 'string' ? dadosSessao.complexidade : 'Comum',
+          };
+          transaction.set(progressoRef, {
+            modalidade: 'arte',
+            conteudoId: arteCatalogoId,
+            experienciaAtual: experienciaAtual + xpConquistada,
+            recompensaPendente,
+            recompensasResgatadas: Array.isArray(progressoAtual.recompensasResgatadas) ? progressoAtual.recompensasResgatadas : [],
+            ultimaSessaoId: sessaoId,
+            updatedAt: serverTimestamp(),
+          });
+        } else {
+          const nucleoId = typeof dadosSessao.nucleoId === 'string' ? dadosSessao.nucleoId.trim() : '';
+          if (!nucleoId) throw new Error('Selecione um núcleo para adquirir a Arte.');
+          const artData = dadosSessao.artData && typeof dadosSessao.artData === 'object' ? dadosSessao.artData : {};
+          transaction.set(artRef, {
+            ...artData,
+            origem: artData.origem || 'catalogo',
+            arteId: arteCatalogoId,
+            nucleoId,
+            dominio: progresso.novoNivel,
+            ativa: true,
+            createdAt: serverTimestamp(),
+            updatedAt: serverTimestamp(),
+          });
+          artFinalId = artRef.id;
+          adquiriuAgora = true;
+          if (concedeuEspaco) {
+            transaction.update(personagemRef, { artsLimiteAdicional: adicionalAtual + 1, updatedAt: serverTimestamp() });
+          }
+        }
+      }
+    }
+
+    const houveRecompensa = tipoAprendizado === 'arte_normal'
+      && !registroAtual
+      && progresso.novoNivel >= 1
+      && (() => {
+        const bonusCultivo = calcularBonusCultivoTotal(personagemAtual.cultivoBonus ?? {});
+        const primarios = calcularPrimariosTotais(personagemAtual.atributosBase, personagemAtual.atributosExtra, personagemAtual.atributosBonus, bonusCultivo.primarios);
+        const adicional = Math.max(0, Number(personagemAtual.artsLimiteAdicional ?? 0) || 0);
+        const concedeu = dadosSessao.mestreConcedeuEspaco === true;
+        const limite = calcularLimiteArtsFinal(primarios, adicional + (concedeu ? 1 : 0));
+        const ativas = artsSnapshot?.docs.length
+          ? artsSnapshot.docs.filter((item, index) => artsSnap[index]?.exists() && artsSnap[index].data()?.ativa === true).length
+          : 0;
+        return ativas >= limite;
+      })();
+
+    if (!houveRecompensa) {
+      const experienciaArmazenada = progresso.nivelMaximoAtingido ? 0 : progresso.experienciaExcedente;
+      transaction.set(progressoRef, {
+        modalidade: tipoAprendizado === 'variacao' ? 'variacao' : 'arte',
+        conteudoId: arteCatalogoId,
+        artBaseId: tipoAprendizado === 'variacao' ? varianteArtBaseId : null,
+        varianteId: tipoAprendizado === 'variacao' ? varianteFinalId || varianteRef.id : null,
+        experienciaAtual: experienciaArmazenada,
+        recompensaPendente: null,
+        recompensasResgatadas: Array.isArray(progressoAtual.recompensasResgatadas) ? progressoAtual.recompensasResgatadas : [],
+        ultimaSessaoId: sessaoId,
+        updatedAt: serverTimestamp(),
+      });
+    }
+
+    transaction.update(personagemRef, {
+      treinamento: treinamentoAtual,
+      atributosBase: atributosBaseAtual,
+      updatedAt: serverTimestamp(),
+    });
+
+    const recompensaPendente = houveRecompensa
+      ? {
+          recompensaId: `${arteCatalogoId}:1:${sessaoId}`,
+          tipo: 'arte_normal',
+          arteCatalogoId,
+        }
+      : null;
+
+    const resultado = {
+      modalidade: tipoAprendizado === 'variacao' ? 'variacao' : 'arte',
+      conteudoId: arteCatalogoId,
+      artId: tipoAprendizado === 'variacao' ? varianteFinalId : artFinalId,
+      artBaseId: tipoAprendizado === 'variacao' ? varianteArtBaseId : null,
+      adquiriuAgora,
+      nivelAnterior: progresso.nivelAnterior,
+      dominioAnterior: nivelAtual,
+      dominioAtual: progresso.novoNivel,
+      experienciaAnterior: experienciaAtual,
+      experienciaConquistada: xpConquistada,
+      experienciaConsumida: houveRecompensa ? 0 : progresso.experienciaConsumida,
+      experienciaExcedente: houveRecompensa ? experienciaAtual + xpConquistada : progresso.experienciaExcedente,
+      experienciaAtual: houveRecompensa ? experienciaAtual + xpConquistada : (progresso.nivelMaximoAtingido ? 0 : progresso.experienciaExcedente),
+      nivelMaximoAtingido: tipoAprendizado === 'variacao' ? progresso.nivelMaximoAtingido : progresso.nivelMaximoAtingido,
+      evolucoes: progresso.progressoes,
+      atributos: atributosEvolucoes,
+      requisitosImpeditivos: progresso.requisitosImpeditivos,
+      recompensaPendente,
+      rolagemPrincipal: dadosSessao.rolagemPrincipal ?? null,
+      obstaculo: dadosSessao.obstaculo ?? null,
+      tier: dadosSessao.tier ?? null,
+      duracao: dadosSessao.duracao ?? null,
+    };
+
+    transaction.set(sessaoRef, {
+      personagemId,
+      modalidade: tipoAprendizado === 'variacao' ? 'variacao' : 'arte',
+      objetivoId: arteCatalogoId,
+      sessaoId,
+      aplicada: true,
+      resultado,
+      aplicadaEm: serverTimestamp(),
+    });
+
+    return { idempotente: false, sessaoId, resultado, artId: tipoAprendizado === 'variacao' ? varianteFinalId : artFinalId };
+  });
+};
+export const concluirTreinamentoAptidaoTransacional = async (personagemId, dadosSessao = {}) => {
+  const sessaoId = typeof dadosSessao.sessaoId === 'string' ? dadosSessao.sessaoId.trim() : '';
+  const aptidaoCatalogoId = typeof dadosSessao.aptidaoCatalogoId === 'string' ? dadosSessao.aptidaoCatalogoId.trim() : '';
+  if (!personagemId || !sessaoId || !aptidaoCatalogoId) throw new Error('Dados da sessão de treinamento de Aptidão inválidos.');
+
+  const xpConquistada = Number(dadosSessao.xpConquistada);
+  if (!Number.isFinite(xpConquistada) || xpConquistada < 0) throw new Error('Experiência conquistada da Aptidão inválida.');
+
+  const progressoId = `aptidao__${idSeguroTreinamento(aptidaoCatalogoId)}`;
+  const aptidaoIdExistente = typeof dadosSessao.aptidaoIdExistente === 'string' ? dadosSessao.aptidaoIdExistente.trim() : '';
+  const aptidaoIdNovo = `aptidao_catalogo__${idSeguroTreinamento(aptidaoCatalogoId)}`;
+
+  return runTransaction(db, async transaction => {
+    const personagemRef = doc(db, 'personagens', personagemId);
+    const sessaoRef = doc(db, 'personagens', personagemId, 'sessoesTreinamento', sessaoId);
+    const progressoRef = doc(db, 'personagens', personagemId, 'progressoTreinamento', progressoId);
+    const aptidaoRef = doc(db, 'personagens', personagemId, 'aptidoesAdquiridas', aptidaoIdExistente || aptidaoIdNovo);
+
+    const [personagemSnap, sessaoSnap, progressoSnap, aptidaoSnap] = await Promise.all([
+      transaction.get(personagemRef),
+      transaction.get(sessaoRef),
+      transaction.get(progressoRef),
+      transaction.get(aptidaoRef),
+    ]);
+
+    if (sessaoSnap.exists() && sessaoSnap.data()?.aplicada === true) {
+      const sessaoExistente = sessaoSnap.data();
+      return { idempotente: true, sessaoId, resultado: sessaoExistente.resultado ?? null, aptidaoId: aptidaoCatalogoId };
+    }
+
+    if (!personagemSnap.exists()) throw new Error('Personagem não encontrado.');
+
+    const progressoAtual = progressoSnap.exists() ? progressoSnap.data() ?? {} : {};
+    const aptidaoAtual = aptidaoSnap.exists() ? aptidaoSnap.data() ?? {} : null;
+    const nivelAtual = aptidaoAtual ? Math.max(0, Number(aptidaoAtual.nivel ?? 0) || 0) : 0;
+    const experienciaAtual = Math.max(0, Number(progressoAtual.experienciaAtual ?? 0) || 0);
+
+    if (progressoAtual.recompensaPendente && typeof progressoAtual.recompensaPendente === 'object') {
+      throw new Error('Você possui uma recompensa de treinamento pendente. Resgate-a antes de continuar treinando esta Aptidão.');
+    }
+
+    const nivelMaximo = Number.isFinite(Number(dadosSessao.nivelMaximo))
+      ? Number(dadosSessao.nivelMaximo)
+      : null;
+    const progressaoNiveis = Array.isArray(dadosSessao.niveisValidos)
+      ? dadosSessao.niveisValidos.map(nivel => ({ nivel }))
+      : null;
+    const complexidade = typeof dadosSessao.complexidade === 'string'
+      ? dadosSessao.complexidade
+      : 'Comum';
+
+    const recompensa = calcularRecompensaPendenteAptidao({
+      nivelAtual,
+      nivelMaximo,
+      progressaoNiveis,
+      experienciaAcumulada: experienciaAtual,
+      experienciaConquistada: xpConquistada,
+      complexidade,
+    });
+
+    const recompensaPendente = recompensa.recompensaPendente
+      ? {
+          recompensaId: `${aptidaoCatalogoId}:${recompensa.proximoNivel}:${sessaoId}`,
+          aptidaoCatalogoId,
+          nivelOrigem: nivelAtual,
+          proximoNivel: recompensa.proximoNivel,
+          experienciaDisponivel: recompensa.experienciaAcumulada,
+          sessaoOrigemId: sessaoId,
+          complexidade,
+          nivelMaximo: recompensa.nivelMaximo,
+          progressaoNiveis,
+          requisitosPorNivel: dadosSessao.requisitosPorNivel ?? {},
+        }
+      : null;
+
+    transaction.set(progressoRef, {
+      modalidade: 'aptidao',
+      conteudoId: aptidaoCatalogoId,
+      experienciaAtual: recompensa.experienciaPreservada,
+      recompensaPendente,
+      recompensasResgatadas: Array.isArray(progressoAtual.recompensasResgatadas)
+        ? progressoAtual.recompensasResgatadas
+        : [],
+      ultimaSessaoId: sessaoId,
+      updatedAt: serverTimestamp(),
+    });
+
+    const resultado = {
+      modalidade: 'aptidao',
+      conteudoId: aptidaoCatalogoId,
+      aptidaoId: aptidaoCatalogoId,
+      adquiriuAgora: false,
+      nivelAnterior: nivelAtual,
+      nivelAtual,
+      tipoTreinamento: nivelAtual === 0 ? 'aprendizado' : 'aprimoramento',
+      experienciaAnterior: experienciaAtual,
+      experienciaConquistada: xpConquistada,
+      experienciaConsumida: 0,
+      experienciaExcedente: recompensa.experienciaPreservada,
+      experienciaAtual: recompensa.experienciaPreservada,
+      evolucoes: [],
+      requisitosImpeditivos: [],
+      recompensaPendente: recompensaPendente
+        ? {
+            recompensaId: recompensaPendente.recompensaId,
+            aptidaoCatalogoId,
+            nivelOrigem: nivelAtual,
+            proximoNivel: recompensa.proximoNivel,
+          }
+        : null,
+      beneficiosDesbloqueados: dadosSessao.beneficiosDesbloqueados ?? [],
+      rolagemPrincipal: dadosSessao.rolagemPrincipal ?? null,
+      obstaculo: dadosSessao.obstaculo ?? null,
+      tier: dadosSessao.tier ?? null,
+      duracao: dadosSessao.duracao ?? null,
+    };
+
+    transaction.set(sessaoRef, {
+      personagemId,
+      sessaoId,
+      modalidade: 'aptidao',
+      objetivoId: aptidaoCatalogoId,
+      nomeObjetivo: dadosSessao.nomeObjetivo ?? aptidaoCatalogoId,
+      tipoTreinamento: 'atributo',
+      aplicada: true,
+      resultado,
+      aplicadaEm: serverTimestamp(),
+    });
+
+    return { idempotente: false, sessaoId, resultado, aptidaoId: aptidaoCatalogoId };
+  });
+};
+
+export const resetAptidaoTransacional = async (personagemId, aptidaoId, sessaoId = '') => {
+  if (!personagemId || !aptidaoId) throw new Error('Dados do reset de Aptidão inválidos.');
+
+  return runTransaction(db, async transaction => {
+    const personagemRef = doc(db, 'personagens', personagemId);
+    const aptidaoRef = doc(db, 'personagens', personagemId, 'aptidoesAdquiridas', aptidaoId);
+    const progressoRef = doc(db, 'personagens', personagemId, 'progressoTreinamento', `aptidao__${idSeguroTreinamento(aptidaoId)}`);
+
+    const [personagemSnap, aptidaoSnap, progressoSnap] = await Promise.all([
+      transaction.get(personagemRef),
+      transaction.get(aptidaoRef),
+      transaction.get(progressoRef),
+    ]);
+
+    if (!personagemSnap.exists()) throw new Error('Personagem não encontrado.');
+    if (!aptidaoSnap.exists()) return { resetado: false, motivo: 'registro-inexistente' };
+
+    transaction.update(aptidaoRef, {
+      nivel: 0,
+      origemNiveis: [],
+      updatedAt: serverTimestamp(),
+    });
+
+    if (progressoSnap.exists()) {
+      transaction.update(progressoRef, {
+        ultimaSessaoId: sessaoId || progressoSnap.data()?.ultimaSessaoId || '',
+        updatedAt: serverTimestamp(),
+      });
+    }
+
+    return {
+      resetado: true,
+      nivelAnterior: Math.max(0, Number(aptidaoSnap.data()?.nivel ?? 0) || 0),
+      nivelNovo: 0,
+      pontosReembolsados: 0,
+      niveisRemovidosPorPontos: 0,
+      origemReorganizada: [],
+    };
+  });
+};
+
+export const removerAptidaoTransacional = async (personagemId, aptidaoId) => {
+  if (!personagemId || !aptidaoId) throw new Error('Dados da remoção de Aptidão inválidos.');
+
+  return runTransaction(db, async transaction => {
+    const aptidaoRef = doc(db, 'personagens', personagemId, 'aptidoesAdquiridas', aptidaoId);
+    const progressoRef = doc(db, 'personagens', personagemId, 'progressoTreinamento', `aptidao__${idSeguroTreinamento(aptidaoId)}`);
+
+    const [aptidaoSnap, progressoSnap] = await Promise.all([
+      transaction.get(aptidaoRef),
+      transaction.get(progressoRef),
+    ]);
+
+    if (!aptidaoSnap.exists()) return { removida: false, motivo: 'registro-inexistente' };
+
+    transaction.delete(aptidaoRef);
+    if (progressoSnap.exists()) transaction.delete(progressoRef);
+
+    return {
+      removida: true,
+      nivelAnterior: Math.max(0, Number(aptidaoSnap.data()?.nivel ?? 0) || 0),
+      progressoRemovido: progressoSnap.exists(),
+    };
+  });
+};
+
+export const getProgressoTreinamento = personagemId =>
+  getSubcolecaoItems('personagens', personagemId, 'progressoTreinamento');
+
+export const getSessoesTreinamentoPaginadas = async (personagemId, { limite = 20, cursor = null } = {}) => {
+  if (!personagemId) return { itens: [], cursor: null, temMais: false };
+
+  const ref = collection(db, 'personagens', personagemId, 'sessoesTreinamento');
+  const restricoes = [orderBy('aplicadaEm', 'desc')];
+  if (cursor) restricoes.push(startAfter(cursor));
+  restricoes.push(limit(limite + 1));
+
+  const snapshot = await getDocs(query(ref, ...restricoes));
+  const docs = snapshot.docs;
+  const temMais = docs.length > limite;
+  const pagina = temMais ? docs.slice(0, limite) : docs;
+
+  return {
+    itens: pagina.map(docSnapshot => ({ id: docSnapshot.id, ...docSnapshot.data() })),
+    cursor: pagina.length ? pagina[pagina.length - 1] : null,
+    temMais,
+  };
+};
+
+export const concluirTreinamentoAtributoTransacional = async (personagemId, dadosSessao = {}) => {
+  const sessaoId = typeof dadosSessao.sessaoId === 'string' ? dadosSessao.sessaoId.trim() : '';
+  const atributoId = typeof dadosSessao.atributoId === 'string' ? dadosSessao.atributoId.trim() : '';
+  const atributosValidos = new Set(['forca', 'vitalidade', 'agilidade', 'inteligencia', 'percepcao', 'sorte']);
+  if (!personagemId || !sessaoId || !atributosValidos.has(atributoId)) {
+    throw new Error('Dados da sessão de treinamento de Atributo inválidos.');
+  }
+
+  const xpConquistada = Number(dadosSessao.xpConquistada);
+  if (!Number.isFinite(xpConquistada) || xpConquistada < 0) {
+    throw new Error('Experiência conquistada do atributo inválida.');
+  }
+
+  return runTransaction(db, async transaction => {
+    const personagemRef = doc(db, 'personagens', personagemId);
+    const sessaoRef = doc(db, 'personagens', personagemId, 'sessoesTreinamento', sessaoId);
+    const [personagemSnap, sessaoSnap] = await Promise.all([
+      transaction.get(personagemRef), transaction.get(sessaoRef),
+    ]);
+
+    if (sessaoSnap.exists() && sessaoSnap.data()?.aplicada === true) {
+      const existente = sessaoSnap.data();
+      return { idempotente: true, sessaoId, resultado: existente.resultado ?? null };
+    }
+    if (!personagemSnap.exists()) throw new Error('Personagem não encontrado.');
+
+    const atual = personagemSnap.data() ?? {};
+    const atributosBase = atual.atributosBase && typeof atual.atributosBase === 'object' ? { ...atual.atributosBase } : {};
+    const treinamentoAtual = atual.treinamento && typeof atual.treinamento === 'object' ? { ...atual.treinamento } : {};
+    const nivelAnterior = Math.max(0, Number(dadosSessao.nivelAnterior ?? atributosBase[atributoId] ?? 0) || 0);
+    const xpAnterior = Math.max(0, Number(dadosSessao.xpAnterior ?? treinamentoAtual[atributoId]?.xpAtual ?? 0) || 0);
+    const evolucao = aplicarXpTreino(nivelAnterior, xpAnterior, xpConquistada);
+
+    atributosBase[atributoId] = evolucao.nivel;
+    treinamentoAtual[atributoId] = { nivel: evolucao.nivel, xpAtual: evolucao.xpAtual };
+
+    transaction.update(personagemRef, {
+      atributosBase,
+      treinamento: treinamentoAtual,
+      updatedAt: serverTimestamp(),
+    });
+
+    const resultado = {
+      modalidade: 'atributo',
+      atributoId,
+      nomeObjetivo: dadosSessao.nomeObjetivo ?? atributoId,
+      tipoTreinamento: 'atributo',
+      nivelAnterior,
+      nivelAtual: evolucao.nivel,
+      niveisEvoluidos: Math.max(0, evolucao.nivel - nivelAnterior),
+      experienciaAnterior: xpAnterior,
+      experienciaAcumulada: evolucao.xpAtual,
+      experienciaConquistada: xpConquistada,
+      xpBruto: dadosSessao.xpBruto ?? null,
+      xpFinal: xpConquistada,
+      rolagemPrincipal: dadosSessao.rolagemPrincipal ?? null,
+      bonusSorte: dadosSessao.bonusSorte ?? 0,
+      bonusMestre: dadosSessao.bonusMestre ?? 0,
+      obstaculo: dadosSessao.obstaculo ?? null,
+      diferenca: dadosSessao.diferenca ?? null,
+      tier: dadosSessao.tier ?? null,
+      dadoXp: dadosSessao.dadoXp ?? null,
+      rolagensXp: Array.isArray(dadosSessao.rolagensXp) ? dadosSessao.rolagensXp : [],
+      duracao: dadosSessao.duracao ?? null,
+      recompensasAdicionais: [],
+      beneficiosDesbloqueados: [],
+      requisitosImpeditivos: [],
+    };
+
+    transaction.set(sessaoRef, {
+      personagemId,
+      sessaoId,
+      modalidade: 'atributo',
+      objetivoId: atributoId,
+      nomeObjetivo: dadosSessao.nomeObjetivo ?? atributoId,
+      tipoTreinamento: 'atributo',
+      aplicada: true,
+      resultado,
+      aplicadaEm: serverTimestamp(),
+    });
+
+    return { idempotente: false, sessaoId, resultado };
+  });
+};
+
+export const publicarResultadoTreinamentoNoChat = async (personagemId, campanhaId, sessaoId, mensagem) => {
+  if (!personagemId || !campanhaId || !sessaoId) {
+    return { publicada: false, motivo: 'parametros-invalidos' };
+  }
+
+  const personagemSeguro = String(personagemId).replace(/[^a-zA-Z0-9_-]/g, '_');
+  const sessaoSegura = String(sessaoId).replace(/[^a-zA-Z0-9_-]/g, '_');
+  const mensagemId = `treinamento_${personagemSeguro}_${sessaoSegura}`;
+
+  return runTransaction(db, async transaction => {
+    const sessaoRef = doc(db, 'personagens', personagemId, 'sessoesTreinamento', sessaoId);
+    const mensagemRef = doc(db, 'rmCampanhas', campanhaId, 'chatMensagens', mensagemId);
+    const [sessaoSnap, mensagemSnap] = await Promise.all([
+      transaction.get(sessaoRef),
+      transaction.get(mensagemRef),
+    ]);
+
+    if (mensagemSnap.exists()) return { publicada: true, idempotente: true, mensagemId };
+    if (!sessaoSnap.exists() || sessaoSnap.data()?.aplicada !== true) {
+      return { publicada: false, motivo: 'sessao-nao-aplicada' };
+    }
+
+    const resultadoPersistido = sessaoSnap.data()?.resultado ?? null;
+    if (!resultadoPersistido) return { publicada: false, motivo: 'resultado-invalido' };
+
+    transaction.set(mensagemRef, {
+      ...mensagem,
+      personagemId,
+      sessaoId,
+      tipo: 'treinamento',
+      treinamento: {
+        ...(mensagem?.treinamento ?? {}),
+        sessaoId,
+        personagemId,
+        resultadoPersistido,
+      },
+      createdAt: serverTimestamp(),
+    });
+    transaction.update(sessaoRef, {
+      chatPublicacao: {
+        campanhaId,
+        mensagemId,
+        publicadaEm: serverTimestamp(),
+      },
+    });
+
+    return { publicada: true, idempotente: false, mensagemId, resultadoPersistido };
+  });
+};

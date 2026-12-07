@@ -24,6 +24,7 @@ export const TIPOS_MENSAGEM = {
   ROLAGEM: 'rolagem',
   MACRO: 'macro',
   COMBATE: 'combate',
+  TREINAMENTO: 'treinamento',
 };
 
 // Mensagem gerada por `enviar(texto)` de uma macro Lua — limite maior que o

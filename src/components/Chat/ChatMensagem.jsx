@@ -20,6 +20,7 @@ import ImageLightbox from 'components/ImageLightbox/ImageLightbox';
 
 import CombateMensagem from './CombateMensagem';
 import RolagemMensagem from './RolagemMensagem';
+import TreinamentoMensagem from './TreinamentoMensagem';
 import {
   MensagemAcoes,
   MensagemAutor,
@@ -131,7 +132,12 @@ const ChatMensagem = ({ mensagem, minha, podeApagar, onApagar }) => {
             <MensagemMacroTexto>{texto}</MensagemMacroTexto>
           </>
         )}
-        {tipo !== TIPOS_MENSAGEM.IMAGEM && tipo !== TIPOS_MENSAGEM.MACRO && (
+        {tipo === TIPOS_MENSAGEM.TREINAMENTO && (
+          <TreinamentoMensagem mensagem={mensagem} />
+        )}
+        {tipo !== TIPOS_MENSAGEM.IMAGEM
+          && tipo !== TIPOS_MENSAGEM.MACRO
+          && tipo !== TIPOS_MENSAGEM.TREINAMENTO && (
           <MensagemTexto>{texto}</MensagemTexto>
         )}
 
@@ -211,6 +217,7 @@ ChatMensagem.propTypes = {
     texto: PropTypes.string,
     url: PropTypes.string,
     createdAt: PropTypes.oneOfType([PropTypes.object, PropTypes.instanceOf(Date)]),
+    treinamento: PropTypes.object,
   }).isRequired,
   minha: PropTypes.bool.isRequired,
   podeApagar: PropTypes.bool.isRequired,

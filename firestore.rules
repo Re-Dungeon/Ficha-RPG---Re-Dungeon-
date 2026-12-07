@@ -383,6 +383,47 @@ service cloud.firestore {
           (isCampanhaOwner(resource.data.mestreId) && isCampanhaOwner(request.resource.data.mestreId));
         allow delete: if isAdmin() || isCampanhaOwner(resource.data.mestreId);
       }
+
+      // Vínculos entre entidades dentro desta campanha. O documento pai é
+      // consultado apenas para conferir que a campanha pertence ao usuário e
+      // pertence ao mesmo Universo informado no vínculo.
+      match /vinculos/{vinculoId} {
+        allow read: if isAdmin() ||
+          (isMestreDaCampanha(campanhaId) &&
+           resource.data.mestreId == request.auth.uid &&
+           resource.data.campanhaId == campanhaId &&
+           resource.data.universoId == get(/databases/$(database)/documents/rmCampanhas/$(campanhaId)).data.universoId &&
+           canWriteUniverso(resource.data.universoId));
+        allow create: if isAuth() &&
+          isMestreDaCampanha(campanhaId) &&
+          request.resource.data.campanhaId == campanhaId &&
+          request.resource.data.mestreId == request.auth.uid &&
+          request.resource.data.universoId is string &&
+          request.resource.data.universoId == get(/databases/$(database)/documents/rmCampanhas/$(campanhaId)).data.universoId &&
+          canWriteUniverso(request.resource.data.universoId) &&
+          request.resource.data.destinoUniversoId == request.resource.data.universoId &&
+          request.resource.data.origemId is string &&
+          request.resource.data.destinoId is string &&
+          request.resource.data.origemId != request.resource.data.destinoId;
+        allow update: if isAdmin() ||
+          (isMestreDaCampanha(campanhaId) &&
+           resource.data.mestreId == request.auth.uid &&
+           request.resource.data.mestreId == request.auth.uid &&
+           resource.data.campanhaId == campanhaId &&
+           request.resource.data.campanhaId == campanhaId &&
+           resource.data.universoId == request.resource.data.universoId &&
+           resource.data.universoId == get(/databases/$(database)/documents/rmCampanhas/$(campanhaId)).data.universoId &&
+           canWriteUniverso(request.resource.data.universoId) &&
+           request.resource.data.destinoUniversoId == request.resource.data.universoId &&
+           request.resource.data.origemId is string &&
+           request.resource.data.destinoId is string &&
+           request.resource.data.origemId != request.resource.data.destinoId);
+        allow delete: if isAdmin() ||
+          (isMestreDaCampanha(campanhaId) &&
+           resource.data.mestreId == request.auth.uid &&
+           resource.data.campanhaId == campanhaId &&
+           resource.data.universoId == get(/databases/$(database)/documents/rmCampanhas/$(campanhaId)).data.universoId);
+      }
     }
 
     match /rmCenas/{docId} {
@@ -467,6 +508,26 @@ service cloud.firestore {
         (isAuth() &&
           resource.data.mestreId == request.auth.uid &&
           canWriteUniverso(resource.data.universoId));
+    }
+
+    match /rmTiposVinculo/{docId} {
+      allow read: if isAdmin() ||
+        (isAuth() &&
+          resource.data.mestreId == request.auth.uid &&
+          canWriteUniverso(resource.data.universoId));
+      allow create: if isAuth() &&
+        request.resource.data.mestreId == request.auth.uid &&
+        canWriteUniverso(request.resource.data.universoId);
+      allow update: if isAdmin() ||
+        (isAuth() &&
+          resource.data.mestreId == request.auth.uid &&
+          request.resource.data.mestreId == request.auth.uid &&
+          resource.data.universoId == request.resource.data.universoId &&
+          canWriteUniverso(request.resource.data.universoId));
+      allow delete: if isAdmin() ||
+        (isAuth() &&
+          resource.data.mestreId == request.auth.uid &&
+          canWriteUniverso(request.resource.data.universoId));
     }
 
     // Biblioteca global de músicas do mestre — só o dono do conteúdo pode
@@ -646,7 +707,7 @@ service cloud.firestore {
     function chatMensagemValida(campanhaId, data, secreta) {
       return data.keys().hasOnly(['uid', 'personagemId', 'autorNome', 'autorAvatar', 'isMestre',
                                   'persona', 'tipo', 'texto', 'url', 'rolagem', 'secreta',
-                                  'macroNome', 'combate', 'rotulo', 'createdAt']) &&
+                                  'macroNome', 'combate', 'rotulo', 'sessaoId', 'treinamento', 'createdAt']) &&
         data.uid == request.auth.uid &&
         data.createdAt == request.time &&
         data.get('secreta', false) == secreta &&
@@ -669,7 +730,12 @@ service cloud.firestore {
          (data.tipo == 'combate' && data.texto == '' && data.url == null &&
           !data.keys().hasAny(['rolagem', 'macroNome', 'rotulo']) &&
           chatCombateValido(data.get('combate', null)) &&
-          (data.isMestre == true || chatCombateDoJogador(campanhaId, data.combate)))) &&
+          (data.isMestre == true || chatCombateDoJogador(campanhaId, data.combate))) ||
+         (data.tipo == 'treinamento' && data.texto is string && data.texto.size() <= 4000 &&
+          data.url == null && data.sessaoId is string &&
+          data.sessaoId.size() > 0 && data.sessaoId.size() <= 200 &&
+          chatTreinamentoValido(data.get('treinamento', null)) &&
+          !data.keys().hasAny(['rolagem', 'macroNome', 'combate', 'rotulo']))) &&
         ((data.isMestre == true && data.personagemId == null &&
           data.persona in ['mestre', 'npc', 'criatura'] && isMestreDaCampanha(campanhaId)) ||
          (data.isMestre == false && data.persona == 'jogador' &&
@@ -882,8 +948,7 @@ service cloud.firestore {
     // dos tokens são só do mestre.
     // Combate (Fase 3A, `gridCenas/{cenaId}/combate/atual`): o mestre grava
     // tudo; o jogador só passa a vez do token dele que está jogando. O
-    // `travamento` da cena ('livre' | 'turno' | 'congelado') limita quando o
-    // jogador move.
+    // `travamento` da cena ('livre' | 'turno' | 'congelado') limita quando o jogador move.
     // Mapa (Fase 3B): `camadas/{paredes,nevoa}` (só o mestre grava), `marcadores`
     // (mestre grava; `secreto` só o mestre lê) e `desenhos` (cada um cria os seus).
     // Tokens `oculto` só o mestre lê — a consulta do jogador filtra
@@ -1290,6 +1355,38 @@ service cloud.firestore {
       allow create, update: if audioId == 'atual' && isMestreDaCampanha(campanhaId) &&
         audioMesaValido(request.resource.data);
       allow delete: if isMestreDaCampanha(campanhaId);
+    }
+
+    // Conteúdo básico de uma mensagem de treinamento do jogador.
+    function chatTreinamentoValido(t) {
+      return t is map
+        && t.keys().hasAll(['sessaoId', 'personagemId', 'modalidade', 'nomeObjetivo'])
+        && t.keys().hasOnly([
+          'sessaoId', 'personagemId', 'modalidade', 'nomeObjetivo',
+          'imagemConteudo', 'tipoTreinamento', 'duracao', 'rolagemPrincipal',
+          'bonusSorte', 'bonusMestre', 'obstaculo', 'diferenca', 'tier',
+          'dadoXp', 'rolagensXp', 'xpBruto', 'experienciaConquistada',
+          'experienciaExcedente', 'nivelAnterior', 'nivelAtual',
+          'nivelMaximoAtingido', 'evolucoes', 'recompensasAdicionais',
+          'beneficiosDesbloqueados', 'requisitosImpeditivos', 'resultadoPersistido'
+        ])
+        && t.sessaoId is string && t.sessaoId.size() > 0 && t.sessaoId.size() <= 200
+        && t.personagemId is string && t.personagemId.size() > 0 && t.personagemId.size() <= 200
+        && t.modalidade is string && t.modalidade.size() <= 30
+        && t.nomeObjetivo is string && t.nomeObjetivo.size() > 0 && t.nomeObjetivo.size() <= 200
+        && (t.get('imagemConteudo', null) == null ||
+            (t.imagemConteudo is string && t.imagemConteudo.size() <= 2000))
+        && (t.get('tipoTreinamento', null) == null ||
+            (t.tipoTreinamento is string && t.tipoTreinamento.size() <= 30))
+        && (t.get('duracao', null) == null ||
+            (t.duracao is int && t.duracao >= 1 && t.duracao <= 12))
+        && (t.get('tier', null) == null || t.tier in ['critico', 'sucesso', 'quase', 'falha'])
+        && t.get('rolagensXp', []) is list && t.rolagensXp.size() <= 12
+        && t.get('evolucoes', []) is list && t.evolucoes.size() <= 50
+        && t.get('recompensasAdicionais', []) is list && t.recompensasAdicionais.size() <= 50
+        && t.get('beneficiosDesbloqueados', []) is list && t.beneficiosDesbloqueados.size() <= 100
+        && t.get('requisitosImpeditivos', []) is list && t.requisitosImpeditivos.size() <= 100
+        && (t.get('resultadoPersistido', null) == null || t.resultadoPersistido is map);
     }
   }
 }

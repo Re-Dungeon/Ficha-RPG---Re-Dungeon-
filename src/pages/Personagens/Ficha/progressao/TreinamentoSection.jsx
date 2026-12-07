@@ -5,19 +5,30 @@ import DialogContent from '@mui/material/DialogContent';
 import DialogActions from '@mui/material/DialogActions';
 import TextField from '@mui/material/TextField';
 import MenuItem from '@mui/material/MenuItem';
+import Snackbar from '@mui/material/Snackbar';
+import Alert from '@mui/material/Alert';
 import CloseIcon from '@mui/icons-material/Close';
 
 import {
-  aplicarXpTreino,
   calcularBonusPorSorte,
   calcularObstaculoTreino,
-  calcularResultadoTreino,
   calcularXpNecessario,
 } from 'common/utils/formulas';
+import {
+  aplicarRecompensasTreinamento,
+  criarSessaoTreinamento,
+  executarSessaoTreinamento,
+  finalizarSessaoTreinamento,
+  prepararSessaoTreinamento,
+} from 'common/utils/treinamento';
 import { useSaving } from 'context/SavingContext';
+import { concluirTreinamentoAtributoTransacional } from 'service/storage';
+import { useAuth } from 'context/AuthContext';
+import { useRolagemFicha } from 'context/RolagemFichaContext';
+import { publicarTreinamentoConcluido } from 'common/utils/publicarTreinamentoChat';
 
 import { PRIMARIOS_ICONES, PRIMARIOS_LABELS } from '../constants';
-import { DialogFecharButton, DialogHeaderRow, DialogHeaderTitle, SectionTitle } from '../styles';
+import { DialogFecharButton, DialogHeaderRow, DialogHeaderTitle } from '../styles';
 import {
   TreinoBarraFill,
   TreinoBarraTrack,
@@ -66,12 +77,17 @@ const TIER_META = {
   falha: { label: 'Falha', icone: '❌' },
 };
 
-const TreinamentoSection = ({ personagem, onSave, sorteTotal }) => {
+const TreinamentoSection = ({ personagem, sorteTotal }) => {
   const [atributoAberto, setAtributoAberto] = useState(null);
   const [horas, setHoras] = useState(1);
   const [bonusMestre, setBonusMestre] = useState(0);
   const [resultado, setResultado] = useState(null);
+  const [processando, setProcessando] = useState(false);
+  const [avisoPublicacao, setAvisoPublicacao] = useState(null);
+  const [snackbarOpen, setSnackbarOpen] = useState(false);
   const { executar } = useSaving();
+  const { currentUser } = useAuth() ?? {};
+  const { campanhaPreferida } = useRolagemFicha();
 
   const abrirTreino = useCallback(chave => {
     setAtributoAberto(chave);
@@ -90,21 +106,85 @@ const TreinamentoSection = ({ personagem, onSave, sorteTotal }) => {
   const obstaculo = calcularObstaculoTreino(nivelAtual);
 
   const handleTreinar = useCallback(async () => {
+    if (processando) return;
+    setProcessando(true);
     const chave = atributoAberto;
     const xpAtualAntes = personagem.treinamento?.[chave]?.xpAtual ?? 0;
 
-    const resultadoTreino = calcularResultadoTreino({ nivelAtual, horas, bonusSorte, bonusMestre });
-    const { nivel, xpAtual: novoXpAtual } = aplicarXpTreino(nivelAtual, xpAtualAntes, resultadoTreino.xpGanho);
+    const sessaoInicial = criarSessaoTreinamento({
+      personagemId: personagem.id,
+      modalidade: 'atributos',
+      objetivoId: chave,
+      nomeObjetivo: PRIMARIOS_LABELS[chave],
+      nivelAtual,
+      experienciaInicial: xpAtualAntes,
+      tempoHoras: horas,
+      bonusSorte: 0,
+      bonusMestre,
+      sorteTotal,
+    });
 
-    await executar(() =>
-      onSave({
-        treinamento: { ...personagem.treinamento, [chave]: { nivel, xpAtual: novoXpAtual } },
-        atributosBase: { ...personagem.atributosBase, [chave]: nivel },
-      }),
-    );
+    const sessaoPreparada = prepararSessaoTreinamento(sessaoInicial);
+    const sessaoExecutada = executarSessaoTreinamento(sessaoPreparada);
+    const sessaoComRecompensas = aplicarRecompensasTreinamento(sessaoExecutada);
+    const sessaoFinalizada = finalizarSessaoTreinamento(sessaoExecutada, sessaoComRecompensas);
 
-    setResultado({ ...resultadoTreino, nivelAnterior: nivelAtual, nivelNovo: nivel });
-  }, [atributoAberto, bonusMestre, bonusSorte, horas, nivelAtual, onSave, personagem, executar]);
+    try {
+      setProcessando(true);
+      await executar(() =>
+        concluirTreinamentoAtributoTransacional(personagem.id, {
+          sessaoId: sessaoFinalizada.identificador,
+          atributoId: chave,
+          nomeObjetivo: PRIMARIOS_LABELS[chave],
+          nivelAnterior: sessaoFinalizada.resultado.nivelAnterior,
+          xpAnterior: xpAtualAntes,
+          xpConquistada: sessaoFinalizada.resultado.xpGanho,
+          xpBruto: sessaoFinalizada.resultado.rolagensXp.reduce((total, valor) => total + valor, 0),
+          rolagemPrincipal: sessaoFinalizada.resultado.rolagem,
+          bonusSorte,
+          bonusMestre,
+          obstaculo: sessaoFinalizada.resultado.obstaculo,
+          diferenca: sessaoFinalizada.resultado.diferenca,
+          tier: sessaoFinalizada.resultado.tier,
+          dadoXp: sessaoFinalizada.resultado.dadoXp,
+          rolagensXp: sessaoFinalizada.resultado.rolagensXp,
+          duracao: horas,
+        }),
+      );
+
+      try {
+        const publicacao = await publicarTreinamentoConcluido({
+          personagem,
+          campanhaPreferida,
+          currentUser,
+          sessaoId: sessaoFinalizada.identificador,
+          modalidade: 'atributo',
+          nomeObjetivo: PRIMARIOS_LABELS[chave],
+          tipoTreinamento: 'atributo',
+          duracao: horas,
+          resultado: sessaoFinalizada.resultado,
+        });
+        if (publicacao?.publicada === false) {
+          setAvisoPublicacao(publicacao.motivo === 'sem-campanha'
+            ? 'Treinamento salvo sem publicação no chat: nenhuma campanha vinculada.'
+            : 'Treinamento salvo, mas o resultado não pôde ser publicado no chat.');
+        }
+      } catch {
+        setAvisoPublicacao('Treinamento salvo, mas o resultado não pôde ser publicado no chat.');
+      }
+    } catch {
+      return;
+    } finally {
+      setProcessando(false);
+    }
+
+    setResultado({
+      ...sessaoFinalizada.resultado,
+      nivelAnterior: sessaoFinalizada.resultado.nivelAnterior,
+      nivelNovo: sessaoFinalizada.resultado.nivelNovo,
+    });
+    setSnackbarOpen(true);
+  }, [atributoAberto, bonusMestre, bonusSorte, horas, nivelAtual, personagem, executar, sorteTotal, currentUser, campanhaPreferida, processando]);
 
   const tierMeta = resultado ? TIER_META[resultado.tier] : null;
   const rolagemBase = resultado ? resultado.rolagem - bonusSorte - bonusMestre : 0;
@@ -112,7 +192,6 @@ const TreinamentoSection = ({ personagem, onSave, sorteTotal }) => {
 
   return (
     <div>
-      <SectionTitle style={{ marginTop: 32 }}>Treinamento</SectionTitle>
       <TreinoGrid style={{ marginTop: 16 }}>
         {Object.entries(PRIMARIOS_LABELS).map(([chave, label]) => {
           const nivel = personagem.atributosBase?.[chave] ?? 0;
@@ -215,8 +294,8 @@ const TreinamentoSection = ({ personagem, onSave, sorteTotal }) => {
             </TreinoBonusRow>
           </TreinoPainel>
 
-          <TreinoBotaoIniciar type="button" onClick={handleTreinar}>
-            ▶ Iniciar Treinamento
+          <TreinoBotaoIniciar type="button" onClick={handleTreinar} disabled={processando}>
+            {processando ? 'Treinando…' : '▶ Iniciar Treinamento'}
           </TreinoBotaoIniciar>
 
           {resultado && (
@@ -271,13 +350,23 @@ const TreinamentoSection = ({ personagem, onSave, sorteTotal }) => {
           </TreinoBotaoConcluir>
         </DialogActions>
       </Dialog>
+
+      <Snackbar open={snackbarOpen} autoHideDuration={6000} onClose={() => setSnackbarOpen(false)} anchorOrigin={{ vertical: 'top', horizontal: 'right' }}>
+        <Alert onClose={() => setSnackbarOpen(false)} severity="success" sx={{ width: '100%' }}>
+          Treinamento concluído com sucesso!
+        </Alert>
+      </Snackbar>
+      <Snackbar open={Boolean(avisoPublicacao)} autoHideDuration={7000} onClose={() => setAvisoPublicacao(null)} anchorOrigin={{ vertical: 'top', horizontal: 'right' }}>
+        <Alert onClose={() => setAvisoPublicacao(null)} severity="warning" variant="filled" sx={{ width: '100%' }}>
+          {avisoPublicacao}
+        </Alert>
+      </Snackbar>
     </div>
   );
 };
 
 TreinamentoSection.propTypes = {
   personagem: PropTypes.object.isRequired,
-  onSave: PropTypes.func.isRequired,
   sorteTotal: PropTypes.number.isRequired,
 };
 

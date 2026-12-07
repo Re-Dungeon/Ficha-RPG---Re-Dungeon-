@@ -1,0 +1,253 @@
+{
+	"version": "2.0.0",
+	"tasks": [
+		{
+			"label": "Validar lint",
+			"type": "shell",
+			"command": "npm run lint",
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "Validar lint",
+			"type": "shell",
+			"command": "npm run lint",
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "Validar lint",
+			"type": "shell",
+			"command": "npm run lint",
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "Validar build",
+			"type": "shell",
+			"command": "npm run build",
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "build"
+		},
+		{
+			"label": "Validar testes",
+			"type": "shell",
+			"command": "npm run test",
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "Validar testes com relatório",
+			"type": "shell",
+			"command": "npm run test > test-result.txt 2>&1",
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "Extrair falhas dos testes",
+			"type": "shell",
+			"command": "Get-Content -Encoding Unicode test-result.txt | Select-String -Pattern 'FAIL|AssertionError|expected|received|Unable to find|Found multiple' -Context 3,12",
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "Examinar diff treinamento",
+			"type": "shell",
+			"command": "git diff -- src/pages/Personagens/Ficha/treinamento/TreinamentoCatalogo.jsx src/pages/Personagens/Ficha/treinamento/TreinamentoArteDialog.jsx > diff-treinamento.txt",
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "Testar diálogo de Arts",
+			"type": "shell",
+			"command": "npx vitest run src/pages/Personagens/Ficha/treinamento/TreinamentoArteDialog.test.jsx --reporter=verbose",
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "Testar diálogo de Arts",
+			"type": "shell",
+			"command": "npx vitest run src/pages/Personagens/Ficha/treinamento/TreinamentoArteDialog.test.jsx",
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "Testar diálogo de Arts",
+			"type": "shell",
+			"command": "npx vitest run src/pages/Personagens/Ficha/treinamento/TreinamentoArteDialog.test.jsx",
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "Validar lint",
+			"type": "shell",
+			"command": "npm run lint",
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "Validar build",
+			"type": "shell",
+			"command": "npm run build",
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "build"
+		},
+		{
+			"label": "Testar diálogo de Arts",
+			"type": "shell",
+			"command": "npx vitest run src/pages/Personagens/Ficha/tabs/TreinamentoTab.central.test.jsx src/pages/Personagens/Ficha/treinamento/TreinamentoArteDialog.test.jsx",
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "Testar central de treinamento",
+			"type": "shell",
+			"command": "npx vitest run src/pages/Personagens/Ficha/tabs/TreinamentoTab.central.test.jsx",
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "Testar central de treinamento",
+			"type": "shell",
+			"command": "npx vitest run src/pages/Personagens/Ficha/tabs/TreinamentoTab.central.test.jsx",
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "Testar central de treinamento",
+			"type": "shell",
+			"command": "npx vitest run src/pages/Personagens/Ficha/tabs/TreinamentoTab.central.test.jsx",
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "Testar central de treinamento",
+			"type": "shell",
+			"command": "npx vitest run src/pages/Personagens/Ficha/tabs/TreinamentoTab.central.test.jsx",
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "Testar central de treinamento",
+			"type": "shell",
+			"command": "npx vitest run src/pages/Personagens/Ficha/tabs/TreinamentoTab.central.test.jsx",
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "Testar central de treinamento",
+			"type": "shell",
+			"command": "npx vitest run src/pages/Personagens/Ficha/tabs/TreinamentoTab.central.test.jsx",
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "Testar central de treinamento",
+			"type": "shell",
+			"command": "npx vitest run src/pages/Personagens/Ficha/tabs/TreinamentoTab.central.test.jsx",
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "Testar mensagem de treinamento",
+			"type": "shell",
+			"command": "npx vitest run src/components/Chat/TreinamentoMensagem.test.jsx",
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "Testar filtros de treinamento",
+			"type": "shell",
+			"command": "npx vitest run src/pages/Personagens/Ficha/tabs/TreinamentoTab.central.test.jsx --reporter=verbose",
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "Testar filtros de treinamento",
+			"type": "shell",
+			"command": "npx vitest run src/pages/Personagens/Ficha/tabs/TreinamentoTab.central.test.jsx",
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "Testar filtros de treinamento",
+			"type": "shell",
+			"command": "npx vitest run src/pages/Personagens/Ficha/tabs/TreinamentoTab.central.test.jsx",
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "Testar filtros de treinamento",
+			"type": "shell",
+			"command": "npx vitest run src/pages/Personagens/Ficha/tabs/TreinamentoTab.central.test.jsx",
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "Testar progressão de Arts",
+			"type": "shell",
+			"command": "npx vitest run src/common/utils/treinamentoProgressao.test.js src/pages/Personagens/Ficha/tabs/TreinamentoTab.central.test.jsx",
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "Testar progressão de Arts",
+			"type": "shell",
+			"command": "npx vitest run src/common/utils/treinamentoProgressao.test.js",
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "Testar progressão da Giro da Morte",
+			"type": "shell",
+			"command": "npx vitest run src/common/utils/treinamentoProgressao.test.js src/pages/Personagens/Ficha/tabs/TreinamentoTab.central.test.jsx --reporter=dot",
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "Testar progressão da Giro da Morte",
+			"type": "shell",
+			"command": "npx vitest run src/common/utils/treinamentoProgressao.test.js",
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "Testar progressão da Giro da Morte",
+			"type": "shell",
+			"command": "npx vitest run src/pages/Personagens/Ficha/tabs/TreinamentoTab.central.test.jsx -t \"mostra o excedente persistido da Giro da Morte\"",
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		}
+	]
+}

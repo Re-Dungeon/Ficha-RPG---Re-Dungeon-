@@ -4,11 +4,13 @@ import Button from '@mui/material/Button';
 import AddIcon from '@mui/icons-material/Add';
 import RemoveIcon from '@mui/icons-material/Remove';
 import AutoAwesomeIcon from '@mui/icons-material/AutoAwesome';
+import useConfirmacao from 'components/ConfirmDialog/useConfirmacao';
 
 import {
   getAptidoesAdquiridas,
   getAptidoesPorUniverso,
-  removeAptidaoAdquirida,
+  removerAptidaoTransacional,
+  resetAptidaoTransacional,
   setAptidaoAdquirida,
 } from 'service/storage';
 import {
@@ -18,6 +20,7 @@ import {
   calcularProximoAptidaoEm,
 } from 'common/utils/formulas';
 import { getNome } from 'common/utils/resolveNome';
+import { contarPontosAptidoesPorOrigem } from 'common/utils/treinamento';
 
 import AjusteGanhasDialog from '../aptidoes/AjusteGanhasDialog';
 import GerenciarAptidoesDialog from '../aptidoes/GerenciarAptidoesDialog';
@@ -53,6 +56,7 @@ const AptidoesTab = ({ personagem, onSave }) => {
   const [dialogGerenciar, setDialogGerenciar] = useState(false);
   const [ganhas, setGanhas] = useState(personagem.aptidoesGanhas ?? 0);
   const [erro, setErro] = useState(null);
+  const [confirmar, dialogoConfirmacao] = useConfirmacao();
 
   // Espelha o valor otimista com o que vem do personagem (ex.: troca de personagem
   // ou o próprio onSave confirmando o mesmo valor já aplicado localmente).
@@ -79,15 +83,15 @@ const AptidoesTab = ({ personagem, onSave }) => {
   useEffect(() => {
     let isMounted = true;
     Promise.all([
+      getAptidoesAdquiridas(personagem.id),
       personagem.universo
         ? getAptidoesPorUniverso(personagem.universo)
         : Promise.resolve([]),
-      getAptidoesAdquiridas(personagem.id),
     ])
-      .then(([catalogoItens, adquiridasItens]) => {
+      .then(([adquiridasItens, catalogoItens]) => {
         if (isMounted) {
-          setCatalogo(catalogoItens);
           setAdquiridas(adquiridasItens);
+          setCatalogo(catalogoItens);
           setCarregando(false);
         }
       })
@@ -154,37 +158,49 @@ const AptidoesTab = ({ personagem, onSave }) => {
 
   const handleReset = useCallback(
     (aptidaoId, nivelAtual) => {
-      setAdquiridas(prev =>
-        prev.map(item => (item.id === aptidaoId ? { ...item, nivel: 0 } : item)),
-      );
       setErro(null);
-      setAptidaoAdquirida(personagem.id, aptidaoId, 0).catch(() => {
+      resetAptidaoTransacional(personagem.id, aptidaoId).then(resultado => {
+        setAdquiridas(prev =>
+          prev.map(item => (item.id === aptidaoId
+            ? { ...item, nivel: resultado.nivelNovo }
+            : item)),
+        );
+      }).catch(() => {
         setAdquiridas(prev =>
           prev.map(item => (item.id === aptidaoId ? { ...item, nivel: nivelAtual } : item)),
         );
-        setErro('Não foi possível salvar a alteração. Tente novamente.');
+        setErro('Não foi possível resetar a Aptidão. Tente novamente.');
       });
     },
     [personagem.id],
   );
 
   const handleRemover = useCallback(
-    aptidaoId => {
+    async (aptidaoId, nomeAptidao) => {
+      const confirmado = await confirmar({
+        titulo: 'Remover Aptidão?',
+        mensagem: `A remoção completa apagará ${nomeAptidao}, todos os níveis oficiais e o progresso separado desta Aptidão. Não há reembolso de níveis conquistados por treinamento.`,
+        confirmarTexto: 'Remover',
+      });
+      if (!confirmado) return;
+
       let removida = null;
       setAdquiridas(prev => {
         removida = prev.find(item => item.id === aptidaoId) ?? null;
         return prev.filter(item => item.id !== aptidaoId);
       });
       setErro(null);
-      removeAptidaoAdquirida(personagem.id, aptidaoId).catch(() => {
+      try {
+        await removerAptidaoTransacional(personagem.id, aptidaoId);
+      } catch {
         setAdquiridas(prev => (removida ? [...prev, removida] : prev));
-        setErro('Não foi possível salvar a alteração. Tente novamente.');
-      });
+        setErro('Não foi possível remover a Aptidão. Os níveis e o progresso não foram perdidos.');
+      }
     },
-    [personagem.id],
+    [confirmar, personagem.id],
   );
 
-  const atual = adquiridas.reduce((soma, item) => soma + (item.nivel ?? 0), 0);
+  const atual = contarPontosAptidoesPorOrigem(adquiridas);
   const idsAdquiridos = adquiridas.map(item => item.id);
   const disponiveisParaEscolher = Math.max(0, maximo - atual);
 
@@ -344,7 +360,7 @@ const AptidoesTab = ({ personagem, onSave }) => {
                       )
                     }
                     onReset={() => handleReset(linha.id, linha.nivel)}
-                    onRemover={() => handleRemover(linha.id)}
+                    onRemover={() => handleRemover(linha.id, linha.nome)}
                   />
                 ))}
               </TabelaBody>
@@ -407,6 +423,7 @@ const AptidoesTab = ({ personagem, onSave }) => {
           setDialogGerenciar(false);
         }}
       />
+      {dialogoConfirmacao}
     </div>
   );
 };

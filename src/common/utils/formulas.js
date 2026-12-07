@@ -722,6 +722,24 @@ export const reorganizarArts = (arts, limite) => {
 export const dominioVarianteValido = (dominioVariante, dominioArtBase) =>
   dominioVariante < dominioArtBase;
 
+export const calcularDominioMaximoVariacao = dominioArtBase => {
+  const dominio = Number(dominioArtBase);
+  if (!Number.isInteger(dominio) || dominio < 1) return 0;
+  return Math.max(0, Math.min(5, dominio - 1));
+};
+
+export const calcularEspacosArts = ({ limite, arts = [] } = {}) => {
+  const limiteSeguro = Math.max(0, Number(limite) || 0);
+  const ativas = Array.isArray(arts)
+    ? arts.filter(art => art?.ativa === true).length
+    : 0;
+  return {
+    limite: limiteSeguro,
+    ativas,
+    disponiveis: Math.max(0, limiteSeguro - ativas),
+  };
+};
+
 // ── Inventário (FUNCIONALIDADES.md §14) ────────────────────────────────────
 // `itensInventario` é a lista já resolvida (item do catálogo `itens` + dados
 // do personagem mesclados): [{ espaco, bonusEspaco, quantidade, equipado }].
