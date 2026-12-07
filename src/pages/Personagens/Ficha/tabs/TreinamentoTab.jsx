@@ -1,11 +1,21 @@
-import React from 'react';
-import PropTypes from 'prop-types';
+import React, { useState } from 'react';
 
 import { calcularBonusCultivoTotal, calcularPrimariosTotais } from 'common/utils/formulas';
 
 import TreinamentoSection from '../progressao/TreinamentoSection';
+import TreinamentoCatalogo from '../treinamento/TreinamentoCatalogo';
+import TreinamentoHistoricoModal from '../treinamento/TreinamentoHistoricoModal';
+import {
+  BarraHistorico,
+  BotaoHistorico,
+  CentralWrapper,
+  ModalidadeBotao,
+  Modalidades,
+} from '../treinamento/TreinamentoCentralStyles';
 
-const TreinamentoTab = ({ personagem, onSave }) => {
+const TreinamentoTab = ({ personagem }) => {
+  const [modalidade, setModalidade] = useState('atributos');
+  const [historicoAberto, setHistoricoAberto] = useState(false);
   const bonusCultivoTotal = calcularBonusCultivoTotal(personagem.cultivoBonus ?? {});
   const primariosTotais = calcularPrimariosTotais(
     personagem.atributosBase,
@@ -15,15 +25,58 @@ const TreinamentoTab = ({ personagem, onSave }) => {
   );
 
   return (
-    <div>
-      <TreinamentoSection personagem={personagem} onSave={onSave} sorteTotal={primariosTotais.sorte} />
-    </div>
-  );
-};
+    <CentralWrapper>
+      <BarraHistorico>
+        <BotaoHistorico type="button" onClick={() => setHistoricoAberto(true)}>📜 Histórico de treinamentos</BotaoHistorico>
+      </BarraHistorico>
+      <Modalidades aria-label="Modalidades de treinamento">
+        <ModalidadeBotao
+          type="button"
+          $ativo={modalidade === 'atributos'}
+          onClick={() => setModalidade('atributos')}
+        >
+          <strong>🧬 Treinamento de Atributos</strong>
+          <span>Força, Vitalidade, Agilidade e demais primários</span>
+        </ModalidadeBotao>
+        <ModalidadeBotao
+          type="button"
+          $ativo={modalidade === 'artes'}
+          onClick={() => setModalidade('artes')}
+        >
+          <strong>🎴 Treinamento de Artes</strong>
+          <span>Aprendizado e dominância das Artes</span>
+        </ModalidadeBotao>
+        <ModalidadeBotao
+          type="button"
+          $ativo={modalidade === 'aptidoes'}
+          onClick={() => setModalidade('aptidoes')}
+        >
+          <strong>✨ Treinamento de Aptidões</strong>
+          <span>Aprendizado e evolução das Aptidões</span>
+        </ModalidadeBotao>
+      </Modalidades>
 
-TreinamentoTab.propTypes = {
-  personagem: PropTypes.object.isRequired,
-  onSave: PropTypes.func.isRequired,
+      {modalidade === 'atributos' && (
+        <TreinamentoSection
+          personagem={personagem}
+          sorteTotal={primariosTotais.sorte}
+        />
+      )}
+      {modalidade === 'artes' && (
+        <TreinamentoCatalogo modalidade="artes" personagem={personagem} />
+      )}
+      {modalidade === 'aptidoes' && (
+        <TreinamentoCatalogo modalidade="aptidoes" personagem={personagem} />
+      )}
+      {historicoAberto && (
+        <TreinamentoHistoricoModal
+          open={historicoAberto}
+          onClose={() => setHistoricoAberto(false)}
+          personagem={personagem}
+        />
+      )}
+    </CentralWrapper>
+  );
 };
 
 export default TreinamentoTab;

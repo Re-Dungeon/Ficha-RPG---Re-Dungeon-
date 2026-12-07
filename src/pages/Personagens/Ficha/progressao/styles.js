@@ -596,22 +596,23 @@ export const ProgressoMarcoValor = styled.span`
 
 export const TreinoGrid = styled.div`
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 20px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
 
-  @media (max-width: 900px) {
+  ${MOBILE} {
     grid-template-columns: 1fr;
   }
 `;
 
 export const TreinoCardWrapper = styled.div`
-  background: var(--bg-card);
+  background: linear-gradient(180deg, rgba(18,16,29,.96), rgba(12,10,20,.96));
   border: 1px solid var(--status-gold-border);
-  border-radius: 14px;
-  padding: 24px;
+  border-radius: 12px;
+  padding: 14px;
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 10px;
+  min-width: 0;
 `;
 
 export const TreinoHeaderRow = styled.div`
@@ -624,19 +625,19 @@ export const TreinoHeaderRow = styled.div`
 export const TreinoNome = styled.span`
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   font-weight: 700;
-  font-size: 1.25rem;
+  font-size: 1rem;
   color: var(--status-gold-strong);
 `;
 
 export const TreinoNivelBadge = styled.span`
   flex-shrink: 0;
-  padding: 4px 16px;
+  padding: 3px 10px;
   border-radius: 999px;
   border: 1px solid var(--status-gold-border);
   color: var(--status-gold-strong);
-  font-size: 0.9rem;
+  font-size: 0.78rem;
   font-weight: 700;
   white-space: nowrap;
 `;

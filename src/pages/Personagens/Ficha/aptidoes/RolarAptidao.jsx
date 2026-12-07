@@ -126,7 +126,7 @@ const RolarAptidao = ({ nome, bonus }) => {
         open={Boolean(aviso)}
         autoHideDuration={3500}
         onClose={() => setAviso(null)}
-        anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }}
+        anchorOrigin={{ vertical: 'top', horizontal: 'right' }}
       >
         {aviso ? (
           <Alert severity={aviso.tipo} onClose={() => setAviso(null)} variant="filled">

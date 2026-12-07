@@ -5,7 +5,8 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import {
   getAptidoesAdquiridas,
   getAptidoesPorUniverso,
-  removeAptidaoAdquirida,
+  removerAptidaoTransacional,
+  resetAptidaoTransacional,
   setAptidaoAdquirida,
 } from 'service/storage';
 
@@ -15,7 +16,8 @@ vi.mock('service/storage', () => ({
   getAptidoesAdquiridas: vi.fn(),
   getAptidoesPorUniverso: vi.fn(),
   setAptidaoAdquirida: vi.fn(),
-  removeAptidaoAdquirida: vi.fn(),
+  removerAptidaoTransacional: vi.fn(),
+  resetAptidaoTransacional: vi.fn(),
 }));
 
 const personagem = {
@@ -44,7 +46,8 @@ describe('AptidoesTab — fluxo de aquisição/remoção', () => {
     getAptidoesPorUniverso.mockResolvedValue(catalogo);
     getAptidoesAdquiridas.mockResolvedValue([{ id: 'foco-arcano', nivel: 1 }]);
     setAptidaoAdquirida.mockResolvedValue();
-    removeAptidaoAdquirida.mockResolvedValue();
+    removerAptidaoTransacional.mockResolvedValue({ removida: true });
+    resetAptidaoTransacional.mockResolvedValue({ resetado: true, nivelNovo: 3, pontosReembolsados: 2 });
   });
 
   it('inclui o bônus de cultivo no cálculo do máximo de aptidões', async () => {
@@ -95,15 +98,18 @@ describe('AptidoesTab — fluxo de aquisição/remoção', () => {
     expect(await screen.findByText(/não foi possível salvar a alteração/i)).toBeInTheDocument();
   });
 
-  it('remove uma aptidão adquirida chamando removeAptidaoAdquirida', async () => {
+  it('remove uma aptidão adquirida chamando removerAptidaoTransacional', async () => {
     const onSave = vi.fn().mockResolvedValue();
     render(<AptidoesTab personagem={personagem} onSave={onSave} />);
 
     const botaoRemover = await screen.findByRole('button', { name: /remover foco arcano/i });
     fireEvent.click(botaoRemover);
 
+    const botaoConfirmar = await screen.findByRole('button', { name: 'Remover' });
+    fireEvent.click(botaoConfirmar);
+
+    await waitFor(() => expect(removerAptidaoTransacional).toHaveBeenCalledWith('p1', 'foco-arcano'));
     expect(screen.queryByText('Foco Arcano')).not.toBeInTheDocument();
-    await waitFor(() => expect(removeAptidaoAdquirida).toHaveBeenCalledWith('p1', 'foco-arcano'));
   });
 
   it('não renderiza src vazio ao abrir o gerenciador com uma aptidão sem imagem', async () => {
@@ -115,5 +121,25 @@ describe('AptidoesTab — fluxo de aquisição/remoção', () => {
 
     expect(await screen.findByRole('dialog', { name: /gerenciar aptidões/i })).toBeInTheDocument();
     expect(document.querySelector('img[src=""]')).not.toBeInTheDocument();
+  });
+
+  it('não conta níveis de treinamento como pontos tradicionais gastos', async () => {
+    getAptidoesAdquiridas.mockResolvedValue([
+      { id: 'foco-arcano', nivel: 3, origemNiveis: { 1: 'pontos', 2: 'pontos', 3: 'treinamento' } },
+    ]);
+
+    render(<AptidoesTab personagem={personagem} onSave={vi.fn()} />);
+
+    expect(await screen.findByText('2')).toBeInTheDocument();
+  });
+
+  it('preserva níveis treinados ao resetar uma Aptidão mista', async () => {
+    getAptidoesAdquiridas.mockResolvedValue([
+      { id: 'foco-arcano', nivel: 5, origemNiveis: { 1: 'pontos', 2: 'treinamento', 3: 'pontos', 4: 'treinamento', 5: 'treinamento' } },
+    ]);
+
+    render(<AptidoesTab personagem={personagem} onSave={vi.fn()} />);
+
+    expect(await screen.findByText('5')).toBeInTheDocument();
   });
 });

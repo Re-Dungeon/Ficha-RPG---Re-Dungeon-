@@ -1,0 +1,1949 @@
+﻿
+> redungeon-player-site@0.1.0 test
+> vitest run --reporter=dot
+
+
+[1m[7m[36m RUN [39m[27m[22m [36mv2.1.9 [39m[90mD:/Bagre.exe/01_PROJETOS/Ficha-RPG---Re-Dungeon-[39m
+
+ [32mÔ£ô[39m src/pages/Personagens/Ficha/veiasAstrais/arvoreLayout.test.js [2m([22m[2m20 tests[22m[2m)[22m[90m 8[2mms[22m[39m
+ [32mÔ£ô[39m src/common/utils/gridAreas.test.js [2m([22m[2m23 tests[22m[2m)[22m[90m 12[2mms[22m[39m
+ [32mÔ£ô[39m src/common/utils/chat.test.js [2m([22m[2m63 tests[22m[2m)[22m[90m 23[2mms[22m[39m
+ [32mÔ£ô[39m src/common/utils/gridCamadas.test.js [2m([22m[2m29 tests[22m[2m)[22m[90m 17[2mms[22m[39m
+ [32mÔ£ô[39m src/common/utils/treinamentoProgressao.test.js [2m([22m[2m25 tests[22m[2m)[22m[90m 11[2mms[22m[39m
+ [32mÔ£ô[39m src/common/utils/formulas.test.js [2m([22m[2m137 tests[22m[2m)[22m[90m 37[2mms[22m[39m
+ [32mÔ£ô[39m src/common/utils/gridCombate.test.js [2m([22m[2m41 tests[22m[2m)[22m[90m 18[2mms[22m[39m
+ [32mÔ£ô[39m src/common/utils/grid.test.js [2m([22m[2m75 tests[22m[2m)[22m[90m 54[2mms[22m[39m
+ [32mÔ£ô[39m src/service/recompensasAptidoes.test.js [2m([22m[2m9 tests[22m[2m)[22m[90m 10[2mms[22m[39m
+ [32mÔ£ô[39m src/hooks/useChatCampanha.test.jsx [2m([22m[2m14 tests[22m[2m)[22m[90m 91[2mms[22m[39m
+ [32mÔ£ô[39m src/service/storage.subcolecoesCache.test.js [2m([22m[2m31 tests[22m[2m)[22m[90m 14[2mms[22m[39m
+ [32mÔ£ô[39m src/service/storage.test.js [2m([22m[2m25 tests[22m[2m)[22m[90m 26[2mms[22m[39m
+node.exe : [90mstderr[2m | src/hooks/useGridCampanha.test.js[2m > 
+[22m[2museGridCampanha ÔÇö mapa (Fase 3B)[2m > [22m[2mdesenhar e 
+editarCamada chegam ao storage; permission-denied do jogador ├® silencioso
+No linha:1 caractere:1
++ & "C:\Program Files\nodejs/node.exe" "C:\Program Files\nodejs/node_mo ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: ([90mstderr[2m...r ├® silencioso 
+   :String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+[22m[39mFalha ao ouvir os desenhos do grid: { code: 
+[32m'permission-denied'[39m }
+
+ [32mÔ£ô[39m src/hooks/useGridCampanha.test.js [2m([22m[2m25 tests[22m[2m)[22m[90m 202[2mms[22m[39m
+ [32mÔ£ô[39m src/common/utils/ataque.test.js [2m([22m[2m7 tests[22m[2m)[22m[90m 22[2mms[22m[39m
+ [32mÔ£ô[39m src/common/utils/treinamentoPontosRecompensaAptidao.test.js [2m([22m[2m14 tests[22m[2m)[22m[90m 7[2mms[22m[39m
+ [32mÔ£ô[39m src/common/utils/treinamentoDificuldade.test.js [2m([22m[2m17 tests[22m[2m)[22m[90m 10[2mms[22m[39m
+ [32mÔ£ô[39m src/common/utils/gridDesenho.test.js [2m([22m[2m23 tests[22m[2m)[22m[90m 105[2mms[22m[39m
+[90mstderr[2m | src/hooks/useGridCamadas.test.js[2m > 
+[22m[2museGridCamadas[2m > [22m[2mfalha de escrita avisa e volta ao 
+estado anterior
+[22m[39mFalha ao gravar a camada do grid: Error: falhou
+    at [90mD:\Bagre.exe\01_PROJETOS\Ficha-RPG---Re-Dungeon-\[39msrc\hooks\use
+GridCamadas.test.js:125:41
+    at [90mfile:///D:/Bagre.exe/01_PROJETOS/Ficha-RPG---Re-Dungeon-/[39mnode_
+modules/[4m@vitest/runner[24m/dist/index.js:146:14
+    at [90mfile:///D:/Bagre.exe/01_PROJETOS/Ficha-RPG---Re-Dungeon-/[39mnode_
+modules/[4m@vitest/runner[24m/dist/index.js:533:11
+    at runWithTimeout [90m(file:///D:/Bagre.exe/01_PROJETOS/Ficha-RPG---Re-Dun
+geon-/[39mnode_modules/[4m@vitest/runner[24m/dist/index.js:39:7[90m)[39m
+    at runTest [90m(file:///D:/Bagre.exe/01_PROJETOS/Ficha-RPG---Re-Dungeon-/
+[39mnode_modules/[4m@vitest/runner[24m/dist/index.js:1056:17[90m)[39m
+    at runSuite [90m(file:///D:/Bagre.exe/01_PROJETOS/Ficha-RPG---Re-Dungeon-/
+[39mnode_modules/[4m@vitest/runner[24m/dist/index.js:1205:15[90m)[39m
+    at runSuite [90m(file:///D:/Bagre.exe/01_PROJETOS/Ficha-RPG---Re-Dungeon-/
+[39mnode_modules/[4m@vitest/runner[24m/dist/index.js:1205:15[90m)[39m
+    at runFiles [90m(file:///D:/Bagre.exe/01_PROJETOS/Ficha-RPG---Re-Dungeon-/
+[39mnode_modules/[4m@vitest/runner[24m/dist/index.js:1262:5[90m)[39m
+    at startTests [90m(file:///D:/Bagre.exe/01_PROJETOS/Ficha-RPG---Re-Dungeon
+-/[39mnode_modules/[4m@vitest/runner[24m/dist/index.js:1271:3[90m)[39m
+    at [90mfile:///D:/Bagre.exe/01_PROJETOS/Ficha-RPG---Re-Dungeon-/[39mnode_
+modules/[4mvitest[24m/dist/chunks/runBaseTests.3qpJUEJM.js:126:11
+
+[90mstderr[2m | src/hooks/useGridCamadas.test.js[2m > 
+[22m[2museGridCamadas[2m > [22m[2msem veTudo n├úo grava; 
+permission-denied s├│ avisa o mestre
+[22m[39mFalha ao ouvir as camadas do grid: { code: 
+[32m'permission-denied'[39m }
+Falha ao ouvir as camadas do grid: { code: [32m'permission-denied'[39m }
+
+ [32mÔ£ô[39m src/hooks/useGridCamadas.test.js [2m([22m[2m11 tests[22m[2m)[22m[90m 245[2mms[22m[39m
+[90mstderr[2m | src/hooks/useGridDesenhos.test.js[2m > 
+[22m[2museGridDesenhos[2m > [22m[2mfalha ao salvar avisa; 
+permission-denied s├│ avisa o mestre
+[22m[39mFalha ao salvar desenho: Error: falhou
+    at [90mD:\Bagre.exe\01_PROJETOS\Ficha-RPG---Re-Dungeon-\[39msrc\hooks\use
+GridDesenhos.test.js:120:42
+    at [90mfile:///D:/Bagre.exe/01_PROJETOS/Ficha-RPG---Re-Dungeon-/[39mnode_
+modules/[4m@vitest/runner[24m/dist/index.js:146:14
+    at [90mfile:///D:/Bagre.exe/01_PROJETOS/Ficha-RPG---Re-Dungeon-/[39mnode_
+modules/[4m@vitest/runner[24m/dist/index.js:533:11
+    at runWithTimeout [90m(file:///D:/Bagre.exe/01_PROJETOS/Ficha-RPG---Re-Dun
+geon-/[39mnode_modules/[4m@vitest/runner[24m/dist/index.js:39:7[90m)[39m
+    at runTest [90m(file:///D:/Bagre.exe/01_PROJETOS/Ficha-RPG---Re-Dungeon-/
+[39mnode_modules/[4m@vitest/runner[24m/dist/index.js:1056:17[90m)[39m
+    at runSuite [90m(file:///D:/Bagre.exe/01_PROJETOS/Ficha-RPG---Re-Dungeon-/
+[39mnode_modules/[4m@vitest/runner[24m/dist/index.js:1205:15[90m)[39m
+    at runSuite [90m(file:///D:/Bagre.exe/01_PROJETOS/Ficha-RPG---Re-Dungeon-/
+[39mnode_modules/[4m@vitest/runner[24m/dist/index.js:1205:15[90m)[39m
+    at runFiles [90m(file:///D:/Bagre.exe/01_PROJETOS/Ficha-RPG---Re-Dungeon-/
+[39mnode_modules/[4m@vitest/runner[24m/dist/index.js:1262:5[90m)[39m
+    at startTests [90m(file:///D:/Bagre.exe/01_PROJETOS/Ficha-RPG---Re-Dungeon
+-/[39mnode_modules/[4m@vitest/runner[24m/dist/index.js:1271:3[90m)[39m
+    at [90mfile:///D:/Bagre.exe/01_PROJETOS/Ficha-RPG---Re-Dungeon-/[39mnode_
+modules/[4mvitest[24m/dist/chunks/runBaseTests.3qpJUEJM.js:126:11
+Falha ao ouvir os desenhos do grid: { code: [32m'permission-denied'[39m }
+Falha ao ouvir os desenhos do grid: { code: [32m'permission-denied'[39m }
+
+ [32mÔ£ô[39m src/common/utils/treinamentoRecompensaAptidao.test.js [2m([22m[2m11 tests[22m[2m)[22m[90m 7[2mms[22m[39m
+[90mstderr[2m | src/hooks/useGridDesenhos.test.js[2m > 
+[22m[2museGridDesenhos[2m > [22m[2mse a grava├º├úo falhar, o tra├ºo 
+otimista some
+[22m[39mFalha ao salvar desenho: Error: falhou
+    at Proxy.<anonymous> [90m(D:\Bagre.exe\01_PROJETOS\Ficha-RPG---Re-Dungeon-
+\[39msrc\hooks\useGridDesenhos.test.js:200:13[90m)[39m
+    at Proxy.mockCall [90m(file:///D:/Bagre.exe/01_PROJETOS/Ficha-RPG---Re-Dun
+geon-/[39mnode_modules/[4m@vitest/spy[24m/dist/index.js:61:17[90m)[39m
+    at Proxy.spy [90m(file:///D:/Bagre.exe/01_PROJETOS/Ficha-RPG---Re-Dungeon-
+/[39mnode_modules/[4mtinyspy[24m/dist/index.js:45:80[90m)[39m
+    at Object.desenhar [90m(D:\Bagre.exe\01_PROJETOS\Ficha-RPG---Re-Dungeon-\
+[39msrc\hooks\useGridDesenhos.js:92:15[90m)[39m
+    at [90mD:\Bagre.exe\01_PROJETOS\Ficha-RPG---Re-Dungeon-\[39msrc\hooks\use
+GridDesenhos.test.js:204:28
+    at [90mD:\Bagre.exe\01_PROJETOS\Ficha-RPG---Re-Dungeon-\[39mnode_modules\
+[4m@testing-library\react[24m\dist\act-compat.js:47:24
+    at process.env.NODE_ENV.exports.act [90m(D:\Bagre.exe\01_PROJETOS\Ficha-RP
+G---Re-Dungeon-\[39mnode_modules\[4mreact[24m\cjs\react.development.js:814:2
+2[90m)[39m
+    at Proxy.<anonymous> [90m(D:\Bagre.exe\01_PROJETOS\Ficha-RPG---Re-Dungeon-
+\[39mnode_modules\[4m@testing-library\react[24m\dist\act-compat.js:46:25[90
+m)[39m
+    at [90mD:\Bagre.exe\01_PROJETOS\Ficha-RPG---Re-Dungeon-\[39msrc\hooks\use
+GridDesenhos.test.js:203:11
+    at [90mfile:///D:/Bagre.exe/01_PROJETOS/Ficha-RPG---Re-Dungeon-/[39mnode_
+modules/[4m@vitest/runner[24m/dist/index.js:146:14
+
+ [32mÔ£ô[39m src/hooks/useGridDesenhos.test.js [2m([22m[2m11 tests[22m[2m)[22m[90m 63[2mms[22m[39m
+ [32mÔ£ô[39m src/hooks/useGridCombate.test.js [2m([22m[2m8 tests[22m[2m)[22m[90m 36[2mms[22m[39m
+ [32mÔ£ô[39m src/common/utils/dados.test.js [2m([22m[2m23 tests[22m[2m)[22m[90m 78[2mms[22m[39m
+ [32mÔ£ô[39m src/components/Chat/TreinamentoMensagem.test.jsx [2m([22m[2m10 tests[22m[2m)[22m[90m 250[2mms[22m[39m
+[90mstderr[2m | src/components/Chat/ChatSala.macros.test.jsx[2m > 
+[22m[2mChatSala ÔÇö macros[2m > [22m[2mmestre adiciona macro pelo editor 
+e pode testar antes
+[22m[39mIn HTML, <div> cannot be a descendant of <p>.
+This will cause a hydration error.
+
+  ...
+    <Paper elevation={24} role="dialog" aria-describedby={undefined} 
+aria-labelledby="_r_18_" aria-modal={true} ...>
+      <MuiPaper-root as="div" ownerState={{elevation:24, ...}} 
+className="MuiPaper-r..." ref={null} role="dialog" ...>
+        <Insertion>
+        <div className="MuiPaper-r..." role="dialog" 
+aria-describedby={undefined} aria-labelledby="_r_18_" ...>
+          <DialogTitle>
+          <DialogContent sx={{display:"flex", ...}}>
+            <MuiDialogContent-root className="MuiDialogC..." 
+ownerState={{sx:{...}, ...}} ref={null} ...>
+              <Insertion>
+              <div className="MuiDialogC...">
+                <Button>
+                <styled.div>
+                <styled.div>
+                  <div className="sc-eAeLra ...">
+                    <Box sx={{flex:1,minWidth:0}}>
+                      <Styled(div) as="div" ref={null} className="MuiBox-root" 
+theme={{...}} sx={{flex:1,minWidth:0}}>
+                        <Insertion>
+                        <div className="MuiBox-roo...">
+                          <Typography sx={{color:"var...", ...}}>
+                            <MuiTypography-root as="p" ref={null} 
+className="MuiTypogra..." sx={{color:"var...", ...}} ...>
+                              <Insertion>
+>                             <p
+>                               className="MuiTypography-root 
+MuiTypography-body1 css-olz7hz-MuiTypography-root"
+>                               style={{}}
+>                             >
+                                <Chip label="s├│ mestre" size="small" 
+variant="outlined" sx={{ml:1,height:20}}>
+                                  <MuiChip-root as="div" onClick={function 
+onClick} onKeyDown={function onKeyDown} ...>
+                                    <Insertion>
+>                                   <div
+>                                     onClick={function onClick}
+>                                     onKeyDown={function onKeyDown}
+>                                     onKeyUp={function onKeyUp}
+>                                     disabled={undefined}
+>                                     tabIndex={undefined}
+>                                     className="MuiChip-root MuiChip-outlined 
+MuiChip-sizeSmall MuiChip-colorDefault ..."
+>                                     ref={function}
+>                                   >
+                    ...
+
+<p> cannot contain a nested <div>.
+See this log for the ancestor stack trace.
+
+ [32mÔ£ô[39m src/pages/Personagens/Ficha/veiasAstrais/ConstelacaoArvoreView.test.jsx [2m([22m[2m7 tests[22m[2m)[22m[33m 1053[2mms[22m[39m
+   [33m[2mÔ£ô[22m[39m ConstelacaoArvoreView[2m > [22mabre em p├ígina embutida e mant├®m voltar e fechar [33m323[2mms[22m[39m
+ [32mÔ£ô[39m src/hooks/useGridAreas.test.js [2m([22m[2m8 tests[22m[2m)[22m[90m 60[2mms[22m[39m
+ [32mÔ£ô[39m src/hooks/useGridPings.test.js [2m([22m[2m8 tests[22m[2m)[22m[90m 40[2mms[22m[39m
+ [32mÔ£ô[39m src/common/lua/luaRuntime.test.js [2m([22m[2m24 tests[22m[2m)[22m[90m 71[2mms[22m[39m
+ [32mÔ£ô[39m src/common/utils/gridMarcadores.test.js [2m([22m[2m17 tests[22m[2m)[22m[90m 9[2mms[22m[39m
+ [32mÔ£ô[39m src/components/Chat/ChatSala.audio.test.jsx [2m([22m[2m10 tests[22m[2m)[22m[33m 2287[2mms[22m[39m
+   [33m[2mÔ£ô[22m[39m ChatSala ÔÇö hist├│rico[2m > [22moculta por padr├úo s├│ as mensagens de hoje e expande com o bot├úo [33m402[2mms[22m[39m
+   [33m[2mÔ£ô[22m[39m ChatSala ÔÇö combate[2m > [22mabre a ferramenta e carrega ataque e defesa com quantidades reais e executa rolagem [33m443[2mms[22m[39m
+   [33m[2mÔ£ô[22m[39m ChatSala ÔÇö combate[2m > [22mmostra todas as combina├º├Áes sem scrollbar at├® 6 itens e habilita rolagem acima disso [33m379[2mms[22m[39m
+ [32mÔ£ô[39m src/pages/Personagens/Ficha/sidebar/ClasseModal.test.jsx [2m([22m[2m6 tests[22m[2m)[22m[33m 1710[2mms[22m[39m
+   [33m[2mÔ£ô[22m[39m ClasseModal[2m > [22mescolhe uma classe, cria o n├║cleo dela e salva a lista atualizada [33m529[2mms[22m[39m
+   [33m[2mÔ£ô[22m[39m ClasseModal[2m > [22mmostra 2┬¬ Escolha e 3┬¬ Escolha nas classes restantes ap├│s sele├º├Áes parciais [33m330[2mms[22m[39m
+   [33m[2mÔ£ô[22m[39m ClasseModal[2m > [22mremove o n├║cleo e suas artes/variantes ao desmarcar e recria ao selecionar novamente a mesma classe [33m404[2mms[22m[39m
+ [32mÔ£ô[39m src/components/Layout/Layout.test.jsx [2m([22m[2m11 tests[22m[2m)[22m[33m 3041[2mms[22m[39m
+   [33m[2mÔ£ô[22m[39m Layout ÔÇö alternar entre Fichas e Campanhas[2m > [22mbloqueia a rolagem externa quando o header customizado da ficha est├í ativo [33m308[2mms[22m[39m
+   [33m[2mÔ£ô[22m[39m Layout ÔÇö alternar entre Fichas e Campanhas[2m > [22mmostra Suporte e Ajuda acima de Sair e abre o di├ílogo de suporte [33m691[2mms[22m[39m
+   [33m[2mÔ£ô[22m[39m Layout ÔÇö alternar entre Fichas e Campanhas[2m > [22menvia um ticket com a origem correta da ficha de jogador [33m793[2mms[22m[39m
+ [32mÔ£ô[39m src/pages/Personagens/Personagens.test.jsx [2m([22m[2m4 tests[22m[2m)[22m[33m 1694[2mms[22m[39m
+   [33m[2mÔ£ô[22m[39m Personagens[2m > [22mclassifica personagens, NPCs, criaturas e companheiros em abas separadas [33m806[2mms[22m[39m
+   [33m[2mÔ£ô[22m[39m Personagens[2m > [22mbusca e ordena├º├úo[2m > [22mordena por nome (padr├úo), ├║ltima edi├º├úo e n├¡vel, e lembra a escolha [33m427[2mms[22m[39m
+ [32mÔ£ô[39m src/pages/Personagens/Ficha/StatusFaixa.test.jsx [2m([22m[2m9 tests[22m[2m)[22m[33m 389[2mms[22m[39m
+ [32mÔ£ô[39m src/components/Grid/AreasMapa.test.jsx [2m([22m[2m8 tests[22m[2m)[22m[33m 743[2mms[22m[39m
+   [33m[2mÔ£ô[22m[39m AreaPopover[2m > [22mremover todos confirma antes (di├ílogo, sem window.confirm) [33m361[2mms[22m[39m
+ [32mÔ£ô[39m src/components/Chat/ChatSala.macros.test.jsx [2m([22m[2m8 tests[22m[2m)[22m[33m 3391[2mms[22m[39m
+   [33m[2mÔ£ô[22m[39m ChatSala ÔÇö macros[2m > [22mjogador v├¬ s├│ nome/descri├º├úo e Usar [33m451[2mms[22m[39m
+   [33m[2mÔ£ô[22m[39m ChatSala ÔÇö macros[2m > [22mmestre adiciona macro pelo editor e pode testar antes [33m903[2mms[22m[39m
+   [33m[2mÔ£ô[22m[39m ChatSala ÔÇö macros[2m > [22mteste com erro mostra a mensagem do Lua [33m422[2mms[22m[39m
+   [33m[2mÔ£ô[22m[39m ChatSala ÔÇö macros[2m > [22mmestre edita, apaga e reordena [33m915[2mms[22m[39m
+ [32mÔ£ô[39m src/components/Grid/MarcadoresMapa.test.jsx [2m([22m[2m7 tests[22m[2m)[22m[33m 754[2mms[22m[39m
+   [33m[2mÔ£ô[22m[39m PaletaDesenho[2m > [22mescolhe cor e apaga os meus; "Apagar todos" s├│ com onApagarTodos e confirma [33m543[2mms[22m[39m
+[90mstderr[2m | src/hooks/useGridMarcadores.test.js[2m > 
+[22m[2museGridMarcadores[2m > [22m[2mjogador n├úo grava; 
+permission-denied s├│ avisa o mestre
+[22m[39mFalha ao ouvir os marcadores do grid: { code: 
+[32m'permission-denied'[39m }
+Falha ao ouvir os marcadores do grid: { code: [32m'permission-denied'[39m }
+
+ [32mÔ£ô[39m src/hooks/useGridMarcadores.test.js [2m([22m[2m5 tests[22m[2m)[22m[90m 35[2mms[22m[39m
+[90mstderr[2m | src/pages/Personagens/Ficha/sidebar/ChatModal.test.jsx[2m > 
+[22m[2mChatModal (menu Social da ficha)[2m > [22m[2mavisa a troca de 
+campanha pelo onCampanhaChange
+[22m[39mAn update to ChatModalConteudo inside a test was not wrapped in 
+act(...).
+
+When testing, code that causes React state updates should be wrapped into 
+act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the 
+browser. Learn more at https://react.dev/link/wrap-tests-with-act
+
+[90mstderr[2m | src/components/Grid/GridMapa.test.jsx[2m > 
+[22m[2mGridMapa[2m > [22m[2msetas movem uma c├®lula s├│ os tokens que o 
+usu├írio pode mover
+[22m[39mAn update to GridMapa inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into 
+act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the 
+browser. Learn more at https://react.dev/link/wrap-tests-with-act
+
+ [32mÔ£ô[39m src/pages/Personagens/Ficha/Ficha.test.jsx [2m([22m[2m8 tests[22m[2m)[22m[33m 3128[2mms[22m[39m
+   [33m[2mÔ£ô[22m[39m Ficha ÔÇö navega├º├úo no celular x desktop[2m > [22mdesktop: sidebar fixa, sem bot├úo de gaveta, abas com r├│tulo completo [33m734[2mms[22m[39m
+   [33m[2mÔ£ô[22m[39m Ficha ÔÇö navega├º├úo no celular x desktop[2m > [22mcelular: sidebar s├│ na gaveta; escolher um item fecha a gaveta e abre o modal [33m589[2mms[22m[39m
+   [33m[2mÔ£ô[22m[39m Ficha ÔÇö navega├º├úo no celular x desktop[2m > [22mmant├®m o ├║ltimo painel lateral do chat aberto ap├│s recarregar a p├ígina [33m355[2mms[22m[39m
+   [33m[2mÔ£ô[22m[39m Ficha ÔÇö navega├º├úo no celular x desktop[2m > [22mtrocar de aba atualiza a URL e mant├®m a escolha ao trocar de novo [33m403[2mms[22m[39m
+   [33m[2mÔ£ô[22m[39m Ficha ÔÇö navega├º├úo no celular x desktop[2m > [22mfaixa de status aparece nas outras abas, mas n├úo em Atributos nem em Veias Astrais [33m580[2mms[22m[39m
+[90mstderr[2m | src/components/Grid/GridMapa.test.jsx[2m > 
+[22m[2mGridMapa[2m > [22m[2msegurar a seta (auto-repeat) acumula os 
+passos e grava uma vez ao soltar
+[22m[39mAn update to GridMapa inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into 
+act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the 
+browser. Learn more at https://react.dev/link/wrap-tests-with-act
+
+[90mstderr[2m | src/components/Grid/GridMapa.test.jsx[2m > 
+[22m[2mGridMapa[2m > [22m[2msem keyup, grava os passos acumulados depois 
+de um tempo parado
+[22m[39mAn update to GridMapa inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into 
+act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the 
+browser. Learn more at https://react.dev/link/wrap-tests-with-act
+
+ [32mÔ£ô[39m src/common/utils/audioMesa.test.js [2m([22m[2m27 tests[22m[2m)[22m[90m 13[2mms[22m[39m
+ [32mÔ£ô[39m src/pages/Personagens/Ficha/tabs/AptidoesTab.test.jsx [2m([22m[2m7 tests[22m[2m)[22m[33m 1095[2mms[22m[39m
+ [32mÔ£ô[39m src/pages/Personagens/Ficha/sidebar/ChatModal.test.jsx [2m([22m[2m14 tests[22m[2m)[22m[33m 4502[2mms[22m[39m
+   [33m[2mÔ£ô[22m[39m ChatModal (menu Social da ficha)[2m > [22mn├úo rel├¬ a campanha quando o personagem chega como objeto novo com as mesmas campanhas [33m640[2mms[22m[39m
+   [33m[2mÔ£ô[22m[39m ChatModal (menu Social da ficha)[2m > [22mabre o chat da campanha do personagem falando como ele [33m506[2mms[22m[39m
+   [33m[2mÔ£ô[22m[39m ChatModal (menu Social da ficha)[2m > [22mcom mais de uma campanha, permite trocar a sala [33m637[2mms[22m[39m
+   [33m[2mÔ£ô[22m[39m ChatModal (menu Social da ficha)[2m > [22moferece "Carregar anteriores" quando a janela ao vivo est├í cheia e busca a p├ígina antiga [33m1433[2mms[22m[39m
+   [33m[2mÔ£ô[22m[39m ChatModal (menu Social da ficha)[2m > [22mmant├®m o player global montado quando o modal fecha [33m364[2mms[22m[39m
+ [32mÔ£ô[39m src/hooks/useMembroDoChat.test.jsx [2m([22m[2m10 tests[22m[2m)[22m[33m 567[2mms[22m[39m
+ [32mÔ£ô[39m src/common/utils/treinamentoMotor.test.js [2m([22m[2m7 tests[22m[2m)[22m[90m 10[2mms[22m[39m
+ [32mÔ£ô[39m src/common/utils/gridRolagem.test.js [2m([22m[2m11 tests[22m[2m)[22m[90m 7[2mms[22m[39m
+ [32mÔ£ô[39m src/service/storage.desenhos.test.js [2m([22m[2m4 tests[22m[2m)[22m[90m 9[2mms[22m[39m
+ [32mÔ£ô[39m src/hooks/useRolarDoToken.test.js [2m([22m[2m6 tests[22m[2m)[22m[90m 32[2mms[22m[39m
+ [32mÔ£ô[39m src/hooks/useRolarDaFicha.test.jsx [2m([22m[2m6 tests[22m[2m)[22m[90m 32[2mms[22m[39m
+[90mstderr[2m | src/components/Grid/GridMapa.test.jsx[2m > 
+[22m[2mGridMapa ÔÇö mapa (Fase 3B)[2m > [22m[2mparedes[2m > 
+[22m[2mseta contra a parede avisa e n├úo move; o aviso some sozinho
+[22m[39mAn update to GridMapa inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into 
+act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the 
+browser. Learn more at https://react.dev/link/wrap-tests-with-act
+
+ [31mÔØ»[39m src/pages/Personagens/Ficha/tabs/TreinamentoTab.central.test.jsx [2m([22m[2m13 tests[22m[2m | [22m[31m2 failed[39m[2m)[22m[33m 5574[2mms[22m[39m
+   [33m[2mÔ£ô[22m[39m TreinamentoTab ÔÇö central unificada[2m > [22mtroca entre modalidades sem remover os cards de atributos [33m629[2mms[22m[39m
+[31m   [31m├ù[31m TreinamentoTab ÔÇö central unificada[2m > [22matualiza Arts e progresso imediatamente ap├│s o treinamento[33m 1479[2mms[22m[31m[39m
+[31m     ÔåÆ expected "spy" to be called 2 times, but got 1 times
+
+Ignored nodes: comments, script, style
+[36m<html>[31m
+  [36m<head>[31m
+    [36m<meta[31m
+      [33mcontent[31m=[32m""[31m
+      [33mname[31m=[32m"emotion-insertion-point"[31m
+    [36m/>[31m
+  [36m</head>[31m
+  [36m<body[31m
+    [33mstyle[31m=[32m"padding-right: 1024px; overflow: hidden;"[31m
+  [36m>[31m
+    [36m<div[31m
+      [33maria-hidden[31m=[32m"true"[31m
+    [36m>[31m
+      [36m<div[31m
+        [33mclass[31m=[32m"sc-kSWEWq idOKwy"[31m
+      [36m>[31m
+        [36m<div[31m
+          [33mclass[31m=[32m"sc-hZxFvJ dIacrh"[31m
+        [36m>[31m
+          [36m<button[31m
+            [33mclass[31m=[32m"sc-cHqurc fpXTHA"[31m
+            [33mtype[31m=[32m"button"[31m
+          [36m>[31m
+            [0m­ƒô£ Hist├│rico de treinamentos[0m
+          [36m</button>[31m
+        [36m</div>[31m
+        [36m<div[31m
+          [33maria-label[31m=[32m"Modalidades de treinamento"[31m
+          [33mclass[31m=[32m"sc-dvoNbV lgMpvt"[31m
+        [36m>[31m
+          [36m<button[31m
+            [33mclass[31m=[32m"sc-jsDlwk ldAHNr"[31m
+            [33mtype[31m=[32m"button"[31m
+          [36m>[31m
+            [36m<strong>[31m
+              [0m­ƒº¼ Treinamento de Atributos[0m
+            [36m</strong>[31m
+            [36m<span>[31m
+              [0mFor├ºa, Vitalidade, Agilidade e demais prim├írios[0m
+            [36m</span>[31m
+          [36m</button>[31m
+          [36m<button[31m
+            [33mclass[31m=[32m"sc-jsDlwk cGLaxH"[31m
+            [33mtype[31m=[32m"button"[31m
+          [36m>[31m
+            [36m<strong>[31m
+              [0m­ƒÄ┤ Treinamento de Artes[0m
+            [36m</strong>[31m
+            [36m<span>[31m
+              [0mAprendizado e domin├óncia das Artes[0m
+            [36m</span>[31m
+          [36m</button>[31m
+          [36m<button[31m
+            [33mclass[31m=[32m"sc-jsDlwk ldAHNr"[31m
+            [33mtype[31m=[32m"button"[31m
+          [36m>[31m
+            [36m<strong>[31m
+              [0mÔ£¿ Treinamento de Aptid├Áes[0m
+            [36m</strong>[31m
+            [36m<span>[31m
+              [0mAprendizado e evolu├º├úo das Aptid├Áes[0m
+            [36m</span>[31m
+          [36m</button>[31m
+        [36m</div>[31m
+        [36m<div[31m
+          [33maria-label[31m=[32m"Pesquisar Artes"[31m
+          [33mclass[31m=[32m"MuiFormControl-root MuiFormControl-fullWidth MuiTextField-root css-15u2re4-MuiFormControl-root-MuiTextField-root"[31m
+        [36m>[31m
+          [36m<div[31m
+            [33mclass[31m=[32m"MuiInputBase-root MuiOutlinedInput-root MuiInputBase-colorPrimary MuiInputBase-fullWidth MuiInputBase-formControl MuiInputBase-sizeSmall MuiInputBase-adornedStart css-ot336b-MuiInputBase-root-MuiOutlinedInput-root"[31m
+          [36m>[31m
+            [36m<div[31m
+              [33mclass[31m=[32m"MuiInputAdornment-root MuiInputAdornment-positionStart MuiInputAdornment-outlined MuiInputAdornment-sizeSmall css-1nowbqt-MuiInputAdornment-root"[31m
+            [36m>[31m
+              [36m<span[31m
+                [33maria-hidden[31m=[32m"true"[31m
+                [33mclass[31m=[32m"notranslate"[31m
+              [36m>[31m
+                [0mÔÇï[0m
+              [36m</span>[31m
+              [36m<svg[31m
+                [33maria-hidden[31m=[32m"true"[31m
+                [33mclass[31m=[32m"MuiSvgIcon-root MuiSvgIcon-fontSizeSmall css-120dh41-MuiSvgIcon-root"[31m
+                [33mdata-testid[31m=[32m"SearchIcon"[31m
+                [33mfocusable[31m=[32m"false"[31m
+                [33mviewBox[31m=[32m"0 0 24 24"[31m
+              [36m>[31m
+                [36m<path[31m
+                  [33md[31m=[32m"M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14"[31m
+                [36m/>[31m
+              [36m</svg>[31m
+            [36m</div>[31m
+            [36m<input[31m
+              [33maria-invalid[31m=[32m"false"[31m
+              [33maria-label[31m=[32m"Pesquisar Artes"[31m
+              [33mclass[31m=[32m"MuiInputBase-input MuiOutlinedInput-input css-1q55ijt-MuiInputBase-input-MuiOutlinedInput-input"[31m
+              [33mid[31m=[32m"_r_l_"[31m
+              [33mplaceholder[31m=[32m"Pesquisar Artes..."[31m
+              [33mtype[31m=[32m"text"[31m
+              [33mvalue[31m=[32m""[31m
+            [36m/>[31m
+            [36m<fieldset[31m
+              [33maria-hidden[31m=[32m"true"[31m
+              [33mclass[31m=[32m"MuiOutlinedInput-notchedOutline css-18p5xg2-MuiNotchedOutlined-root-MuiOutlinedInput-notchedOutline"[31m
+            [36m>[31m
+              [36m<legend[31m
+                [33mclass[31m=[32m"css-1nf2c5d-MuiNotchedOutlined-root"[31m
+              [36m>[31m
+                [36m<span[31m
+                  [33maria-hidden[31m=[32m"true"[31m
+                  [33mclass[31m=[32m"notranslate"[31m
+                [36m>[31m
+                  [0mÔÇï[0m
+                [36m</span>[31m
+              [36m</legend>[31m
+            [36m</fieldset>[31m
+          [36m</div>[31m
+        [36m</div>[31m
+        [36m<div[31m
+          [33mstyle[31m=[32m"color: var(--text-secondary); font-size: 0.78rem; font-weight: 700;"[31m
+        [36m>[31m
+          [0m1[0m
+          [0m [0m
+          [0mconte├║do encontrado[0m
+        [36m</div>[31m
+        [36m<div[31m
+          [33maria-label[31m=[32m"Filtros de treinamento"[31m
+          [33mclass[31m=[32m"sc-elQQeL ePAASU"[31m
+        [36m>[31m
+          [36m<button[31m
+            [33mclass[31m=[32m"sc-kjfoza guQyXT"[31m
+            [33mtype[31m=[32m"button"[31m
+          [36m>[31m
+            [0mTodas[0m
+          [36m</button>[31m
+          [36m<button[31m
+            [33mclass[31m=[32m"sc-kjfoza kAkaCy"[31m
+            [33mtype[31m=[32m"button"[31m
+          [36m>[31m
+            [0mDispon├¡veis[0m
+          [36m</button>[31m
+          [36m<button[31m
+            [33mclass[31m=[32m"sc-kjfoza kAkaCy"[31m
+            [33mtype[31m=[32m"button"[31m
+          [36m>[31m
+            [0mEm aprendizado[0m
+          [36m</button>[31m
+          [36m<button[31m
+            [33mclass[31m=[32m"sc-kjfoza kAkaCy"[31m
+            [33mtype[31m=[32m"button"[31m
+          [36m>[31m
+            [0mAprendidas[0m
+          [36m</button>[31m
+          [36m<button[31m
+            [33mclass[31m=[32m"sc-kjfoza kAkaCy"[31m
+            [33mtype[31m=[32m"button"[31m
+          [36m>[31m
+            [0mEm aprimoramento[0m
+          [36m</button>[31m
+          [36m<button[31m
+            [33mclass[31m=[32m"sc-kjfoza kAkaCy"[31m
+            [33mtype[31m=[32m"button"[31m
+          [36m>[31m
+            [0mN├¡vel m├íximo[0m
+         ...[39m
+   [33m[2mÔ£ô[22m[39m TreinamentoTab ÔÇö central unificada[2m > [22mpassa o id real ao evoluir uma Aptid├úo j├í adquirida [33m351[2mms[22m[39m
+   [33m[2mÔ£ô[22m[39m TreinamentoTab ÔÇö central unificada[2m > [22musa id existente vazio ao aprender uma Aptid├úo ainda n├úo adquirida [33m361[2mms[22m[39m
+   [33m[2mÔ£ô[22m[39m TreinamentoTab ÔÇö central unificada[2m > [22mfiltra Arts por disponibilidade, aprendizado, aquisi├º├úo, aprimoramento, m├íximo, bloqueio e recompensa [33m896[2mms[22m[39m
+   [33m[2mÔ£ô[22m[39m TreinamentoTab ÔÇö central unificada[2m > [22mfiltra Aptid├Áes pelos limites individuais e estados reais [33m641[2mms[22m[39m
+[31m   [31m├ù[31m TreinamentoTab ÔÇö central unificada[2m > [22mmostra o excedente persistido da Giro da Morte ap├│s evoluir 1 para 2[90m 68[2mms[22m[31m[39m
+[31m     ÔåÆ Unable to find an element with the text: /53 \/ 625 EXP/i. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.
+
+Ignored nodes: comments, script, style
+[36m<body[31m
+  [33mstyle[31m=[32m""[31m
+[36m>[31m
+  [36m<div>[31m
+    [36m<div[31m
+      [33mclass[31m=[32m"sc-kSWEWq idOKwy"[31m
+    [36m>[31m
+      [36m<div[31m
+        [33mclass[31m=[32m"sc-hZxFvJ dIacrh"[31m
+      [36m>[31m
+        [36m<button[31m
+          [33mclass[31m=[32m"sc-cHqurc fpXTHA"[31m
+          [33mtype[31m=[32m"button"[31m
+        [36m>[31m
+          [0m­ƒô£ Hist├│rico de treinamentos[0m
+        [36m</button>[31m
+      [36m</div>[31m
+      [36m<div[31m
+        [33maria-label[31m=[32m"Modalidades de treinamento"[31m
+        [33mclass[31m=[32m"sc-dvoNbV lgMpvt"[31m
+      [36m>[31m
+        [36m<button[31m
+          [33mclass[31m=[32m"sc-jsDlwk ldAHNr"[31m
+          [33mtype[31m=[32m"button"[31m
+        [36m>[31m
+          [36m<strong>[31m
+            [0m­ƒº¼ Treinamento de Atributos[0m
+          [36m</strong>[31m
+          [36m<span>[31m
+            [0mFor├ºa, Vitalidade, Agilidade e demais prim├írios[0m
+          [36m</span>[31m
+        [36m</button>[31m
+        [36m<button[31m
+          [33mclass[31m=[32m"sc-jsDlwk cGLaxH"[31m
+          [33mtype[31m=[32m"button"[31m
+        [36m>[31m
+          [36m<strong>[31m
+            [0m­ƒÄ┤ Treinamento de Artes[0m
+          [36m</strong>[31m
+          [36m<span>[31m
+            [0mAprendizado e domin├óncia das Artes[0m
+          [36m</span>[31m
+        [36m</button>[31m
+        [36m<button[31m
+          [33mclass[31m=[32m"sc-jsDlwk ldAHNr"[31m
+          [33mtype[31m=[32m"button"[31m
+        [36m>[31m
+          [36m<strong>[31m
+            [0mÔ£¿ Treinamento de Aptid├Áes[0m
+          [36m</strong>[31m
+          [36m<span>[31m
+            [0mAprendizado e evolu├º├úo das Aptid├Áes[0m
+          [36m</span>[31m
+        [36m</button>[31m
+      [36m</div>[31m
+      [36m<div[31m
+        [33maria-label[31m=[32m"Pesquisar Artes"[31m
+        [33mclass[31m=[32m"MuiFormControl-root MuiFormControl-fullWidth MuiTextField-root css-15u2re4-MuiFormControl-root-MuiTextField-root"[31m
+      [36m>[31m
+        [36m<div[31m
+          [33mclass[31m=[32m"MuiInputBase-root MuiOutlinedInput-root MuiInputBase-colorPrimary MuiInputBase-fullWidth MuiInputBase-formControl MuiInputBase-sizeSmall MuiInputBase-adornedStart css-ot336b-MuiInputBase-root-MuiOutlinedInput-root"[31m
+        [36m>[31m
+          [36m<div[31m
+            [33mclass[31m=[32m"MuiInputAdornment-root MuiInputAdornment-positionStart MuiInputAdornment-outlined MuiInputAdornment-sizeSmall css-1nowbqt-MuiInputAdornment-root"[31m
+          [36m>[31m
+            [36m<span[31m
+              [33maria-hidden[31m=[32m"true"[31m
+              [33mclass[31m=[32m"notranslate"[31m
+            [36m>[31m
+              [0mÔÇï[0m
+            [36m</span>[31m
+            [36m<svg[31m
+              [33maria-hidden[31m=[32m"true"[31m
+              [33mclass[31m=[32m"MuiSvgIcon-root MuiSvgIcon-fontSizeSmall css-120dh41-MuiSvgIcon-root"[31m
+              [33mdata-testid[31m=[32m"SearchIcon"[31m
+              [33mfocusable[31m=[32m"false"[31m
+              [33mviewBox[31m=[32m"0 0 24 24"[31m
+            [36m>[31m
+              [36m<path[31m
+                [33md[31m=[32m"M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14"[31m
+              [36m/>[31m
+            [36m</svg>[31m
+          [36m</div>[31m
+          [36m<input[31m
+            [33maria-invalid[31m=[32m"false"[31m
+            [33maria-label[31m=[32m"Pesquisar Artes"[31m
+            [33mclass[31m=[32m"MuiInputBase-input MuiOutlinedInput-input css-1q55ijt-MuiInputBase-input-MuiOutlinedInput-input"[31m
+            [33mid[31m=[32m"_r_5h_"[31m
+            [33mplaceholder[31m=[32m"Pesquisar Artes..."[31m
+            [33mtype[31m=[32m"text"[31m
+            [33mvalue[31m=[32m""[31m
+          [36m/>[31m
+          [36m<fieldset[31m
+            [33maria-hidden[31m=[32m"true"[31m
+            [33mclass[31m=[32m"MuiOutlinedInput-notchedOutline css-18p5xg2-MuiNotchedOutlined-root-MuiOutlinedInput-notchedOutline"[31m
+          [36m>[31m
+            [36m<legend[31m
+              [33mclass[31m=[32m"css-1nf2c5d-MuiNotchedOutlined-root"[31m
+            [36m>[31m
+              [36m<span[31m
+                [33maria-hidden[31m=[32m"true"[31m
+                [33mclass[31m=[32m"notranslate"[31m
+              [36m>[31m
+                [0mÔÇï[0m
+              [36m</span>[31m
+            [36m</legend>[31m
+          [36m</fieldset>[31m
+        [36m</div>[31m
+      [36m</div>[31m
+      [36m<div[31m
+        [33mstyle[31m=[32m"color: var(--text-secondary); font-size: 0.78rem; font-weight: 700;"[31m
+      [36m>[31m
+        [0m1[0m
+        [0m [0m
+        [0mconte├║do encontrado[0m
+      [36m</div>[31m
+      [36m<div[31m
+        [33maria-label[31m=[32m"Filtros de treinamento"[31m
+        [33mclass[31m=[32m"sc-elQQeL ePAASU"[31m
+      [36m>[31m
+        [36m<button[31m
+          [33mclass[31m=[32m"sc-kjfoza guQyXT"[31m
+          [33mtype[31m=[32m"button"[31m
+        [36m>[31m
+          [0mTodas[0m
+        [36m</button>[31m
+        [36m<button[31m
+          [33mclass[31m=[32m"sc-kjfoza kAkaCy"[31m
+          [33mtype[31m=[32m"button"[31m
+        [36m>[31m
+          [0mDispon├¡veis[0m
+        [36m</button>[31m
+        [36m<button[31m
+          [33mclass[31m=[32m"sc-kjfoza kAkaCy"[31m
+          [33mtype[31m=[32m"button"[31m
+        [36m>[31m
+          [0mEm aprendizado[0m
+        [36m</button>[31m
+        [36m<button[31m
+          [33mclass[31m=[32m"sc-kjfoza kAkaCy"[31m
+          [33mtype[31m=[32m"button"[31m
+        [36m>[31m
+          [0mAprendidas[0m
+        [36m</button>[31m
+        [36m<button[31m
+          [33mclass[31m=[32m"sc-kjfoza kAkaCy"[31m
+          [33mtype[31m=[32m"button"[31m
+        [36m>[31m
+          [0mEm aprimoramento[0m
+        [36m</button>[31m
+        [36m<button[31m
+          [33mclass[31m=[32m"sc-kjfoza kAkaCy"[31m
+          [33mtype[31m=[32m"button"[31m
+        [36m>[31m
+          [0mN├¡vel m├íximo[0m
+        [36m</button>[31m
+        [36m<button[31m
+          [33mclass[31m=[32m"sc-kjfoza kAkaCy"[31m
+          [33mtype[31m=[32m"button"[31m
+        [36m>[31m
+          [0mBloqueadas[0m
+        [36m</button>[31m
+        [36m<button[31m
+          [33mclass[31m=[32m"sc-kjfoza kAkaCy"[31m
+          [33mtype[31m=[32m"button"[31m
+        [36m>[31m
+          [0mRecompensas pendentes[0m
+        [36m</button>[31m
+      [36m</div>[31m
+      [36m<div[31m
+        [33mclass[31m=[32m"sc-cLxwEF PAYiB"[31m
+      [36m>[31m
+        [36m<article[31m
+          [33mclass[31m=[32m"sc-hjIEjD kZGvSK"[31m
+        [36m>[31m
+          [36m<div[31m
+            [33mclass[31m=[32m"sc-bRBteW bEdjwS"[31m
+          [36m>[31m
+            [36m<div[31m
+              [33mclass[31m=[32m"sc-jvDgNt ideHHa"[31m
+            [36m>[31m
+              [0m­ƒÄ┤[0m
+            [36m</div>[31m
+            [36m<div[31m
+              [33mclass[31m=[32m"sc-edvVIM ihpEsC"[31m
+            [36m>[31m
+              [36m<h3>[31m
+                [0mGiro da Morte[0m
+              [36m</h3>[31m
+            [36m</div>[31m
+            [36m<div[31m
+              [33mstyle[31m=[32m"display: flex; align-items: center; gap: 6px; flex-wrap: nowrap; height: 36px;"[31m
+            [36m>[31m
+              [36m<button[31m
+                [33maria-label[31m=[32m"Ver detalhes de Giro da Morte"[31m
+                [33mclass[31m=[32m"MuiButtonBase-root MuiIconButton-root MuiIconButton-sizeSmall css-t32dt4-MuiButtonBase-root-MuiIconButton-root"[31m
+                [33mtabindex[31m=[32m"0"[31m
+                [33mtype[31m=[32m"button"[31m
+              [36m>[31m
+                [36m<svg[31m
+                  [33maria-hidden[31m=[32m"true"[31m
+                  [33mclass[31m=[32m"MuiSvgIcon-root MuiSvgIcon-fontSizeSmall css-120dh41-MuiSvgIcon-root"[31m
+                  [33mdata-testid[31m=[32m"InfoOutlinedIcon"[31m
+                  [33mfocusable[31m=[32m"false"[31m
+                  [33mviewBox[31m=[32m"0 0 24 24"[31m
+                [36m>[31m
+                  [36m<path[31m
+                    [33md[31m=[32m"M11 7h2v2h-2zm0 4h2v6h-2zm1-9C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2m0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8"[31m
+                  [36m/>[31m
+                [36m</svg>[31m
+              [36m</button>[31m
+            [36m</div>[31m
+          [36m</div>[31m
+          [36m<div[31m
+            [33mclass[31m=[32m"sc-jmvSDW cYkprp"[31m
+          [36m>[31m
+            [36m<span[31m
+              [33mclass[31m=[32m"sc-cwOjGN dygJJG"[31m
+              [33mstyle[31m=[32m"width: 100%; justify-content: center;"[31m
+            [36m>[31m
+              [0mEm aprimoramento[0m
+            [36m</span>[31m
+            [36m<div[31m
+              [33mclass[31m=[32m"sc-iXWgTX kYjNa"[31m
+            [36m>[31m
+              [36m<span>[31m
+                [0mDomin├óncia atual[0m
+              [36m</span>[31m
+              [36m<strong>[31m
+                [0mMenor[0m
+              [36m</strong>[31m
+            [36m</div>[31m
+            [36m<div[31m
+              [33mclass[31m=[32m"sc-iXWgTX kYjNa"[31m
+            [36m>[31m
+              [36m<span>[31m
+                [0mPr├│xima domin├óncia[0m
+              [36m</span>[31m
+              [36m<strong>[31m
+                [0mIntermedi├írio[0m
+              [36m</strong>[31m
+            [36m</div>[31m
+            [36m<div[31m
+              [33mclass[31m=[32m"sc-iXWgTX kYjNa"[31m
+            [36m>[31m
+              [36m<span>[31m
+                [0mObst├ículo final[0m
+              [36m</span>[31m
+              [36m<strong>[31m
+                [0m13[0m
+              [36m</strong>[31m
+            [36m</div>[31m
+            [36m<div[31m
+              [33mclass[31m=[32m"sc-iXWgTX kYjNa"[31m
+            [36m>[31m
+              [36m<span>[31m
+                [0mExperi├¬ncia[0m
+              [36m</span>[31m
+              [36m<strong>[31m
+                [0m53[0m
+                [0m / [0m
+                [0m1250 EXP[0m
+              [36m</strong>[31m
+            [36m</div>[31m
+            [36m<div[31m
+              [33mclass[31m=[32m"sc-gJVJmv fijzdy"[31m
+            [36m>[31m
+              [36m<div[31m
+                [33mclass[31m=[32m"sc-fxDGbE bryeEW"[31m
+              [36m/>[31m
+            [36m</div>[31m
+            [36m<div[31m
+              [33mclass[31m=[32m"sc-iXWgTX kYjNa"[31m
+            [36m>[31m
+              [36m<span>[31m
+                [0mProgresso[0m
+              [36m</span>[31m
+              [36m<strong>[31m
+                [0m4,24%[0m
+              [36m</strong>[31m
+            [36m</div>[31m
+          [36m</div>[31m
+          [36m<div[31m
+            [33mclass[31m=[32m"sc-hZoehQ dAbcgc"[31m
+          [36m>[31m
+            [36m<button[31m
+              [33mclass[31m=[32m"MuiButtonBase-root MuiButton-root MuiButton-contained MuiButton-sizeMedium MuiButton-colorPrimary css-74d805-MuiButtonBase-root-MuiButton-root"[31m
+              [33mtabindex[31m=[32m"0"[31m
+              [33mtype[31m=[32m"button"[31m
+            [36m>[31m
+              [0mAprimorar Domin├óncia[0m
+            [36m</button>[31m
+          [36m</div>[31m
+        [36m</article>[31m
+      [36m</div>[31m
+    [36m</div>[31m
+  [36m</div>[31m
+[36m</body>[31m[39m
+ [32mÔ£ô[39m src/hooks/useOpcoesDeRolagem.test.js [2m([22m[2m5 tests[22m[2m)[22m[90m 248[2mms[22m[39m
+ [32mÔ£ô[39m src/components/Chat/ChatSala.novas.test.jsx [2m([22m[2m5 tests[22m[2m)[22m[33m 961[2mms[22m[39m
+   [33m[2mÔ£ô[22m[39m ChatSala ÔÇö p├¡lula "Novas mensagens"[2m > [22mn├úo aparece quando a mensagem chega e o usu├írio est├í acompanhando o fim [33m341[2mms[22m[39m
+ [32mÔ£ô[39m src/pages/Personagens/Ficha/AtributoCard.test.jsx [2m([22m[2m6 tests[22m[2m)[22m[33m 1938[2mms[22m[39m
+   [33m[2mÔ£ô[22m[39m AtributoCard ÔÇö atalhos do menu de contexto[2m > [22mcelular: o di├ílogo da gema traz a calculadora (sem bot├úo direito no toque) [33m557[2mms[22m[39m
+   [33m[2mÔ£ô[22m[39m AtributoCard ÔÇö atalhos do menu de contexto[2m > [22mdesktop: o di├ílogo da gema tamb├®m mostra os atalhos, e o bot├úo direito continua [33m349[2mms[22m[39m
+   [33m[2mÔ£ô[22m[39m AtributoCard ÔÇö atalho com edi├º├úo pendente[2m > [22mDescartar volta os valores e abre o atalho sem gravar [33m391[2mms[22m[39m
+   [33m[2mÔ£ô[22m[39m AtributoCard ÔÇö atalho com edi├º├úo pendente[2m > [22mCancelar fica no di├ílogo da gema, com a edi├º├úo preservada [33m351[2mms[22m[39m
+ [32mÔ£ô[39m src/pages/Personagens/Ficha/tabs/ArtsTab.test.jsx [2m([22m[2m6 tests[22m[2m)[22m[33m 2771[2mms[22m[39m
+   [33m[2mÔ£ô[22m[39m ArtsTab[2m > [22mn├úo rel├¬ arts/n├║cleos/variantes quando o personagem muda mas o id ├® o mesmo [33m835[2mms[22m[39m
+   [33m[2mÔ£ô[22m[39m ArtsTab[2m > [22mcria um n├║cleo novo pelo di├ílogo [33m916[2mms[22m[39m
+   [33m[2mÔ£ô[22m[39m ArtsTab[2m > [22mremover um N├║cleo pede confirma├º├úo listando o que vai junto [33m589[2mms[22m[39m
+ [32mÔ£ô[39m src/hooks/useAcumuladorRecurso.test.js [2m([22m[2m8 tests[22m[2m)[22m[90m 41[2mms[22m[39m
+ [32mÔ£ô[39m src/pages/Personagens/Ficha/lojas/LojaTrapacaSection.test.jsx [2m([22m[2m17 tests[22m[2m)[22m[33m 7718[2mms[22m[39m
+   [33m[2mÔ£ô[22m[39m LojaTrapacaSection[2m > [22mmant├®m benef├¡cio inativo vis├¡vel e bloqueado quando o status ├® false [33m416[2mms[22m[39m
+   [33m[2mÔ£ô[22m[39m LojaTrapacaSection[2m > [22mguarda benef├¡cio acumul├ível mesmo sem limite por per├¡odo [33m2470[2mms[22m[39m
+   [33m[2mÔ£ô[22m[39m LojaTrapacaSection[2m > [22mrespeita limite de ac├║mulo em benef├¡cio guard├ível com limite por per├¡odo [33m2539[2mms[22m[39m
+   [33m[2mÔ£ô[22m[39m LojaTrapacaSection[2m > [22mrespeita limite de ac├║mulo e uso por sess├úo do benef├¡cio acumul├ível [33m1204[2mms[22m[39m
+   [33m[2mÔ£ô[22m[39m LojaTrapacaSection[2m > [22mmostra nomes de universos e limita a visualiza├º├úo a 3 itens com contador para o restante [33m310[2mms[22m[39m
+ [32mÔ£ô[39m src/pages/Personagens/Ficha/treinamento/TreinamentoHistoricoModal.test.jsx [2m([22m[2m6 tests[22m[2m)[22m[33m 1481[2mms[22m[39m
+   [33m[2mÔ£ô[22m[39m TreinamentoHistoricoModal[2m > [22mresolve o nome de t├¡tulos antigos pelo objetivoId [33m371[2mms[22m[39m
+   [33m[2mÔ£ô[22m[39m TreinamentoHistoricoModal[2m > [22mcarrega mais registros pela pagina├º├úo [33m329[2mms[22m[39m
+ [32mÔ£ô[39m src/service/storage.chatMestre.test.js [2m([22m[2m6 tests[22m[2m)[22m[90m 8[2mms[22m[39m
+ [32mÔ£ô[39m src/common/utils/rolagemAptidao.test.js [2m([22m[2m10 tests[22m[2m)[22m[90m 7[2mms[22m[39m
+ [32mÔ£ô[39m src/common/utils/imagemUpload.test.js [2m([22m[2m9 tests[22m[2m)[22m[90m 5[2mms[22m[39m
+ [32mÔ£ô[39m src/pages/Personagens/Ficha/aptidoes/RolarAptidao.test.jsx [2m([22m[2m6 tests[22m[2m)[22m[33m 1588[2mms[22m[39m
+   [33m[2mÔ£ô[22m[39m RolarAptidao[2m > [22mrola 1d6 + b├┤nus sem modificador [33m393[2mms[22m[39m
+   [33m[2mÔ£ô[22m[39m RolarAptidao[2m > [22mzera o modificador e a sorte ao abrir de novo [33m387[2mms[22m[39m
+   [33m[2mÔ£ô[22m[39m RolarAptidao[2m > [22mcom 2 campanhas pede onde postar antes de liberar o Rolar [33m436[2mms[22m[39m
+ [32mÔ£ô[39m src/components/Chat/ChatSala.celular.test.jsx [2m([22m[2m4 tests[22m[2m)[22m[33m 1129[2mms[22m[39m
+   [33m[2mÔ£ô[22m[39m ChatSala ÔÇö fileira de a├º├Áes no celular[2m > [22mcom poucas a├º├Áes mostra todas direto, sem o menu "Ôï»" [33m374[2mms[22m[39m
+   [33m[2mÔ£ô[22m[39m ChatSala ÔÇö fileira de a├º├Áes no celular[2m > [22mescolher um item do menu abre o di├ílogo correspondente [33m365[2mms[22m[39m
+ [32mÔ£ô[39m src/components/Chat/ImagemUrlDialog.upload.test.jsx [2m([22m[2m5 tests[22m[2m)[22m[33m 700[2mms[22m[39m
+   [33m[2mÔ£ô[22m[39m ImagemUrlDialog ÔÇö enviar do PC[2m > [22mescolher arquivo mostra a pr├®via e "Enviar" posta o link do Cloudinary [33m382[2mms[22m[39m
+ [32mÔ£ô[39m src/components/Chat/ChatSala.sussurro.test.jsx [2m([22m[2m6 tests[22m[2m)[22m[33m 1134[2mms[22m[39m
+   [33m[2mÔ£ô[22m[39m ChatSala ÔÇö sussurro (/w)[2m > [22mjogador: "/w mestre ..." sussurra e n├úo vai para o chat p├║blico [33m411[2mms[22m[39m
+ [32mÔ£ô[39m src/pages/Personagens/Ficha/tabs/CondicoesTab.test.jsx [2m([22m[2m5 tests[22m[2m)[22m[33m 936[2mms[22m[39m
+   [33m[2mÔ£ô[22m[39m CondicoesTab ÔÇö remover[2m > [22mpede confirma├º├úo antes de remover; Cancelar n├úo grava [33m561[2mms[22m[39m
+ [32mÔ£ô[39m src/components/Grid/RolarDoTokenDialog.test.jsx [2m([22m[2m8 tests[22m[2m)[22m[33m 924[2mms[22m[39m
+ [32mÔ£ô[39m src/components/Chat/ChatSala.anteriores.test.jsx [2m([22m[2m4 tests[22m[2m)[22m[33m 685[2mms[22m[39m
+ [32mÔ£ô[39m src/components/Grid/CamadasMapa.test.jsx [2m([22m[2m6 tests[22m[2m)[22m[90m 56[2mms[22m[39m
+ [32mÔ£ô[39m src/common/utils/chatHistorico.test.js [2m([22m[2m11 tests[22m[2m)[22m[90m 9[2mms[22m[39m
+ [32mÔ£ô[39m src/hooks/useFichasDoGrid.test.js [2m([22m[2m5 tests[22m[2m)[22m[90m 33[2mms[22m[39m
+ [32mÔ£ô[39m src/components/Grid/GridMapa.test.jsx [2m([22m[2m87 tests[22m[2m)[22m[33m 9398[2mms[22m[39m
+   [33m[2mÔ£ô[22m[39m GridMapa ÔÇö mapa (Fase 3B)[2m > [22mdesenhar[2m > [22m├® exclusivo com a r├®gua e a paleta chama as a├º├Áes [33m319[2mms[22m[39m
+   [33m[2mÔ£ô[22m[39m GridMapa ÔÇö a├º├Áes (Fase 3C)[2m > [22mtemplates de ├írea[2m > [22marrastar no mapa cria a ├írea com origem e alvo e desarma; n├úo arrasta token [33m587[2mms[22m[39m
+   [33m[2mÔ£ô[22m[39m GridMapa ÔÇö a├º├Áes (Fase 3C)[2m > [22mtemplates de ├írea[2m > [22mraio n├úo leva alvo; Esc e o Ô£ò cancelam; R├®gua desliga o modo [33m1116[2mms[22m[39m
+ [32mÔ£ô[39m src/service/uploadImagem.test.js [2m([22m[2m5 tests[22m[2m)[22m[90m 11[2mms[22m[39m
+ [32mÔ£ô[39m src/pages/Personagens/Ficha/arts/VarianteFormDialog.test.jsx [2m([22m[2m5 tests[22m[2m)[22m[33m 3340[2mms[22m[39m
+   [33m[2mÔ£ô[22m[39m VarianteFormDialog[2m > [22mmostra as op├º├Áes de cria├º├úo por autoral, classe e cat├ílogo [33m1852[2mms[22m[39m
+   [33m[2mÔ£ô[22m[39m VarianteFormDialog[2m > [22musa o r├│tulo e o nome do campo de categoria no seletor de arte/variante [33m355[2mms[22m[39m
+   [33m[2mÔ£ô[22m[39m VarianteFormDialog[2m > [22mexibe o seletor de tipo de custo na cria├º├úo autoral da variante [33m386[2mms[22m[39m
+   [33m[2mÔ£ô[22m[39m VarianteFormDialog[2m > [22mexp├Áe o nome do campo no seletor de categoria e tipo de custo para o Formik atualizar corretamente [33m332[2mms[22m[39m
+   [33m[2mÔ£ô[22m[39m VarianteFormDialog[2m > [22mn├úo for├ºa Energia quando a habilidade de classe n├úo traz tipo de custo [33m414[2mms[22m[39m
+ [32mÔ£ô[39m src/common/utils/navegacao.test.js [2m([22m[2m9 tests[22m[2m)[22m[90m 5[2mms[22m[39m
+ [32mÔ£ô[39m src/components/Chat/ChatSala.historico.test.jsx [2m([22m[2m5 tests[22m[2m)[22m[33m 1599[2mms[22m[39m
+   [33m[2mÔ£ô[22m[39m ChatSala ÔÇö hist├│rico do campo (Ôåæ/Ôåô)[2m > [22mÔåæ traz o que foi enviado (inclusive comando), Ôåô volta at├® limpar [33m714[2mms[22m[39m
+ [32mÔ£ô[39m src/components/Chat/ChatSala.colarImagem.test.jsx [2m([22m[2m4 tests[22m[2m)[22m[33m 789[2mms[22m[39m
+   [33m[2mÔ£ô[22m[39m ChatSala ÔÇö colar e arrastar imagem[2m > [22mCtrl+V com imagem (mesmo com texto junto) abre o di├ílogo com a pr├®via [33m461[2mms[22m[39m
+ [32mÔ£ô[39m src/service/storage.macrosCache.test.js [2m([22m[2m7 tests[22m[2m)[22m[90m 8[2mms[22m[39m
+ [32mÔ£ô[39m src/common/utils/mesclaTresVias.test.js [2m([22m[2m7 tests[22m[2m)[22m[90m 5[2mms[22m[39m
+ [32mÔ£ô[39m src/components/Grid/FaixaIniciativa.test.jsx [2m([22m[2m3 tests[22m[2m)[22m[90m 294[2mms[22m[39m
+ [32mÔ£ô[39m src/hooks/useTituloDaAba.test.js [2m([22m[2m7 tests[22m[2m)[22m[90m 35[2mms[22m[39m
+ [32mÔ£ô[39m src/pages/Personagens/Ficha/BotaoRolar.test.jsx [2m([22m[2m7 tests[22m[2m)[22m[33m 625[2mms[22m[39m
+   [33m[2mÔ£ô[22m[39m BotaoRolar[2m > [22mcom 2 campanhas e nenhuma preferida, pergunta onde postar [33m333[2mms[22m[39m
+[90mstderr[2m | src/pages/Campanhas/CampanhaChat.test.jsx[2m > 
+[22m[2mCampanhaChat[2m > [22m[2mmacros[2m > [22m[2merro na macro 
+aparece para o jogador e nada ├® publicado
+[22m[39mFalha na macro: Error: macro:12: attempt to index a nil value
+    at [90mD:\Bagre.exe\01_PROJETOS\Ficha-RPG---Re-Dungeon-\[39msrc\pages\Cam
+panhas\CampanhaChat.test.jsx:639:9
+    at [90mfile:///D:/Bagre.exe/01_PROJETOS/Ficha-RPG---Re-Dungeon-/[39mnode_
+modules/[4m@vitest/runner[24m/dist/index.js:146:14
+    at [90mfile:///D:/Bagre.exe/01_PROJETOS/Ficha-RPG---Re-Dungeon-/[39mnode_
+modules/[4m@vitest/runner[24m/dist/index.js:533:11
+    at runWithTimeout [90m(file:///D:/Bagre.exe/01_PROJETOS/Ficha-RPG---Re-Dun
+geon-/[39mnode_modules/[4m@vitest/runner[24m/dist/index.js:39:7[90m)[39m
+    at runTest [90m(file:///D:/Bagre.exe/01_PROJETOS/Ficha-RPG---Re-Dungeon-/
+[39mnode_modules/[4m@vitest/runner[24m/dist/index.js:1056:17[90m)[39m
+    at runSuite [90m(file:///D:/Bagre.exe/01_PROJETOS/Ficha-RPG---Re-Dungeon-/
+[39mnode_modules/[4m@vitest/runner[24m/dist/index.js:1205:15[90m)[39m
+    at runSuite [90m(file:///D:/Bagre.exe/01_PROJETOS/Ficha-RPG---Re-Dungeon-/
+[39mnode_modules/[4m@vitest/runner[24m/dist/index.js:1205:15[90m)[39m
+    at runSuite [90m(file:///D:/Bagre.exe/01_PROJETOS/Ficha-RPG---Re-Dungeon-/
+[39mnode_modules/[4m@vitest/runner[24m/dist/index.js:1205:15[90m)[39m
+    at runFiles [90m(file:///D:/Bagre.exe/01_PROJETOS/Ficha-RPG---Re-Dungeon-/
+[39mnode_modules/[4m@vitest/runner[24m/dist/index.js:1262:5[90m)[39m
+    at startTests [90m(file:///D:/Bagre.exe/01_PROJETOS/Ficha-RPG---Re-Dungeon
+-/[39mnode_modules/[4m@vitest/runner[24m/dist/index.js:1271:3[90m)[39m
+
+ [32mÔ£ô[39m src/pages/Personagens/NovoPersonagem.test.jsx [2m([22m[2m3 tests[22m[2m)[22m[33m 1099[2mms[22m[39m
+   [33m[2mÔ£ô[22m[39m NovoPersonagem ÔÇö fluxo de cria├º├úo[2m > [22mcria o personagem com o uid do usu├írio logado e navega para a ficha rec├®m-criada [33m739[2mms[22m[39m
+ [32mÔ£ô[39m src/components/Chat/ChatMensagem.combate.test.jsx [2m([22m[2m4 tests[22m[2m)[22m[33m 318[2mms[22m[39m
+ [32mÔ£ô[39m src/components/Chat/PlayerAudioMesa.volume.test.jsx [2m([22m[2m2 tests[22m[2m)[22m[90m 54[2mms[22m[39m
+ [32mÔ£ô[39m src/common/utils/listaPersonagens.test.js [2m([22m[2m8 tests[22m[2m)[22m[90m 16[2mms[22m[39m
+ [32mÔ£ô[39m src/pages/Personagens/Ficha/sidebar/CultivoModal.test.jsx [2m([22m[2m3 tests[22m[2m)[22m[33m 1521[2mms[22m[39m
+   [33m[2mÔ£ô[22m[39m CultivoModal ÔÇö trilhas paralelas sem SubUniversos[2m > [22moferece cada trilha como um sistema e grava a progress├úo na chave do Reino raiz [33m755[2mms[22m[39m
+   [33m[2mÔ£ô[22m[39m CultivoModal ÔÇö trilhas paralelas sem SubUniversos[2m > [22mmostra uma aba por sistema iniciado e troca a trilha exibida sem misturar progress├Áes [33m512[2mms[22m[39m
+ [32mÔ£ô[39m src/common/utils/macros.test.js [2m([22m[2m6 tests[22m[2m)[22m[90m 6[2mms[22m[39m
+ [32mÔ£ô[39m src/pages/Personagens/Ficha/prontidao/config.test.js [2m([22m[2m4 tests[22m[2m)[22m[90m 6[2mms[22m[39m
+[90mstderr[2m | src/pages/Personagens/Ficha/tabs/TreinamentoTab.test.jsx[2m 
+> [22m[2mTreinamentoTab ÔÇö fluxo de treino[2m > [22m[2mn├úo apresenta 
+resultado quando a persist├¬ncia falha
+[22m[39mFalha ao salvar: Error: offline
+    at [90mD:\Bagre.exe\01_PROJETOS\Ficha-RPG---Re-Dungeon-\[39msrc\pages\Per
+sonagens\Ficha\tabs\TreinamentoTab.test.jsx:71:67
+    at [90mfile:///D:/Bagre.exe/01_PROJETOS/Ficha-RPG---Re-Dungeon-/[39mnode_
+modules/[4m@vitest/runner[24m/dist/index.js:146:14
+    at [90mfile:///D:/Bagre.exe/01_PROJETOS/Ficha-RPG---Re-Dungeon-/[39mnode_
+modules/[4m@vitest/runner[24m/dist/index.js:533:11
+    at runWithTimeout [90m(file:///D:/Bagre.exe/01_PROJETOS/Ficha-RPG---Re-Dun
+geon-/[39mnode_modules/[4m@vitest/runner[24m/dist/index.js:39:7[90m)[39m
+    at runTest [90m(file:///D:/Bagre.exe/01_PROJETOS/Ficha-RPG---Re-Dungeon-/
+[39mnode_modules/[4m@vitest/runner[24m/dist/index.js:1056:17[90m)[39m
+[90m    at runNextTicks (node:internal/process/task_queues:65:5)[39m
+[90m    at listOnTimeout (node:internal/timers:567:9)[39m
+[90m    at processTimers (node:internal/timers:541:7)[39m
+    at runSuite [90m(file:///D:/Bagre.exe/01_PROJETOS/Ficha-RPG---Re-Dungeon-/
+[39mnode_modules/[4m@vitest/runner[24m/dist/index.js:1205:15[90m)[39m
+    at runSuite [90m(file:///D:/Bagre.exe/01_PROJETOS/Ficha-RPG---Re-Dungeon-/
+[39mnode_modules/[4m@vitest/runner[24m/dist/index.js:1205:15[90m)[39m
+
+ [32mÔ£ô[39m src/pages/Personagens/Ficha/tabs/TreinamentoTab.test.jsx [2m([22m[2m2 tests[22m[2m)[22m[33m 845[2mms[22m[39m
+   [33m[2mÔ£ô[22m[39m TreinamentoTab ÔÇö fluxo de treino[2m > [22mabre o di├ílogo do atributo e salva o novo n├¡vel/xp ao concluir o treino [33m625[2mms[22m[39m
+ [31mÔØ»[39m src/service/recompensasArts.test.js [2m([22m[2m1 test[22m[2m | [22m[31m1 failed[39m[2m)[22m[90m 15[2mms[22m[39m
+[31m   [31m├ù[31m resgate de recompensa de Arte[2m > [22mrecupera dom├¡nio e EXP restante sem gerar dom├¡nio fixo 1[90m 13[2mms[22m[31m[39m
+[31m     ÔåÆ expected "spy" to be called with arguments: [ Anything, ObjectContaining{ÔÇª} ][90m
+
+Received: 
+
+[1m  1st spy call:
+
+[22m[2m  Array [[22m
+[32m-   Anything,[90m
+[32m-   ObjectContaining {[90m
+[32m-     "experienciaAtual": 36,[90m
+[31m+   Object {[90m
+[31m+     "id": "p1",[90m
+[31m+     "partes": Array [[90m
+[31m+       Object {},[90m
+[31m+       "personagens",[90m
+[31m+       "p1",[90m
+[31m+     ],[90m
+[31m+   },[90m
+[31m+   Object {[90m
+[31m+     "updatedAt": "server-ts",[90m
+[2m    },[22m
+[2m  ][22m
+
+[1m  2nd spy call:
+
+[22m[2m  Array [[22m
+[32m-   Anything,[90m
+[32m-   ObjectContaining {[90m
+[32m-     "experienciaAtual": 36,[90m
+[31m+   Object {[90m
+[31m+     "id": "arte__art-1",[90m
+[31m+     "partes": Array [[90m
+[31m+       Object {},[90m
+[31m+       "personagens",[90m
+[31m+       "p1",[90m
+[31m+       "progressoTreinamento",[90m
+[31m+       "arte__art-1",[90m
+[31m+     ],[90m
+[31m+   },[90m
+[31m+   Object {[90m
+[31m+     "experienciaAtual": 0,[90m
+[31m+     "recompensaPendente": null,[90m
+[31m+     "recompensasResgatadas": Array [[90m
+[31m+       "art-1:1:origem-1",[90m
+[31m+     ],[90m
+[31m+     "ultimaRecompensaResgatadaId": "art-1:1:origem-1",[90m
+[31m+     "updatedAt": "server-ts",[90m
+[2m    },[22m
+[2m  ][22m
+[31m[90m
+
+Number of calls: [1m2[22m
+[31m[39m
+ [32mÔ£ô[39m src/pages/Personagens/CriarPersonagemModal.test.jsx [2m([22m[2m3 tests[22m[2m)[22m[33m 1450[2mms[22m[39m
+   [33m[2mÔ£ô[22m[39m CriarPersonagemModal[2m > [22mpermite pesquisar universos pelo nome dentro da lista do modal [33m767[2mms[22m[39m
+   [33m[2mÔ£ô[22m[39m CriarPersonagemModal[2m > [22mmant├®m a sele├º├úo ap├│s a busca e cria a ficha com o universo correto [33m464[2mms[22m[39m
+ [32mÔ£ô[39m src/pages/Personagens/Ficha/treinamento/TreinamentoArteDialog.test.jsx [2m([22m[2m4 tests[22m[2m)[22m[33m 916[2mms[22m[39m
+   [33m[2mÔ£ô[22m[39m TreinamentoArteDialog[2m > [22mexibe limite, Arts Ativas e espa├ºos dispon├¡veis no aprendizado inicial [33m328[2mms[22m[39m
+   [33m[2mÔ£ô[22m[39m TreinamentoArteDialog[2m > [22mpermite selecionar o modo Varia├º├úo e exibe sua base [33m342[2mms[22m[39m
+ [32mÔ£ô[39m src/pages/Personagens/Ficha/tabs/SorteTab.test.jsx [2m([22m[2m2 tests[22m[2m)[22m[90m 268[2mms[22m[39m
+ [32mÔ£ô[39m src/common/utils/treinamentoChat.test.js [2m([22m[2m5 tests[22m[2m)[22m[90m 5[2mms[22m[39m
+ [32mÔ£ô[39m src/hooks/sincronizarMembrosDoChat.test.js [2m([22m[2m5 tests[22m[2m)[22m[90m 5[2mms[22m[39m
+ [32mÔ£ô[39m src/service/storage.publicacaoTreinamento.test.js [2m([22m[2m2 tests[22m[2m)[22m[90m 6[2mms[22m[39m
+ [32mÔ£ô[39m src/pages/Personagens/Ficha/veiasAstrais/DesbloquearNoDialog.test.jsx [2m([22m[2m3 tests[22m[2m)[22m[33m 434[2mms[22m[39m
+ [32mÔ£ô[39m src/pages/Personagens/Ficha/tabs/InventarioTab.test.jsx [2m([22m[2m2 tests[22m[2m)[22m[33m 1263[2mms[22m[39m
+   [33m[2mÔ£ô[22m[39m InventarioTab ÔÇö fluxo de adicionar item do cat├ílogo[2m > [22mcopia um item do cat├ílogo pro invent├írio do personagem como uma c├│pia pr├│pria [33m1184[2mms[22m[39m
+ [32mÔ£ô[39m src/components/NumberField/NumberField.test.jsx [2m([22m[2m3 tests[22m[2m)[22m[90m 159[2mms[22m[39m
+ [32mÔ£ô[39m src/hooks/useRacaClasseNomes.test.js [2m([22m[2m3 tests[22m[2m)[22m[33m 323[2mms[22m[39m
+ [32mÔ£ô[39m src/common/utils/supportTickets.test.js [2m([22m[2m6 tests[22m[2m)[22m[90m 6[2mms[22m[39m
+ [32mÔ£ô[39m src/components/ConfirmDialog/ConfirmDialog.test.jsx [2m([22m[2m3 tests[22m[2m)[22m[33m 451[2mms[22m[39m
+ [32mÔ£ô[39m src/hooks/useDraftLocalStorage.test.js [2m([22m[2m4 tests[22m[2m)[22m[90m 29[2mms[22m[39m
+ [32mÔ£ô[39m src/hooks/useAvisarAcoesChat.test.js [2m([22m[2m4 tests[22m[2m)[22m[90m 29[2mms[22m[39m
+ [32mÔ£ô[39m src/pages/Personagens/Ficha/tabs/VeiasAstraisTab.test.jsx [2m([22m[2m2 tests[22m[2m)[22m[33m 641[2mms[22m[39m
+   [33m[2mÔ£ô[22m[39m VeiasAstraisTab[2m > [22mbloqueia todas as veias desbloqueadas e devolve o PC gasto [33m442[2mms[22m[39m
+ [32mÔ£ô[39m src/pages/Campanhas/limitesDivisor.test.js [2m([22m[2m6 tests[22m[2m)[22m[90m 6[2mms[22m[39m
+ [32mÔ£ô[39m src/pages/Personagens/Ficha/sidebar/RacaModal.test.jsx [2m([22m[2m3 tests[22m[2m)[22m[33m 651[2mms[22m[39m
+   [33m[2mÔ£ô[22m[39m RacaModal[2m > [22mescolhe uma ra├ºa e salva o id no personagem [33m453[2mms[22m[39m
+ [32mÔ£ô[39m src/pages/Campanhas/centralNoGrid.test.js [2m([22m[2m4 tests[22m[2m)[22m[90m 4[2mms[22m[39m
+ [32mÔ£ô[39m src/common/utils/treinamentoAptidao.test.js [2m([22m[2m5 tests[22m[2m)[22m[90m 5[2mms[22m[39m
+ [32mÔ£ô[39m src/pages/Personagens/Ficha/veiasAstrais/NoNode.test.jsx [2m([22m[2m3 tests[22m[2m)[22m[33m 418[2mms[22m[39m
+   [33m[2mÔ£ô[22m[39m NoNode[2m > [22mmant├®m nome e custo vis├¡veis e mostra X/Y/Z somente no tooltip [33m386[2mms[22m[39m
+ [32mÔ£ô[39m src/context/AuthContext.test.jsx [2m([22m[2m2 tests[22m[2m)[22m[90m 34[2mms[22m[39m
+ [32mÔ£ô[39m src/pages/Personagens/Ficha/PersonagemHeroCard.test.jsx [2m([22m[2m2 tests[22m[2m)[22m[90m 188[2mms[22m[39m
+ [32mÔ£ô[39m src/components/Chat/RolagemMensagem.rotulo.test.jsx [2m([22m[2m4 tests[22m[2m)[22m[90m 89[2mms[22m[39m
+ [32mÔ£ô[39m src/components/ProtectedRoute/ProtectedRoute.test.jsx [2m([22m[2m3 tests[22m[2m)[22m[90m 213[2mms[22m[39m
+ [32mÔ£ô[39m src/common/utils/treinamentoArte.test.js [2m([22m[2m4 tests[22m[2m)[22m[90m 5[2mms[22m[39m
+ [32mÔ£ô[39m src/pages/Personagens/Ficha/lojas/LojaViews.erro.test.jsx [2m([22m[2m2 tests[22m[2m)[22m[33m 1046[2mms[22m[39m
+   [33m[2mÔ£ô[22m[39m Loja ÔÇö falha ao gravar compra/venda[2m > [22mComprar: onComprar rejeita, sem erro solto, e o di├ílogo fecha [33m717[2mms[22m[39m
+   [33m[2mÔ£ô[22m[39m Loja ÔÇö falha ao gravar compra/venda[2m > [22mVender: onVender rejeita, sem erro solto, e o di├ílogo fecha [33m326[2mms[22m[39m
+ [32mÔ£ô[39m src/common/utils/treinamentoResetAptidao.test.js [2m([22m[2m6 tests[22m[2m)[22m[90m 4[2mms[22m[39m
+ [32mÔ£ô[39m src/common/utils/gridCombate.formulas.test.js [2m([22m[2m1 test[22m[2m)[22m[90m 3[2mms[22m[39m
+ [32mÔ£ô[39m src/pages/Personagens/Ficha/sidebar/LojaModal.test.jsx [2m([22m[2m1 test[22m[2m)[22m[33m 427[2mms[22m[39m
+   [33m[2mÔ£ô[22m[39m LojaModal[2m > [22mdefine um novo saldo de Rokmas e salva [33m426[2mms[22m[39m
+ [32mÔ£ô[39m src/pages/Personagens/Ficha/sidebar/AptidaoConsultaModal.test.jsx [2m([22m[2m2 tests[22m[2m)[22m[33m 306[2mms[22m[39m
+ [32mÔ£ô[39m src/pages/Personagens/Ficha/prontidao/avisoChat.test.js [2m([22m[2m4 tests[22m[2m)[22m[90m 4[2mms[22m[39m
+ [32mÔ£ô[39m src/pages/Personagens/Ficha/progressao/UniversoSelect.test.jsx [2m([22m[2m1 test[22m[2m)[22m[90m 299[2mms[22m[39m
+ [32mÔ£ô[39m src/common/utils/resolveNome.test.js [2m([22m[2m7 tests[22m[2m)[22m[90m 3[2mms[22m[39m
+ [32mÔ£ô[39m src/common/utils/historicoTreinamento.test.js [2m([22m[2m3 tests[22m[2m)[22m[90m 5[2mms[22m[39m
+ [32mÔ£ô[39m src/pages/Personagens/Ficha/sidebar/InfoModal.test.jsx [2m([22m[2m5 tests[22m[2m)[22m[33m 1843[2mms[22m[39m
+   [33m[2mÔ£ô[22m[39m InfoModal / PerfilTab[2m > [22msalva o nome editado do personagem [33m675[2mms[22m[39m
+   [33m[2mÔ£ô[22m[39m InfoModal / PerfilTab[2m > [22mpermite pesquisar e filtrar universos por digita├º├úo no campo de universo [33m322[2mms[22m[39m
+   [33m[2mÔ£ô[22m[39m InfoModal / PerfilTab[2m > [22mfiltra origens pelo universo atual e preserva a origem salva incompat├¡vel com aviso [33m508[2mms[22m[39m
+ [32mÔ£ô[39m src/pages/Personagens/Ficha/tabs/CompanheiroTab.test.jsx [2m([22m[2m1 test[22m[2m)[22m[33m 526[2mms[22m[39m
+   [33m[2mÔ£ô[22m[39m CompanheiroTab[2m > [22mcria um companheiro em branco e navega pra ficha dele [33m525[2mms[22m[39m
+ [32mÔ£ô[39m src/pages/Personagens/Ficha/inventario/ItemCard.test.jsx [2m([22m[2m3 tests[22m[2m)[22m[90m 165[2mms[22m[39m
+ [32mÔ£ô[39m src/common/utils/campanhaDeRolagem.test.js [2m([22m[2m5 tests[22m[2m)[22m[90m 2[2mms[22m[39m
+ [32mÔ£ô[39m src/common/utils/mesa.test.js [2m([22m[2m5 tests[22m[2m)[22m[90m 3[2mms[22m[39m
+ [32mÔ£ô[39m src/pages/Personagens/Ficha/tabs/CodexTab.test.jsx [2m([22m[2m2 tests[22m[2m)[22m[90m 131[2mms[22m[39m
+ [32mÔ£ô[39m src/components/Chat/ChatMensagem.sussurro.test.jsx [2m([22m[2m3 tests[22m[2m)[22m[90m 46[2mms[22m[39m
+ [32mÔ£ô[39m src/pages/Personagens/Ficha/sidebar/ReputacaoModal.test.jsx [2m([22m[2m1 test[22m[2m)[22m[90m 257[2mms[22m[39m
+ [32mÔ£ô[39m src/pages/Personagens/Ficha/arts/ArtCatalogoCard.test.jsx [2m([22m[2m1 test[22m[2m)[22m[90m 79[2mms[22m[39m
+ [32mÔ£ô[39m src/pages/Personagens/Ficha/arts/NucleoViewDialog.test.jsx [2m([22m[2m1 test[22m[2m)[22m[90m 103[2mms[22m[39m
+[90mstderr[2m | 
+src/pages/Personagens/Ficha/sidebar/InfoModal.background.test.jsx[2m > 
+[22m[2mInfoModal / Background rich text[2m > [22m[2maplica o alinhamento 
+escolhido ao inserir uma imagem no background
+[22m[39m[tiptap warn]: Duplicate extension names found: ['link', 
+'underline']. This can lead to issues.
+
+ [32mÔ£ô[39m src/pages/Personagens/Ficha/prontidao/ProntidaoModal.test.jsx [2m([22m[2m2 tests[22m[2m)[22m[33m 517[2mms[22m[39m
+   [33m[2mÔ£ô[22m[39m ProntidaoModal ÔÇö leitura do invent├írio[2m > [22ma Central de A├º├Áes l├¬ o invent├írio do personagem ao abrir [33m407[2mms[22m[39m
+[90mstderr[2m | 
+src/pages/Personagens/Ficha/sidebar/InfoModal.background.test.jsx[2m > 
+[22m[2mInfoModal / Background rich text[2m > [22m[2maplica o alinhamento 
+escolhido ao inserir uma imagem no background
+[22m[39mlinkifyjs: already initialized - will not register custom scheme 
+"http" until manual call of linkify.init(). Register all schemes and plugins 
+before invoking linkify the first time.
+linkifyjs: already initialized - will not register custom scheme "https" until 
+manual call of linkify.init(). Register all schemes and plugins before 
+invoking linkify the first time.
+linkifyjs: already initialized - will not register custom scheme "mailto" 
+until manual call of linkify.init(). Register all schemes and plugins before 
+invoking linkify the first time.
+
+[90mstderr[2m | 
+src/pages/Personagens/Ficha/sidebar/InfoModal.background.test.jsx[2m > 
+[22m[2mInfoModal / Background rich text[2m > [22m[2mmostra contador 
+informativo e salva o conte├║do do background em formato rico
+[22m[39m[tiptap warn]: Duplicate extension names found: ['link', 
+'underline']. This can lead to issues.
+
+[90mstderr[2m | 
+src/pages/Personagens/Ficha/sidebar/InfoModal.background.test.jsx[2m > 
+[22m[2mInfoModal / Background rich text[2m > [22m[2mcarrega background 
+antigo em texto simples sem perder o conte├║do
+[22m[39m[tiptap warn]: Duplicate extension names found: ['link', 
+'underline']. This can lead to issues.
+
+[90mstderr[2m | 
+src/pages/Personagens/Ficha/sidebar/InfoModal.background.test.jsx[2m > 
+[22m[2mInfoModal / Background rich text[2m > [22m[2mexibe o editor 
+expandido com cabe├ºalho refinado e a├º├Áes do rodap├®
+[22m[39m[tiptap warn]: Duplicate extension names found: ['link', 
+'underline']. This can lead to issues.
+
+[90mstderr[2m | src/pages/Personagens/Ficha/tabs/AtributosTab.test.jsx[2m > 
+[22m[2mAtributosTab ÔÇö fluxo de edi├º├úo[2m > [22m[2mse a grava├º├úo da 
+a├º├úo falhar, o PP volta e o jogador ├® avisado
+[22m[39mFalha ao salvar a a├º├úo: Error: offline
+    at [90mD:\Bagre.exe\01_PROJETOS\Ficha-RPG---Re-Dungeon-\[39msrc\pages\Per
+sonagens\Ficha\tabs\AtributosTab.test.jsx:555:46
+    at [90mfile:///D:/Bagre.exe/01_PROJETOS/Ficha-RPG---Re-Dungeon-/[39mnode_
+modules/[4m@vitest/runner[24m/dist/index.js:146:14
+    at [90mfile:///D:/Bagre.exe/01_PROJETOS/Ficha-RPG---Re-Dungeon-/[39mnode_
+modules/[4m@vitest/runner[24m/dist/index.js:533:11
+    at runWithTimeout [90m(file:///D:/Bagre.exe/01_PROJETOS/Ficha-RPG---Re-Dun
+geon-/[39mnode_modules/[4m@vitest/runner[24m/dist/index.js:39:7[90m)[39m
+    at runTest [90m(file:///D:/Bagre.exe/01_PROJETOS/Ficha-RPG---Re-Dungeon-/
+[39mnode_modules/[4m@vitest/runner[24m/dist/index.js:1056:17[90m)[39m
+[90m    at runNextTicks (node:internal/process/task_queues:65:5)[39m
+[90m    at processTimers (node:internal/timers:538:9)[39m
+    at runSuite [90m(file:///D:/Bagre.exe/01_PROJETOS/Ficha-RPG---Re-Dungeon-/
+[39mnode_modules/[4m@vitest/runner[24m/dist/index.js:1205:15[90m)[39m
+    at runSuite [90m(file:///D:/Bagre.exe/01_PROJETOS/Ficha-RPG---Re-Dungeon-/
+[39mnode_modules/[4m@vitest/runner[24m/dist/index.js:1205:15[90m)[39m
+    at runFiles [90m(file:///D:/Bagre.exe/01_PROJETOS/Ficha-RPG---Re-Dungeon-/
+[39mnode_modules/[4m@vitest/runner[24m/dist/index.js:1262:5[90m)[39m
+
+[90mstderr[2m | 
+src/pages/Personagens/Ficha/sidebar/InfoModal.background.test.jsx[2m > 
+[22m[2mInfoModal / Background rich text[2m > [22m[2mmant├®m uma ├║nica 
+inst├óncia do editor quando o background ├® aberto em modo expandido
+[22m[39m[tiptap warn]: Duplicate extension names found: ['link', 
+'underline']. This can lead to issues.
+
+ [32mÔ£ô[39m src/pages/Personagens/Ficha/sidebar/InfoModal.background.test.jsx [2m([22m[2m5 tests[22m[2m)[22m[33m 2327[2mms[22m[39m
+   [33m[2mÔ£ô[22m[39m InfoModal / Background rich text[2m > [22maplica o alinhamento escolhido ao inserir uma imagem no background [33m1188[2mms[22m[39m
+   [33m[2mÔ£ô[22m[39m InfoModal / Background rich text[2m > [22mmostra contador informativo e salva o conte├║do do background em formato rico [33m331[2mms[22m[39m
+   [33m[2mÔ£ô[22m[39m InfoModal / Background rich text[2m > [22mexibe o editor expandido com cabe├ºalho refinado e a├º├Áes do rodap├® [33m322[2mms[22m[39m
+   [33m[2mÔ£ô[22m[39m InfoModal / Background rich text[2m > [22mmant├®m uma ├║nica inst├óncia do editor quando o background ├® aberto em modo expandido [33m303[2mms[22m[39m
+ [32mÔ£ô[39m src/pages/Campanhas/CampanhaChat.test.jsx [2m([22m[2m53 tests[22m[2m)[22m[33m 28778[2mms[22m[39m
+   [33m[2mÔ£ô[22m[39m CampanhaChat[2m > [22mregistra o membro com o personagem da campanha e mostra texto e imagem renderizada [33m545[2mms[22m[39m
+   [33m[2mÔ£ô[22m[39m CampanhaChat[2m > [22mabre o lightbox somente ao clicar na imagem da mensagem do chat [33m315[2mms[22m[39m
+   [33m[2mÔ£ô[22m[39m CampanhaChat[2m > [22menvia mensagem de texto assinada pelo personagem [33m530[2mms[22m[39m
+   [33m[2mÔ£ô[22m[39m CampanhaChat[2m > [22menvia imagem pelo di├ílogo e bloqueia link de p├ígina [33m534[2mms[22m[39m
+   [33m[2mÔ£ô[22m[39m CampanhaChat[2m > [22mvindo da ficha, j├í fala como o personagem dela [33m362[2mms[22m[39m
+   [33m[2mÔ£ô[22m[39m CampanhaChat[2m > [22mrolagem de dados[2m > [22m/r 1d6+5-3 rola em vez de mandar texto [33m508[2mms[22m[39m
+   [33m[2mÔ£ô[22m[39m CampanhaChat[2m > [22mrolagem de dados[2m > [22m/rs grava a rolagem na pasta secreta do pr├│prio jogador [33m458[2mms[22m[39m
+   [33m[2mÔ£ô[22m[39m CampanhaChat[2m > [22mrolagem de dados[2m > [22m/w mestre grava o sussurro na pasta do pr├│prio jogador, n├úo no chat p├║blico [33m395[2mms[22m[39m
+   [33m[2mÔ£ô[22m[39m CampanhaChat[2m > [22mrolagem de dados[2m > [22mcomando inv├ílido n├úo ├® enviado e mostra o erro [33m333[2mms[22m[39m
+   [33m[2mÔ£ô[22m[39m CampanhaChat[2m > [22mrolagem de dados[2m > [22mmodal: escolhe d6, define b├┤nus e rola [33m795[2mms[22m[39m
+   [33m[2mÔ£ô[22m[39m CampanhaChat[2m > [22mrolagem de dados[2m > [22mmodal: mistura dados e marca como secreta [33m1173[2mms[22m[39m
+   [33m[2mÔ£ô[22m[39m CampanhaChat[2m > [22mmacros[2m > [22mjogador busca s├│ macros p├║blicas, responde a pergunta e o resultado ├® publicado [33m1055[2mms[22m[39m
+   [33m[2mÔ£ô[22m[39m CampanhaChat[2m > [22mmacros[2m > [22mcancelar a macro n├úo publica nada [33m871[2mms[22m[39m
+   [33m[2mÔ£ô[22m[39m CampanhaChat[2m > [22mmacros[2m > [22merro na macro aparece para o jogador e nada ├® publicado [33m682[2mms[22m[39m
+   [33m[2mÔ£ô[22m[39m CampanhaChat[2m > [22mm├║sica da mesa[2m > [22mjogador v├¬ o que toca e ajusta s├│ o volume (sem controles do mestre) [33m688[2mms[22m[39m
+   [33m[2mÔ£ô[22m[39m CampanhaChat[2m > [22mm├║sica da mesa[2m > [22mmestre toca um link, recusa link inv├ílido e para a m├║sica [33m703[2mms[22m[39m
+   [33m[2mÔ£ô[22m[39m CampanhaChat[2m > [22mm├║sica da mesa[2m > [22mmestre pausa e para o que est├í tocando [33m475[2mms[22m[39m
+   [33m[2mÔ£ô[22m[39m CampanhaChat[2m > [22mgrid[2m > [22mmostra o bot├úo Desenhar no mapa e liga a paleta (jogador sem Apagar todos) [33m1294[2mms[22m[39m
+   [33m[2mÔ£ô[22m[39m CampanhaChat[2m > [22mgrid[2m > [22mdivis├úo mapa | chat: teclado muda a largura do chat, grava e duplo clique volta ao padr├úo [33m1065[2mms[22m[39m
+   [33m[2mÔ£ô[22m[39m CampanhaChat[2m > [22mgrid[2m > [22mdivis├úo mapa | chat: largura salva volta ao abrir e some com o chat oculto [33m759[2mms[22m[39m
+   [33m[2mÔ£ô[22m[39m CampanhaChat[2m > [22mgrid[2m > [22mrastro de um movimento ao vivo aparece com a dist├óncia e some em 10 s [33m628[2mms[22m[39m
+   [33m[2mÔ£ô[22m[39m CampanhaChat[2m > [22mgrid[2m > [22mmovimento antigo (j├í na carga inicial) n├úo mostra rastro [33m383[2mms[22m[39m
+   [33m[2mÔ£ô[22m[39m CampanhaChat[2m > [22mgrid[2m > [22mmeu movimento mostra o rastro na hora e a confirma├º├úo n├úo duplica [33m501[2mms[22m[39m
+   [33m[2mÔ£ô[22m[39m CampanhaChat[2m > [22mgrid[2m > [22mregra ainda sem rastro: move s├│ col/lin, sem erro [33m388[2mms[22m[39m
+   [33m[2mÔ£ô[22m[39m CampanhaChat[2m > [22mgrid[2m > [22mjogador move o pr├│prio token, mas n├úo o do mestre [33m394[2mms[22m[39m
+   [33m[2mÔ£ô[22m[39m CampanhaChat[2m > [22mgrid[2m > [22mtroca sozinho quando o mestre mostra outra cena [33m317[2mms[22m[39m
+   [33m[2mÔ£ô[22m[39m CampanhaChat[2m > [22mgrid[2m > [22malterna entre chat e grid e oculta o painel do chat [33m521[2mms[22m[39m
+   [33m[2mÔ£ô[22m[39m CampanhaChat[2m > [22mgrid[2m > [22mFase 3C: a├º├Áes[2m > [22m"RolarÔÇª" s├│ aparece no meu token; a rolagem sai com o r├│tulo, assinada pelo token [33m563[2mms[22m[39m
+   [33m[2mÔ£ô[22m[39m CampanhaChat[2m > [22mgrid[2m > [22mFase 3C: a├º├Áes[2m > [22mtoken que ├® ficha minha oferece os combos salvos e rola com o r├│tulo do combo [33m520[2mms[22m[39m
+   [33m[2mÔ£ô[22m[39m CampanhaChat[2m > [22mgrid[2m > [22mFase 3C: a├º├Áes[2m > [22mmostra o bot├úo ├ürea e posiciona um raio na cena (grava com meu uid) [33m660[2mms[22m[39m
+   [33m[2mÔ£ô[22m[39m CampanhaChat[2m > [22mgrid[2m > [22mFase 2: condi├º├Áes, recursos e sinais[2m > [22mcat├ílogo de condi├º├Áes s├│ ├® carregado na vis├úo grid [33m473[2mms[22m[39m
+   [33m[2mÔ£ô[22m[39m CampanhaChat[2m > [22mgrid[2m > [22mFase 2: condi├º├Áes, recursos e sinais[2m > [22mtoken do jogador mostra a barra de PV e a condi├º├úo da ficha ao vivo [33m386[2mms[22m[39m
+   [33m[2mÔ£ô[22m[39m CampanhaChat[2m > [22mgrid[2m > [22mFase 2: condi├º├Áes, recursos e sinais[2m > [22medita o PV atual no cart├úo do pr├│prio token e grava na ficha certa; o Ogro n├úo edita [33m1231[2mms[22m[39m
+   [33m[2mÔ£ô[22m[39m CampanhaChat[2m > [22mgrid[2m > [22mFase 2: condi├º├Áes, recursos e sinais[2m > [22msinal ao vivo do mestre aparece com o nome; jogador n├úo tem "Puxar vista" [33m492[2mms[22m[39m
+   [33m[2mÔ£ô[22m[39m CampanhaChat[2m > [22mgrid[2m > [22mFase 2: condi├º├Áes, recursos e sinais[2m > [22mAlt+clique no mapa grava o sinal com o nome de quem fala [33m348[2mms[22m[39m
+   [33m[2mÔ£ô[22m[39m CampanhaChat[2m > [22mgrid[2m > [22mFase 3A: combate[2m > [22mna minha vez: faixa, "Encerrar meu turno" passa a vez com a mensagem [33m479[2mms[22m[39m
+   [33m[2mÔ£ô[22m[39m CampanhaChat[2m > [22mgrid[2m > [22mFase 3A: combate[2m > [22m"Seu turno! Restaurar PP" restaura a ficha da vez e some [33m605[2mms[22m[39m
+   [33m[2mÔ£ô[22m[39m CampanhaChat[2m > [22mgrid[2m > [22mFase 3A: combate[2m > [22mna vez de um token alheio, nada de bot├Áes de turno [33m411[2mms[22m[39m
+   [33m[2mÔ£ô[22m[39m CampanhaChat[2m > [22mgrid[2m > [22mFase 3A: combate[2m > [22mCentral de A├º├Áes[2m > [22mabre pela faixa, sem os bot├Áes de turno da ficha [33m970[2mms[22m[39m
+   [33m[2mÔ£ô[22m[39m CampanhaChat[2m > [22mgrid[2m > [22mFase 3A: combate[2m > [22mCentral de A├º├Áes[2m > [22mop├º├úo do mestre desligada: salva a a├º├úo sem avisar no chat [33m752[2mms[22m[39m
+   [33m[2mÔ£ô[22m[39m CampanhaChat[2m > [22mgrid[2m > [22mFase 3A: combate[2m > [22mCentral de A├º├Áes[2m > [22mop├º├úo do mestre ligada: a a├º├úo vira mensagem como o personagem [33m971[2mms[22m[39m
+   [33m[2mÔ£ô[22m[39m CampanhaChat[2m > [22mgrid[2m > [22mFase 3A: combate[2m > [22m"s├│ na sua vez": fora da vez o jogador n├úo move e v├¬ o aviso [33m494[2mms[22m[39m
+   [33m[2mÔ£ô[22m[39m CampanhaChat[2m > [22mgrid[2m > [22mcelular: alterna Mapa | Chat (come├ºa no mapa) e conta as mensagens novas [33m759[2mms[22m[39m
+[90mstderr[2m | src/pages/Personagens/Ficha/tabs/AtributosTab.test.jsx[2m > 
+[22m[2mAtributosTab ÔÇö fluxo de edi├º├úo[2m > [22m[2mmostra uma mensagem 
+de erro e reabilita o bot├úo Salvar quando onSave falha
+[22m[39mFalha ao salvar: Error: offline
+    at [90mD:\Bagre.exe\01_PROJETOS\Ficha-RPG---Re-Dungeon-\[39msrc\pages\Per
+sonagens\Ficha\tabs\AtributosTab.test.jsx:2220:46
+    at [90mfile:///D:/Bagre.exe/01_PROJETOS/Ficha-RPG---Re-Dungeon-/[39mnode_
+modules/[4m@vitest/runner[24m/dist/index.js:146:14
+    at [90mfile:///D:/Bagre.exe/01_PROJETOS/Ficha-RPG---Re-Dungeon-/[39mnode_
+modules/[4m@vitest/runner[24m/dist/index.js:533:11
+    at runWithTimeout [90m(file:///D:/Bagre.exe/01_PROJETOS/Ficha-RPG---Re-Dun
+geon-/[39mnode_modules/[4m@vitest/runner[24m/dist/index.js:39:7[90m)[39m
+    at runTest [90m(file:///D:/Bagre.exe/01_PROJETOS/Ficha-RPG---Re-Dungeon-/
+[39mnode_modules/[4m@vitest/runner[24m/dist/index.js:1056:17[90m)[39m
+    at runSuite [90m(file:///D:/Bagre.exe/01_PROJETOS/Ficha-RPG---Re-Dungeon-/
+[39mnode_modules/[4m@vitest/runner[24m/dist/index.js:1205:15[90m)[39m
+    at runSuite [90m(file:///D:/Bagre.exe/01_PROJETOS/Ficha-RPG---Re-Dungeon-/
+[39mnode_modules/[4m@vitest/runner[24m/dist/index.js:1205:15[90m)[39m
+    at runFiles [90m(file:///D:/Bagre.exe/01_PROJETOS/Ficha-RPG---Re-Dungeon-/
+[39mnode_modules/[4m@vitest/runner[24m/dist/index.js:1262:5[90m)[39m
+    at startTests [90m(file:///D:/Bagre.exe/01_PROJETOS/Ficha-RPG---Re-Dungeon
+-/[39mnode_modules/[4m@vitest/runner[24m/dist/index.js:1271:3[90m)[39m
+    at [90mfile:///D:/Bagre.exe/01_PROJETOS/Ficha-RPG---Re-Dungeon-/[39mnode_
+modules/[4mvitest[24m/dist/chunks/runBaseTests.3qpJUEJM.js:126:11
+
+ [32mÔ£ô[39m src/pages/Personagens/Ficha/tabs/AtributosTab.test.jsx [2m([22m[2m63 tests[22m[2m)[22m[33m 44707[2mms[22m[39m
+   [33m[2mÔ£ô[22m[39m AtributosTab ÔÇö fluxo de edi├º├úo[2m > [22mabre a modal do atributo, recalcula o Total ao editar a Base e salva o valor correto [33m1112[2mms[22m[39m
+   [33m[2mÔ£ô[22m[39m AtributosTab ÔÇö fluxo de edi├º├úo[2m > [22majuste r├ípido de Sa├║de grava na hora, limitado ao m├íximo [33m541[2mms[22m[39m
+   [33m[2mÔ£ô[22m[39m AtributosTab ÔÇö fluxo de edi├º├úo[2m > [22mdescarta as edi├º├Áes da modal ao clicar em Cancelar [33m654[2mms[22m[39m
+   [33m[2mÔ£ô[22m[39m AtributosTab ÔÇö fluxo de edi├º├úo[2m > [22mmant├®m o valor bruto do b├┤nus no campo edit├ível mesmo quando h├í b├┤nus de cultivo [33m323[2mms[22m[39m
+   [33m[2mÔ£ô[22m[39m AtributosTab ÔÇö fluxo de edi├º├úo[2m > [22mabre o menu contextual do Ataque e a calculadora com o valor real da ficha [33m1179[2mms[22m[39m
+   [33m[2mÔ£ô[22m[39m AtributosTab ÔÇö fluxo de edi├º├úo[2m > [22mabre o menu contextual da Defesa e a calculadora com o valor real da ficha [33m895[2mms[22m[39m
+   [33m[2mÔ£ô[22m[39m AtributosTab ÔÇö fluxo de edi├º├úo[2m > [22msalva combina├º├úo defensiva usando DEF como valor-base e n├úo ATA [33m1580[2mms[22m[39m
+   [33m[2mÔ£ô[22m[39m AtributosTab ÔÇö fluxo de edi├º├úo[2m > [22msoma o custo da arte ao custo de potencializa├º├úo na Defesa e consome exatamente o total [33m2342[2mms[22m[39m
+   [33m[2mÔ£ô[22m[39m AtributosTab ÔÇö fluxo de edi├º├úo[2m > [22menvia a rolagem da combina├º├úo de ataque para o chat da campanha ap├│s confirmar o uso [33m1977[2mms[22m[39m
+   [33m[2mÔ£ô[22m[39m AtributosTab ÔÇö fluxo de edi├º├úo[2m > [22maplica identidade visual distinta por tipo de recurso nas combina├º├Áes salvas [33m1455[2mms[22m[39m
+   [33m[2mÔ£ô[22m[39m AtributosTab ÔÇö fluxo de edi├º├úo[2m > [22mabre o menu contextual da Prontid├úo com a Central de A├º├Áes e o modal de mec├ónicas [33m2457[2mms[22m[39m
+   [33m[2mÔ£ô[22m[39m AtributosTab ÔÇö fluxo de edi├º├úo[2m > [22mabre o painel de detalhes da a├º├úo na central de a├º├Áes [33m1235[2mms[22m[39m
+   [33m[2mÔ£ô[22m[39m AtributosTab ÔÇö fluxo de edi├º├úo[2m > [22mmostra tokens de comportamento na central de a├º├Áes [33m471[2mms[22m[39m
+   [33m[2mÔ£ô[22m[39m AtributosTab ÔÇö fluxo de edi├º├úo[2m > [22mse a grava├º├úo da a├º├úo falhar, o PP volta e o jogador ├® avisado [33m1038[2mms[22m[39m
+   [33m[2mÔ£ô[22m[39m AtributosTab ÔÇö fluxo de edi├º├úo[2m > [22mdesconta PP corretamente ao executar Ataque na central de a├º├Áes [33m563[2mms[22m[39m
+   [33m[2mÔ£ô[22m[39m AtributosTab ÔÇö fluxo de edi├º├úo[2m > [22mmarca Ataque Duplo e Usar Habilidade / Arte como a├º├Áes ├║nicas e bloqueia uso duplicado no mesmo turno [33m795[2mms[22m[39m
+   [33m[2mÔ£ô[22m[39m AtributosTab ÔÇö fluxo de edi├º├úo[2m > [22mbloqueia a execu├º├úo de Ataque mais de uma vez no mesmo turno [33m903[2mms[22m[39m
+   [33m[2mÔ£ô[22m[39m AtributosTab ÔÇö fluxo de edi├º├úo[2m > [22maplica custos percentuais da prontid├úo m├íxima em 315 PP para Ataque, Ataque Duplo e Contra-ataque [33m712[2mms[22m[39m
+   [33m[2mÔ£ô[22m[39m AtributosTab ÔÇö fluxo de edi├º├úo[2m > [22mfiltra a├º├Áes por nome, categoria e ignora mai├║sculas e acentos na busca da central de a├º├Áes [33m588[2mms[22m[39m
+   [33m[2mÔ£ô[22m[39m AtributosTab ÔÇö fluxo de edi├º├úo[2m > [22maplica custo autom├ítico de auxiliar aliado e abre fluxo de confirma├º├úo sem perguntar PP manual [33m1098[2mms[22m[39m
+   [33m[2mÔ£ô[22m[39m AtributosTab ÔÇö fluxo de edi├º├úo[2m > [22mmostra estado vazio e limpa a pesquisa sem fechar a central de a├º├Áes [33m510[2mms[22m[39m
+   [33m[2mÔ£ô[22m[39m AtributosTab ÔÇö fluxo de edi├º├úo[2m > [22mexibe a categoria Recupera├º├úo com as a├º├Áes de recupera├º├úo na central de a├º├Áes [33m351[2mms[22m[39m
+   [33m[2mÔ£ô[22m[39m AtributosTab ÔÇö fluxo de edi├º├úo[2m > [22morganiza a├º├Áes novas nas categorias corretas e bloqueia custo pendente da central de a├º├Áes [33m679[2mms[22m[39m
+   [33m[2mÔ£ô[22m[39m AtributosTab ÔÇö fluxo de edi├º├úo[2m > [22mfiltra itens n├úo consum├¡veis do popup de usar item e mant├®m consum├¡veis v├ílidos [33m618[2mms[22m[39m
+   [33m[2mÔ£ô[22m[39m AtributosTab ÔÇö fluxo de edi├º├úo[2m > [22mapresenta o card de item com imagem, raridade e efeito em dados antes do uso [33m861[2mms[22m[39m
+   [33m[2mÔ£ô[22m[39m AtributosTab ÔÇö fluxo de edi├º├úo[2m > [22mabre a etapa de aplica├º├úo com sele├º├úo m├║ltipla e consome apenas uma unidade ao confirmar [33m982[2mms[22m[39m
+   [33m[2mÔ£ô[22m[39m AtributosTab ÔÇö fluxo de edi├º├úo[2m > [22mpermite usar um item real do invent├írio a partir da central de a├º├Áes [33m687[2mms[22m[39m
+   [33m[2mÔ£ô[22m[39m AtributosTab ÔÇö fluxo de edi├º├úo[2m > [22mpermite selecionar o status de um item fixo antes de confirmar a recupera├º├úo [33m827[2mms[22m[39m
+   [33m[2mÔ£ô[22m[39m AtributosTab ÔÇö fluxo de edi├º├úo[2m > [22mpermite usar um item com efeito em dados, escolher a recupera├º├úo e aplicar a fadiga corretamente [33m903[2mms[22m[39m
+   [33m[2mÔ£ô[22m[39m AtributosTab ÔÇö fluxo de edi├º├úo[2m > [22mrecupera 20% dos PP m├íximos e bloqueia reutiliza├º├úo no mesmo turno [33m464[2mms[22m[39m
+   [33m[2mÔ£ô[22m[39m AtributosTab ÔÇö fluxo de edi├º├úo[2m > [22mativa a a├º├úo extra com custo progressivo da prontid├úo e cria benef├¡cio pendente no turno [33m651[2mms[22m[39m
+   [33m[2mÔ£ô[22m[39m AtributosTab ÔÇö fluxo de edi├º├úo[2m > [22mbloqueia uma segunda ativa├º├úo de a├º├úo extra no mesmo turno [33m327[2mms[22m[39m
+   [33m[2mÔ£ô[22m[39m AtributosTab ÔÇö fluxo de edi├º├úo[2m > [22mcancela a sele├º├úo da a├º├úo extra e devolve os PP pagos [33m486[2mms[22m[39m
+   [33m[2mÔ£ô[22m[39m AtributosTab ÔÇö fluxo de edi├º├úo[2m > [22mmant├®m a├º├Áes com custo zero fora do benef├¡cio da a├º├úo extra e preserva o texto original do bot├úo [33m367[2mms[22m[39m
+   [33m[2mÔ£ô[22m[39m AtributosTab ÔÇö fluxo de edi├º├úo[2m > [22mseleciona o descanso curto, mostra a pr├®via de recupera├º├úo e persiste Sa├║de, Energia, Fadiga e PP [33m455[2mms[22m[39m
+   [33m[2mÔ£ô[22m[39m AtributosTab ÔÇö fluxo de edi├º├úo[2m > [22mseleciona o descanso longo e restaura a Fadiga at├® o m├íximo sem exceder o limite [33m501[2mms[22m[39m
+   [33m[2mÔ£ô[22m[39m AtributosTab ÔÇö fluxo de edi├º├úo[2m > [22msolicita confirma├º├úo antes de excluir uma combina├º├úo salva [33m615[2mms[22m[39m
+   [33m[2mÔ£ô[22m[39m AtributosTab ÔÇö fluxo de edi├º├úo[2m > [22msalva a edi├º├úo de uma combina├º├úo sem reler a lista de combina├º├Áes [33m593[2mms[22m[39m
+   [33m[2mÔ£ô[22m[39m AtributosTab ÔÇö fluxo de edi├º├úo[2m > [22mdesvincula a combina├º├úo selecionada ao clicar em nova combina├º├úo e salva como cria├º├úo nova [33m1075[2mms[22m[39m
+   [33m[2mÔ£ô[22m[39m AtributosTab ÔÇö fluxo de edi├º├úo[2m > [22msalva combina├º├úo com Fadiga e persiste o recurso selecionado [33m534[2mms[22m[39m
+   [33m[2mÔ£ô[22m[39m AtributosTab ÔÇö fluxo de edi├º├úo[2m > [22mcria uma nova combina├º├úo quando o nome igual existe em outro registro com ID diferente [33m370[2mms[22m[39m
+   [33m[2mÔ£ô[22m[39m AtributosTab ÔÇö fluxo de edi├º├úo[2m > [22mcalcula o custo da potencializa├º├úo pelo recurso selecionado [33m380[2mms[22m[39m
+   [33m[2mÔ£ô[22m[39m AtributosTab ÔÇö fluxo de edi├º├úo[2m > [22msoma os custos das artes por recurso mesmo quando selecionadas com tipos diferentes [33m452[2mms[22m[39m
+   [33m[2mÔ£ô[22m[39m AtributosTab ÔÇö fluxo de edi├º├úo[2m > [22mmove o custo da arte para o recurso clicado sem deixar o custo preso na energia [33m498[2mms[22m[39m
+   [33m[2mÔ£ô[22m[39m AtributosTab ÔÇö fluxo de edi├º├úo[2m > [22msoma o custo da arte ao custo de potencializa├º├úo ao consumir a combina├º├úo [33m367[2mms[22m[39m
+   [33m[2mÔ£ô[22m[39m AtributosTab ÔÇö fluxo de edi├º├úo[2m > [22mpermite selecionar m├║ltiplos itens e salvar seu conjunto sem duplicar ids [33m619[2mms[22m[39m
+   [33m[2mÔ£ô[22m[39m AtributosTab ÔÇö fluxo de edi├º├úo[2m > [22mmostra o aumento de potencial e o custo de energia na pr├®via dos dados [33m786[2mms[22m[39m
+   [33m[2mÔ£ô[22m[39m AtributosTab ÔÇö fluxo de edi├º├úo[2m > [22mmostra painel de energia real com saldo e alerta de insufici├¬ncia [33m1846[2mms[22m[39m
+   [33m[2mÔ£ô[22m[39m AtributosTab ÔÇö fluxo de edi├º├úo[2m > [22mmant├®m o c├ílculo autom├ítico sem o bot├úo Calcular/Rolar e sem consumir energia [33m602[2mms[22m[39m
+   [33m[2mÔ£ô[22m[39m AtributosTab ÔÇö fluxo de edi├º├úo[2m > [22mexplica corretamente que o custo total inclui potencializa├º├úo e custos pr├│prios de artes [33m411[2mms[22m[39m
+   [33m[2mÔ£ô[22m[39m AtributosTab ÔÇö fluxo de edi├º├úo[2m > [22musa a combina├º├úo salva com confirma├º├úo e desconta energia e fadiga do personagem [33m398[2mms[22m[39m
+   [33m[2mÔ£ô[22m[39m AtributosTab ÔÇö fluxo de edi├º├úo[2m > [22musar uma combina├º├úo sem custo n├úo consome recursos nem grava a ficha [33m454[2mms[22m[39m
+   [33m[2mÔ£ô[22m[39m AtributosTab ÔÇö fluxo de edi├º├úo[2m > [22mconsolida energia, fadiga e sa├║de no uso de uma combina├º├úo salva e consome tudo em uma opera├º├úo [33m437[2mms[22m[39m
+   [33m[2mÔ£ô[22m[39m AtributosTab ÔÇö campanha da rolagem do combo[2m > [22mposta na campanha aberta no chat da ficha, n├úo na primeira [33m501[2mms[22m[39m
+   [33m[2mÔ£ô[22m[39m AtributosTab ÔÇö campanha da rolagem do combo[2m > [22mcom 2 campanhas e nenhuma aberta, pergunta "Postar em:" e usa a escolhida [33m548[2mms[22m[39m
+   [33m[2mÔ£ô[22m[39m AtributosTab ÔÇö campanha da rolagem do combo[2m > [22mcom 2 campanhas e nenhuma escolhida, usa o combo sem postar no chat [33m525[2mms[22m[39m
+
+[31mÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»[1m[7m Failed Tests 3 
+[27m[22mÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»[39m
+
+[31m[1m[7m FAIL [27m[22m[39m src/service/recompensasArts.test.js[2m > 
+[22mresgate de recompensa de Arte[2m > [22mrecupera dom├¡nio e EXP restante 
+sem gerar dom├¡nio fixo 1
+[31m[1mAssertionError[22m: expected "spy" to be called with arguments: [ 
+Anything, ObjectContaining{ÔÇª} ][90m
+
+Received: 
+
+[1m  1st spy call:
+
+[22m[2m  Array [[22m
+[32m-   Anything,[90m
+[32m-   ObjectContaining {[90m
+[32m-     "experienciaAtual": 36,[90m
+[31m+   Object {[90m
+[31m+     "id": "p1",[90m
+[31m+     "partes": Array [[90m
+[31m+       Object {},[90m
+[31m+       "personagens",[90m
+[31m+       "p1",[90m
+[31m+     ],[90m
+[31m+   },[90m
+[31m+   Object {[90m
+[31m+     "updatedAt": "server-ts",[90m
+[2m    },[22m
+[2m  ][22m
+
+[1m  2nd spy call:
+
+[22m[2m  Array [[22m
+[32m-   Anything,[90m
+[32m-   ObjectContaining {[90m
+[32m-     "experienciaAtual": 36,[90m
+[31m+   Object {[90m
+[31m+     "id": "arte__art-1",[90m
+[31m+     "partes": Array [[90m
+[31m+       Object {},[90m
+[31m+       "personagens",[90m
+[31m+       "p1",[90m
+[31m+       "progressoTreinamento",[90m
+[31m+       "arte__art-1",[90m
+[31m+     ],[90m
+[31m+   },[90m
+[31m+   Object {[90m
+[31m+     "experienciaAtual": 0,[90m
+[31m+     "recompensaPendente": null,[90m
+[31m+     "recompensasResgatadas": Array [[90m
+[31m+       "art-1:1:origem-1",[90m
+[31m+     ],[90m
+[31m+     "ultimaRecompensaResgatadaId": "art-1:1:origem-1",[90m
+[31m+     "updatedAt": "server-ts",[90m
+[2m    },[22m
+[2m  ][22m
+[31m[90m
+
+Number of calls: [1m2[22m
+[31m[39m
+[36m [2mÔØ»[22m src/service/recompensasArts.test.js:[2m59:24[22m[39m
+    [90m 57| [39m    [34mexpect[39m(resultado[33m.[39mresgateAplicado)[3
+3m.[39m[34mtoBe[39m([35mtrue[39m)[33m;[39m
+    [90m 58| [39m    [34mexpect[39m(setMock)[33m.[39m[34mtoHaveBeenCalle
+dWith[39m(expect[33m.[39m[34manything[39m()[33m,[39m 
+expect[33m.[39m[34mobj[39mÔÇª
+    [90m 59| [39m    [34mexpect[39m(updateMock)[33m.[39m[34mtoHaveBeenCa
+lledWith[39m(expect[33m.[39m[34manything[39m()[33m,[39m 
+expect[33m.[39mÔÇª
+    [90m   | [39m                       [31m^[39m
+    [90m 60| [39m  })[33m;[39m
+    [90m 61| [39m})[33m;[39m
+
+[31m[2mÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»Ô
+Ä»[1/3]ÔÄ»[22m[39m
+
+[31m[1m[7m FAIL [27m[22m[39m 
+src/pages/Personagens/Ficha/tabs/TreinamentoTab.central.test.jsx[2m > 
+[22mTreinamentoTab ÔÇö central unificada[2m > [22matualiza Arts e progresso 
+imediatamente ap├│s o treinamento
+[31m[1mAssertionError[22m[39m: expected "spy" to be called 2 times, but 
+got 1 times
+
+Ignored nodes: comments, script, style
+[36m<html>[39m
+  [36m<head>[39m
+    [36m<meta[39m
+      [33mcontent[39m=[32m""[39m
+      [33mname[39m=[32m"emotion-insertion-point"[39m
+    [36m/>[39m
+  [36m</head>[39m
+  [36m<body[39m
+    [33mstyle[39m=[32m"padding-right: 1024px; overflow: hidden;"[39m
+  [36m>[39m
+    [36m<div[39m
+      [33maria-hidden[39m=[32m"true"[39m
+    [36m>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"sc-kSWEWq idOKwy"[39m
+      [36m>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"sc-hZxFvJ dIacrh"[39m
+        [36m>[39m
+          [36m<button[39m
+            [33mclass[39m=[32m"sc-cHqurc fpXTHA"[39m
+            [33mtype[39m=[32m"button"[39m
+          [36m>[39m
+            [0m­ƒô£ Hist├│rico de treinamentos[0m
+          [36m</button>[39m
+        [36m</div>[39m
+        [36m<div[39m
+          [33maria-label[39m=[32m"Modalidades de treinamento"[39m
+          [33mclass[39m=[32m"sc-dvoNbV lgMpvt"[39m
+        [36m>[39m
+          [36m<button[39m
+            [33mclass[39m=[32m"sc-jsDlwk ldAHNr"[39m
+            [33mtype[39m=[32m"button"[39m
+          [36m>[39m
+            [36m<strong>[39m
+              [0m­ƒº¼ Treinamento de Atributos[0m
+            [36m</strong>[39m
+            [36m<span>[39m
+              [0mFor├ºa, Vitalidade, Agilidade e demais prim├írios[0m
+            [36m</span>[39m
+          [36m</button>[39m
+          [36m<button[39m
+            [33mclass[39m=[32m"sc-jsDlwk cGLaxH"[39m
+            [33mtype[39m=[32m"button"[39m
+          [36m>[39m
+            [36m<strong>[39m
+              [0m­ƒÄ┤ Treinamento de Artes[0m
+            [36m</strong>[39m
+            [36m<span>[39m
+              [0mAprendizado e domin├óncia das Artes[0m
+            [36m</span>[39m
+          [36m</button>[39m
+          [36m<button[39m
+            [33mclass[39m=[32m"sc-jsDlwk ldAHNr"[39m
+            [33mtype[39m=[32m"button"[39m
+          [36m>[39m
+            [36m<strong>[39m
+              [0mÔ£¿ Treinamento de Aptid├Áes[0m
+            [36m</strong>[39m
+            [36m<span>[39m
+              [0mAprendizado e evolu├º├úo das Aptid├Áes[0m
+            [36m</span>[39m
+          [36m</button>[39m
+        [36m</div>[39m
+        [36m<div[39m
+          [33maria-label[39m=[32m"Pesquisar Artes"[39m
+          [33mclass[39m=[32m"MuiFormControl-root MuiFormControl-fullWidth 
+MuiTextField-root css-15u2re4-MuiFormControl-root-MuiTextField-root"[39m
+        [36m>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"MuiInputBase-root MuiOutlinedInput-root 
+MuiInputBase-colorPrimary MuiInputBase-fullWidth MuiInputBase-formControl 
+MuiInputBase-sizeSmall MuiInputBase-adornedStart 
+css-ot336b-MuiInputBase-root-MuiOutlinedInput-root"[39m
+          [36m>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"MuiInputAdornment-root 
+MuiInputAdornment-positionStart MuiInputAdornment-outlined 
+MuiInputAdornment-sizeSmall css-1nowbqt-MuiInputAdornment-root"[39m
+            [36m>[39m
+              [36m<span[39m
+                [33maria-hidden[39m=[32m"true"[39m
+                [33mclass[39m=[32m"notranslate"[39m
+              [36m>[39m
+                [0mÔÇï[0m
+              [36m</span>[39m
+              [36m<svg[39m
+                [33maria-hidden[39m=[32m"true"[39m
+                [33mclass[39m=[32m"MuiSvgIcon-root MuiSvgIcon-fontSizeSmall 
+css-120dh41-MuiSvgIcon-root"[39m
+                [33mdata-testid[39m=[32m"SearchIcon"[39m
+                [33mfocusable[39m=[32m"false"[39m
+                [33mviewBox[39m=[32m"0 0 24 24"[39m
+              [36m>[39m
+                [36m<path[39m
+                  [33md[39m=[32m"M15.5 14h-.79l-.28-.27C15.41 12.59 16 
+11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 
+4.23-1.57l.27.28v.79l5 4.99L20.49 19zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 
+14 7.01 14 9.5 11.99 14 9.5 14"[39m
+                [36m/>[39m
+              [36m</svg>[39m
+            [36m</div>[39m
+            [36m<input[39m
+              [33maria-invalid[39m=[32m"false"[39m
+              [33maria-label[39m=[32m"Pesquisar Artes"[39m
+              [33mclass[39m=[32m"MuiInputBase-input MuiOutlinedInput-input 
+css-1q55ijt-MuiInputBase-input-MuiOutlinedInput-input"[39m
+              [33mid[39m=[32m"_r_l_"[39m
+              [33mplaceholder[39m=[32m"Pesquisar Artes..."[39m
+              [33mtype[39m=[32m"text"[39m
+              [33mvalue[39m=[32m""[39m
+            [36m/>[39m
+            [36m<fieldset[39m
+              [33maria-hidden[39m=[32m"true"[39m
+              [33mclass[39m=[32m"MuiOutlinedInput-notchedOutline 
+css-18p5xg2-MuiNotchedOutlined-root-MuiOutlinedInput-notchedOutline"[39m
+            [36m>[39m
+              [36m<legend[39m
+                [33mclass[39m=[32m"css-1nf2c5d-MuiNotchedOutlined-root"[39m
+              [36m>[39m
+                [36m<span[39m
+                  [33maria-hidden[39m=[32m"true"[39m
+                  [33mclass[39m=[32m"notranslate"[39m
+                [36m>[39m
+                  [0mÔÇï[0m
+                [36m</span>[39m
+              [36m</legend>[39m
+            [36m</fieldset>[39m
+          [36m</div>[39m
+        [36m</div>[39m
+        [36m<div[39m
+          [33mstyle[39m=[32m"color: var(--text-secondary); font-size: 
+0.78rem; font-weight: 700;"[39m
+        [36m>[39m
+          [0m1[0m
+          [0m [0m
+          [0mconte├║do encontrado[0m
+        [36m</div>[39m
+        [36m<div[39m
+          [33maria-label[39m=[32m"Filtros de treinamento"[39m
+          [33mclass[39m=[32m"sc-elQQeL ePAASU"[39m
+        [36m>[39m
+          [36m<button[39m
+            [33mclass[39m=[32m"sc-kjfoza guQyXT"[39m
+            [33mtype[39m=[32m"button"[39m
+          [36m>[39m
+            [0mTodas[0m
+          [36m</button>[39m
+          [36m<button[39m
+            [33mclass[39m=[32m"sc-kjfoza kAkaCy"[39m
+            [33mtype[39m=[32m"button"[39m
+          [36m>[39m
+            [0mDispon├¡veis[0m
+          [36m</button>[39m
+          [36m<button[39m
+            [33mclass[39m=[32m"sc-kjfoza kAkaCy"[39m
+            [33mtype[39m=[32m"button"[39m
+          [36m>[39m
+            [0mEm aprendizado[0m
+          [36m</button>[39m
+          [36m<button[39m
+            [33mclass[39m=[32m"sc-kjfoza kAkaCy"[39m
+            [33mtype[39m=[32m"button"[39m
+          [36m>[39m
+            [0mAprendidas[0m
+          [36m</button>[39m
+          [36m<button[39m
+            [33mclass[39m=[32m"sc-kjfoza kAkaCy"[39m
+            [33mtype[39m=[32m"button"[39m
+          [36m>[39m
+            [0mEm aprimoramento[0m
+          [36m</button>[39m
+          [36m<button[39m
+            [33mclass[39m=[32m"sc-kjfoza kAkaCy"[39m
+            [33mtype[39m=[32m"button"[39m
+          [36m>[39m
+            [0mN├¡vel m├íximo[0m
+         ...
+[36m [2mÔØ»[22m src/pages/Personagens/Ficha/tabs/TreinamentoTab.central.test
+.jsx:[2m122:41[22m[39m
+    [90m120| [39m    fireEvent[33m.[39m[34mclick[39m([35mawait[39m 
+screen[33m.[39m[34mfindByRole[39m([32m'button'[39m[33m,[39m { 
+name[33m:[39m [36m/iniciar[39mÔÇª
+    [90m121| [39m
+    [90m122| [39m    [35mawait[39m [34mwaitFor[39m(() [33m=>[39m [34me
+xpect[39m(getArts)[33m.[39m[34mtoHaveBeenCalledTimes[39m([34m2[39m))[33
+m;[39m
+    [90m   | [39m                                        [31m^[39m
+    [90m123| [39m    [35mawait[39m [34mwaitFor[39m(() [33m=>[39m [34me
+xpect[39m(getVariantes)[33m.[39m[34mtoHaveBeenCalledTimes[39m([34m2[39m)
+)[33m;[39m
+    [90m124| [39m    [35mawait[39m [34mwaitFor[39m(() [33m=>[39m 
+[34mexpect[39m(getProgressoTreinamento)[33m.[39m[34mtoHaveBeenCall[39mÔÇª
+[90m [2mÔØ»[22m runWithExpensiveErrorDiagnosticsDisabled 
+node_modules/@testing-library/dom/dist/config.js:[2m47:12[22m[39m
+[90m [2mÔØ»[22m checkCallback 
+node_modules/@testing-library/dom/dist/wait-for.js:[2m124:77[22m[39m
+[90m [2mÔØ»[22m Timeout.checkRealTimersCallback 
+node_modules/@testing-library/dom/dist/wait-for.js:[2m118:16[22m[39m
+
+[31m[2mÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»Ô
+Ä»[2/3]ÔÄ»[22m[39m
+
+[31m[1m[7m FAIL [27m[22m[39m 
+src/pages/Personagens/Ficha/tabs/TreinamentoTab.central.test.jsx[2m > 
+[22mTreinamentoTab ÔÇö central unificada[2m > [22mmostra o excedente 
+persistido da Giro da Morte ap├│s evoluir 1 para 2
+[31m[1mTestingLibraryElementError[22m[39m: Unable to find an element with 
+the text: /53 \/ 625 EXP/i. This could be because the text is broken up by 
+multiple elements. In this case, you can provide a function for your text 
+matcher to make your matcher more flexible.
+
+Ignored nodes: comments, script, style
+[36m<body[39m
+  [33mstyle[39m=[32m""[39m
+[36m>[39m
+  [36m<div>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"sc-kSWEWq idOKwy"[39m
+    [36m>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"sc-hZxFvJ dIacrh"[39m
+      [36m>[39m
+        [36m<button[39m
+          [33mclass[39m=[32m"sc-cHqurc fpXTHA"[39m
+          [33mtype[39m=[32m"button"[39m
+        [36m>[39m
+          [0m­ƒô£ Hist├│rico de treinamentos[0m
+        [36m</button>[39m
+      [36m</div>[39m
+      [36m<div[39m
+        [33maria-label[39m=[32m"Modalidades de treinamento"[39m
+        [33mclass[39m=[32m"sc-dvoNbV lgMpvt"[39m
+      [36m>[39m
+        [36m<button[39m
+          [33mclass[39m=[32m"sc-jsDlwk ldAHNr"[39m
+          [33mtype[39m=[32m"button"[39m
+        [36m>[39m
+          [36m<strong>[39m
+            [0m­ƒº¼ Treinamento de Atributos[0m
+          [36m</strong>[39m
+          [36m<span>[39m
+            [0mFor├ºa, Vitalidade, Agilidade e demais prim├írios[0m
+          [36m</span>[39m
+        [36m</button>[39m
+        [36m<button[39m
+          [33mclass[39m=[32m"sc-jsDlwk cGLaxH"[39m
+          [33mtype[39m=[32m"button"[39m
+        [36m>[39m
+          [36m<strong>[39m
+            [0m­ƒÄ┤ Treinamento de Artes[0m
+          [36m</strong>[39m
+          [36m<span>[39m
+            [0mAprendizado e domin├óncia das Artes[0m
+          [36m</span>[39m
+        [36m</button>[39m
+        [36m<button[39m
+          [33mclass[39m=[32m"sc-jsDlwk ldAHNr"[39m
+          [33mtype[39m=[32m"button"[39m
+        [36m>[39m
+          [36m<strong>[39m
+            [0mÔ£¿ Treinamento de Aptid├Áes[0m
+          [36m</strong>[39m
+          [36m<span>[39m
+            [0mAprendizado e evolu├º├úo das Aptid├Áes[0m
+          [36m</span>[39m
+        [36m</button>[39m
+      [36m</div>[39m
+      [36m<div[39m
+        [33maria-label[39m=[32m"Pesquisar Artes"[39m
+        [33mclass[39m=[32m"MuiFormControl-root MuiFormControl-fullWidth 
+MuiTextField-root css-15u2re4-MuiFormControl-root-MuiTextField-root"[39m
+      [36m>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"MuiInputBase-root MuiOutlinedInput-root 
+MuiInputBase-colorPrimary MuiInputBase-fullWidth MuiInputBase-formControl 
+MuiInputBase-sizeSmall MuiInputBase-adornedStart 
+css-ot336b-MuiInputBase-root-MuiOutlinedInput-root"[39m
+        [36m>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"MuiInputAdornment-root 
+MuiInputAdornment-positionStart MuiInputAdornment-outlined 
+MuiInputAdornment-sizeSmall css-1nowbqt-MuiInputAdornment-root"[39m
+          [36m>[39m
+            [36m<span[39m
+              [33maria-hidden[39m=[32m"true"[39m
+              [33mclass[39m=[32m"notranslate"[39m
+            [36m>[39m
+              [0mÔÇï[0m
+            [36m</span>[39m
+            [36m<svg[39m
+              [33maria-hidden[39m=[32m"true"[39m
+              [33mclass[39m=[32m"MuiSvgIcon-root MuiSvgIcon-fontSizeSmall 
+css-120dh41-MuiSvgIcon-root"[39m
+              [33mdata-testid[39m=[32m"SearchIcon"[39m
+              [33mfocusable[39m=[32m"false"[39m
+              [33mviewBox[39m=[32m"0 0 24 24"[39m
+            [36m>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 
+16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 
+4.23-1.57l.27.28v.79l5 4.99L20.49 19zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 
+14 7.01 14 9.5 11.99 14 9.5 14"[39m
+              [36m/>[39m
+            [36m</svg>[39m
+          [36m</div>[39m
+          [36m<input[39m
+            [33maria-invalid[39m=[32m"false"[39m
+            [33maria-label[39m=[32m"Pesquisar Artes"[39m
+            [33mclass[39m=[32m"MuiInputBase-input MuiOutlinedInput-input 
+css-1q55ijt-MuiInputBase-input-MuiOutlinedInput-input"[39m
+            [33mid[39m=[32m"_r_5h_"[39m
+            [33mplaceholder[39m=[32m"Pesquisar Artes..."[39m
+            [33mtype[39m=[32m"text"[39m
+            [33mvalue[39m=[32m""[39m
+          [36m/>[39m
+          [36m<fieldset[39m
+            [33maria-hidden[39m=[32m"true"[39m
+            [33mclass[39m=[32m"MuiOutlinedInput-notchedOutline 
+css-18p5xg2-MuiNotchedOutlined-root-MuiOutlinedInput-notchedOutline"[39m
+          [36m>[39m
+            [36m<legend[39m
+              [33mclass[39m=[32m"css-1nf2c5d-MuiNotchedOutlined-root"[39m
+            [36m>[39m
+              [36m<span[39m
+                [33maria-hidden[39m=[32m"true"[39m
+                [33mclass[39m=[32m"notranslate"[39m
+              [36m>[39m
+                [0mÔÇï[0m
+              [36m</span>[39m
+            [36m</legend>[39m
+          [36m</fieldset>[39m
+        [36m</div>[39m
+      [36m</div>[39m
+      [36m<div[39m
+        [33mstyle[39m=[32m"color: var(--text-secondary); font-size: 
+0.78rem; font-weight: 700;"[39m
+      [36m>[39m
+        [0m1[0m
+        [0m [0m
+        [0mconte├║do encontrado[0m
+      [36m</div>[39m
+      [36m<div[39m
+        [33maria-label[39m=[32m"Filtros de treinamento"[39m
+        [33mclass[39m=[32m"sc-elQQeL ePAASU"[39m
+      [36m>[39m
+        [36m<button[39m
+          [33mclass[39m=[32m"sc-kjfoza guQyXT"[39m
+          [33mtype[39m=[32m"button"[39m
+        [36m>[39m
+          [0mTodas[0m
+        [36m</button>[39m
+        [36m<button[39m
+          [33mclass[39m=[32m"sc-kjfoza kAkaCy"[39m
+          [33mtype[39m=[32m"button"[39m
+        [36m>[39m
+          [0mDispon├¡veis[0m
+        [36m</button>[39m
+        [36m<button[39m
+          [33mclass[39m=[32m"sc-kjfoza kAkaCy"[39m
+          [33mtype[39m=[32m"button"[39m
+        [36m>[39m
+          [0mEm aprendizado[0m
+        [36m</button>[39m
+        [36m<button[39m
+          [33mclass[39m=[32m"sc-kjfoza kAkaCy"[39m
+          [33mtype[39m=[32m"button"[39m
+        [36m>[39m
+          [0mAprendidas[0m
+        [36m</button>[39m
+        [36m<button[39m
+          [33mclass[39m=[32m"sc-kjfoza kAkaCy"[39m
+          [33mtype[39m=[32m"button"[39m
+        [36m>[39m
+          [0mEm aprimoramento[0m
+        [36m</button>[39m
+        [36m<button[39m
+          [33mclass[39m=[32m"sc-kjfoza kAkaCy"[39m
+          [33mtype[39m=[32m"button"[39m
+        [36m>[39m
+          [0mN├¡vel m├íximo[0m
+        [36m</button>[39m
+        [36m<button[39m
+          [33mclass[39m=[32m"sc-kjfoza kAkaCy"[39m
+          [33mtype[39m=[32m"button"[39m
+        [36m>[39m
+          [0mBloqueadas[0m
+        [36m</button>[39m
+        [36m<button[39m
+          [33mclass[39m=[32m"sc-kjfoza kAkaCy"[39m
+          [33mtype[39m=[32m"button"[39m
+        [36m>[39m
+          [0mRecompensas pendentes[0m
+        [36m</button>[39m
+      [36m</div>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"sc-cLxwEF PAYiB"[39m
+      [36m>[39m
+        [36m<article[39m
+          [33mclass[39m=[32m"sc-hjIEjD kZGvSK"[39m
+        [36m>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"sc-bRBteW bEdjwS"[39m
+          [36m>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"sc-jvDgNt ideHHa"[39m
+            [36m>[39m
+              [0m­ƒÄ┤[0m
+            [36m</div>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"sc-edvVIM ihpEsC"[39m
+            [36m>[39m
+              [36m<h3>[39m
+                [0mGiro da Morte[0m
+              [36m</h3>[39m
+            [36m</div>[39m
+            [36m<div[39m
+              [33mstyle[39m=[32m"display: flex; align-items: center; gap: 
+6px; flex-wrap: nowrap; height: 36px;"[39m
+            [36m>[39m
+              [36m<button[39m
+                [33maria-label[39m=[32m"Ver detalhes de Giro da Morte"[39m
+                [33mclass[39m=[32m"MuiButtonBase-root MuiIconButton-root 
+MuiIconButton-sizeSmall css-t32dt4-MuiButtonBase-root-MuiIconButton-root"[39m
+                [33mtabindex[39m=[32m"0"[39m
+                [33mtype[39m=[32m"button"[39m
+              [36m>[39m
+                [36m<svg[39m
+                  [33maria-hidden[39m=[32m"true"[39m
+                  [33mclass[39m=[32m"MuiSvgIcon-root 
+MuiSvgIcon-fontSizeSmall css-120dh41-MuiSvgIcon-root"[39m
+                  [33mdata-testid[39m=[32m"InfoOutlinedIcon"[39m
+                  [33mfocusable[39m=[32m"false"[39m
+                  [33mviewBox[39m=[32m"0 0 24 24"[39m
+                [36m>[39m
+                  [36m<path[39m
+                    [33md[39m=[32m"M11 7h2v2h-2zm0 4h2v6h-2zm1-9C6.48 2 2 
+6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2m0 18c-4.41 
+0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8"[39m
+                  [36m/>[39m
+                [36m</svg>[39m
+              [36m</button>[39m
+            [36m</div>[39m
+[31mÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»[1m[7m Unhandled Errors [27m[22mÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»[39m
+[31m[1m
+Vitest caught 1 unhandled error during the test run.
+This might cause false positive tests. Resolve unhandled errors to make sure your tests are not affected.[22m[39m
+          [36m</div>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"sc-jmvSDW cYkprp"[39m
+          [36m>[39m
+            [36m<span[39m
+              [33mclass[39m=[32m"sc-cwOjGN dygJJG"[39m
+              [33mstyle[39m=[32m"width: 100%; justify-content: center;"[39m
+            [36m>[39m
+              [0mEm aprimoramento[0m
+            [36m</span>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"sc-iXWgTX kYjNa"[39m
+            [36m>[39m
+              [36m<span>[39m
+                [0mDomin├óncia atual[0m
+              [36m</span>[39m
+              [36m<strong>[39m
+                [0mMenor[0m
+              [36m</strong>[39m
+            [36m</div>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"sc-iXWgTX kYjNa"[39m
+            [36m>[39m
+              [36m<span>[39m
+                [0mPr├│xima domin├óncia[0m
+              [36m</span>[39m
+              [36m<strong>[39m
+                [0mIntermedi├írio[0m
+              [36m</strong>[39m
+            [36m</div>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"sc-iXWgTX kYjNa"[39m
+            [36m>[39m
+              [36m<span>[39m
+                [0mObst├ículo final[0m
+              [36m</span>[39m
+              [36m<strong>[39m
+                [0m13[0m
+              [36m</strong>[39m
+            [36m</div>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"sc-iXWgTX kYjNa"[39m
+            [36m>[39m
+              [36m<span>[39m
+                [0mExperi├¬ncia[0m
+              [36m</span>[39m
+              [36m<strong>[39m
+                [0m53[0m
+                [0m / [0m
+                [0m1250 EXP[0m
+              [36m</strong>[39m
+            [36m</div>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"sc-gJVJmv fijzdy"[39m
+            [36m>[39m
+              [36m<div[39m
+                [33mclass[39m=[32m"sc-fxDGbE bryeEW"[39m
+              [36m/>[39m
+            [36m</div>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"sc-iXWgTX kYjNa"[39m
+            [36m>[39m
+              [36m<span>[39m
+                [0mProgresso[0m
+              [36m</span>[39m
+              [36m<strong>[39m
+                [0m4,24%[0m
+              [36m</strong>[39m
+            [36m</div>[39m
+          [36m</div>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"sc-hZoehQ dAbcgc"[39m
+          [36m>[39m
+            [36m<button[39m
+              [33mclass[39m=[32m"MuiButtonBase-root MuiButton-root 
+MuiButton-contained MuiButton-sizeMedium MuiButton-colorPrimary 
+css-74d805-MuiButtonBase-root-MuiButton-root"[39m
+              [33mtabindex[39m=[32m"0"[39m
+              [33mtype[39m=[32m"button"[39m
+            [36m>[39m
+              [0mAprimorar Domin├óncia[0m
+            [36m</button>[39m
+          [36m</div>[39m
+        [36m</article>[39m
+      [36m</div>[39m
+    [36m</div>[39m
+  [36m</div>[39m
+[36m</body>[39m
+[90m [2mÔØ»[22m Object.getElementError 
+node_modules/@testing-library/dom/dist/config.js:[2m37:19[22m[39m
+[90m [2mÔØ»[22m 
+node_modules/@testing-library/dom/dist/query-helpers.js:[2m76:38[22m[39m
+[90m [2mÔØ»[22m 
+node_modules/@testing-library/dom/dist/query-helpers.js:[2m52:17[22m[39m
+[90m [2mÔØ»[22m 
+node_modules/@testing-library/dom/dist/query-helpers.js:[2m95:19[22m[39m
+[36m [2mÔØ»[22m src/pages/Personagens/Ficha/tabs/TreinamentoTab.central.test
+.jsx:[2m351:19[22m[39m
+    [90m349| [39m
+    [90m350| [39m    [34mexpect[39m([35mawait[39m 
+screen[33m.[39m[34mfindByText[39m([32m'Giro da 
+Morte'[39m))[33m.[39m[34mtoBeInTheDocument[39mÔÇª
+    [90m351| [39m    
+[34mexpect[39m(screen[33m.[39m[34mgetByText[39m([36m/53 \/ 625 
+EXP/i[39m))[33m.[39m[34mtoBeInTheDocument[39m()[33m;[39m
+    [90m   | [39m                  [31m^[39m
+    [90m352| [39m  })[33m;[39m
+    [90m353| [39m})[33m;[39m
+
+[31m[2mÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»Ô
+Ä»[3/3]ÔÄ»[22m[39m
+
+
+[31mÔÄ»ÔÄ»ÔÄ»ÔÄ»[1m[7m Unhandled Rejection [27m[22mÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»[39m
+[31m[1mError[22m: [vitest] No "limparCacheSubcolecoes" export is defined on 
+the "service/storage" mock. Did you forget to return it from "vi.mock"?
+If you need to partially mock a module, you can use "importOriginal" helper 
+inside:
+[39m
+vi[33m.[39m[34mmock[39m([35mimport[39m([32m"service/storage"[39m)[33m,
+[39m [35masync[39m (importOriginal) [33m=>[39m {
+  [35mconst[39m actual [33m=[39m [35mawait[39m [34mimportOriginal[39m()
+  [35mreturn[39m {
+    [33m...[39mactual[33m,[39m
+    [90m// your mocked methods[39m
+  }
+})
+
+[90m [2mÔØ»[22m VitestMocker.createError 
+node_modules/vitest/dist/chunks/execute.2pr0rHgK.js:[2m321:19[22m[39m
+[90m [2mÔØ»[22m Object.get 
+node_modules/vitest/dist/chunks/execute.2pr0rHgK.js:[2m389:22[22m[39m
+[36m [2mÔØ»[22m onUpdated src/pages/Personagens/Ficha/treinamento/Treinament
+oCatalogo.jsx:[2m839:13[22m[39m
+    [90m837| [39m          [33monClose[39m[33m=[39m[33m{[39m() 
+[33m=>[39m { [34msetSelecionada[39m([35mnull[39m)[33m;[39m 
+[34msetRecompensaArteEmDi[39mÔÇª
+    [90m838| [39m          
+[33monUpdated[39m[33m=[39m[33m{[39m[35masync[39m () [33m=>[39m {
+    [90m839| [39m            
+[34mlimparCacheSubcolecoes[39m(personagem[33m.[39mid)[33m;[39m
+    [90m   | [39m            [31m^[39m
+    [90m840| [39m
+    [90m841| [39m            [35mconst[39m [novosArts[33m,[39m 
+novasVariantes[33m,[39m novosProgressos] [33m=[39m [35mawait[39mÔÇª
+[90m [2mÔØ»[22m src/pages/Personagens/Ficha/treinamento/TreinamentoArteDialo
+g.jsx:[2m277:7[22m[39m
+[90m [2mÔØ»[22m runNextTicks 
+node:internal/process/task_queues:[2m65:5[22m[39m
+[90m [2mÔØ»[22m processTimers node:internal/timers:[2m538:9[22m[39m
+
+[31mThis error originated in 
+"[1msrc/pages/Personagens/Ficha/tabs/TreinamentoTab.central.test.jsx[22m" 
+test file. It doesn't mean the error was thrown inside the file itself, but 
+while it was running.[39m
+[31mThe latest test that might've caused the error is "[1matualiza Arts e 
+progresso imediatamente ap├│s o treinamento[22m". It might mean one of the 
+following:
+- The error was thrown, while Vitest was running this test.
+- If the error occurred after the test had been completed, this was the last 
+documented test before it was thrown.[39m
+[31mÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»[39m
+
+[2m Test Files [22m [1m[31m2 failed[39m[22m[2m | [22m[1m[32m134 passed[39m[22m[90m (136)[39m
+[2m      Tests [22m [1m[31m3 failed[39m[22m[2m | [22m[1m[32m1475 passed[39m[22m[90m (1478)[39m
+[2m     Errors [22m [1m[31m1 error[39m[22m
+[2m   Start at [22m 00:42:00
+[2m   Duration [22m 50.52s[2m (transform 10.33s, setup 27.75s, collect 114.52s, tests 163.13s, environment 168.38s, prepare 15.45s)[22m
+
+

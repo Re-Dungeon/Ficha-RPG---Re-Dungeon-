@@ -15,6 +15,8 @@ import {
   calcularLimiteArts,
   calcularLimiteArtsFinal,
   calcularLimiteHabilidadesBasicas,
+  calcularEspacosArts,
+  calcularDominioMaximoVariacao,
   calcularMaximoAptidoes,
   calcularObstaculoTreino,
   calcularPcDisponivel,
@@ -998,7 +1000,7 @@ describe('calcularEfeitosReputacao', () => {
 });
 
 describe('calcularProgressoCultivo', () => {
-  const reino = { quantidadeSubReinos: 9, experienciaPorSubReino: 100 };
+  const reino = { quantidadeSubReinos:  9, experienciaPorSubReino: 100 };
 
   it('expTotal = quantidadeSubReinos * experienciaPorSubReino', () => {
     expect(calcularProgressoCultivo({ xpAtual: 0, ...reino }).expTotal).toBe(900);
@@ -1230,5 +1232,193 @@ describe('avancarDuracaoCondicoes', () => {
     const lista = [{ condicaoId: 'maldito', duracaoRestante: null }];
     expect(avancarDuracaoCondicoes(lista)).toEqual({ condicoesAtivas: lista, expiradas: [], mudou: false });
     expect(avancarDuracaoCondicoes(undefined)).toEqual({ condicoesAtivas: [], expiradas: [], mudou: false });
+  });
+});
+
+describe('calcularDominioMaximoVariacao', () => {
+  it('retorna o domínio máximo permitido pela Art base', () => {
+    expect(calcularDominioMaximoVariacao(2)).toBe(1);
+    expect(calcularDominioMaximoVariacao(5)).toBe(4);
+  });
+});
+
+describe('calcularEspacosArts', () => {
+  it('contabiliza apenas Arts ativas', () => {
+    expect(calcularEspacosArts({ limite: 3, arts: [{ ativa: true }, { ativa: false }, { ativa: true }] }))
+      .toMatchObject({ limite: 3, ativas: 2, disponiveis: 1 });
+  });
+});
+
+describe('dominioVarianteValido', () => {
+  it('válido quando o domínio da variante é menor que o da Art base', () => {
+    expect(dominioVarianteValido(2, 3)).toBe(true);
+  });
+
+  it('inválido quando o domínio da variante é igual ou maior que o da Art base', () => {
+    expect(dominioVarianteValido(3, 3)).toBe(false);
+    expect(dominioVarianteValido(4, 3)).toBe(false);
+  });
+});
+
+describe('calcularEspacoInventario', () => {
+  it('espaço base = (FOR+VIT)/2/10; itens equipados não ocupam espaço; bonusEspaco soma sempre (§14)', () => {
+    const primarios = { forca: 50, vitalidade: 40 };
+    const itens = [
+      { espaco: 2, quantidade: 3, equipado: false, bonusEspaco: 0 },
+      { espaco: 5, quantidade: 1, equipado: true, bonusEspaco: 0 },
+      { espaco: 0, quantidade: 1, equipado: false, bonusEspaco: 10 },
+    ];
+
+    const resultado = calcularEspacoInventario(primarios, itens);
+
+    expect(resultado.espacoBase).toBe(4.5);
+    expect(resultado.bonusArmazenamento).toBe(10);
+    expect(resultado.espacoTotal).toBe(14.5);
+    expect(resultado.espacoUsado).toBe(6);
+    expect(resultado.espacoLivre).toBe(8.5);
+  });
+
+  it('espaço livre nunca fica negativo (satura em 0)', () => {
+    const resultado = calcularEspacoInventario(
+      { forca: 0, vitalidade: 0 },
+      [{ espaco: 100, quantidade: 1, equipado: false }],
+    );
+
+    expect(resultado.espacoLivre).toBe(0);
+  });
+
+  it('sem itens, retorna só o espaço base', () => {
+    const resultado = calcularEspacoInventario({ forca: 20, vitalidade: 20 });
+    expect(resultado.espacoTotal).toBe(2);
+    expect(resultado.espacoUsado).toBe(0);
+  });
+});
+
+describe('calcularPcDisponivel', () => {
+  it('PC atual menos PC já gasto em Veias Astrais', () => {
+    expect(calcularPcDisponivel(130, 40)).toBe(90);
+  });
+
+  it('nunca fica negativo', () => {
+    expect(calcularPcDisponivel(50, 80)).toBe(0);
+  });
+});
+
+describe('calcularCustoDesbloqueio', () => {
+  const nos = [
+    { id: 'a', custo: 5, parentIds: [] },
+    { id: 'b', custo: 3, parentIds: ['a'] },
+    { id: 'c', custo: 2, parentIds: ['b'] },
+  ];
+
+  it('soma o custo de toda a cadeia até a raiz quando nada está desbloqueado (§20)', () => {
+    const resultado = calcularCustoDesbloqueio(nos, 'c', []);
+    expect(resultado.cadeia.map(no => no.id)).toEqual(['c', 'b', 'a']);
+    expect(resultado.custoTotal).toBe(10);
+  });
+
+  it('para de subir a cadeia ao encontrar um nó já desbloqueado', () => {
+    const resultado = calcularCustoDesbloqueio(nos, 'c', ['a']);
+    expect(resultado.cadeia.map(no => no.id)).toEqual(['c', 'b']);
+    expect(resultado.custoTotal).toBe(5);
+  });
+
+  it('custo zero quando o próprio nó já está desbloqueado', () => {
+    const resultado = calcularCustoDesbloqueio(nos, 'c', ['c']);
+    expect(resultado.cadeia).toEqual([]);
+    expect(resultado.custoTotal).toBe(0);
+  });
+
+  it('soma o custo de 2+ requisitos (nó com múltiplos pais) sem duplicar ancestral compartilhado', () => {
+    // raiz -> b, raiz -> c, e d exige b e c simultaneamente.
+    const nosComConfluencia = [
+      { id: 'raiz', custo: 5, parentIds: [] },
+      { id: 'b', custo: 3, parentIds: ['raiz'] },
+      { id: 'c', custo: 2, parentIds: ['raiz'] },
+      { id: 'd', custo: 4, parentIds: ['b', 'c'] },
+    ];
+
+    const resultado = calcularCustoDesbloqueio(nosComConfluencia, 'd', []);
+
+    expect(resultado.cadeia.map(no => no.id).sort()).toEqual(['b', 'c', 'd', 'raiz']);
+    expect(resultado.custoTotal).toBe(14);
+  });
+
+  it('não inclui um pai já desbloqueado mesmo quando alcançável por outro pai ainda bloqueado', () => {
+    const nosComConfluencia = [
+      { id: 'raiz', custo: 5, parentIds: [] },
+      { id: 'b', custo: 3, parentIds: ['raiz'] },
+      { id: 'c', custo: 2, parentIds: ['raiz'] },
+      { id: 'd', custo: 4, parentIds: ['b', 'c'] },
+    ];
+
+    const resultado = calcularCustoDesbloqueio(nosComConfluencia, 'd', ['raiz', 'b']);
+
+    expect(resultado.cadeia.map(no => no.id).sort()).toEqual(['c', 'd']);
+    expect(resultado.custoTotal).toBe(6);
+  });
+});
+
+describe('calcularCadeiaBloqueio', () => {
+  // a -> b -> c (cadeia linear) e a -> d (outro ramo, ainda bloqueado)
+  const nos = [
+    { id: 'a', custo: 5, parentIds: [] },
+    { id: 'b', custo: 3, parentIds: ['a'] },
+    { id: 'c', custo: 2, parentIds: ['b'] },
+    { id: 'd', custo: 4, parentIds: ['a'] },
+  ];
+
+  it('bloqueia o nó e todos os descendentes desbloqueados em cascata (§20)', () => {
+    const resultado = calcularCadeiaBloqueio(nos, 'a', ['a', 'b', 'c']);
+    expect(resultado.cadeia.map(no => no.id)).toEqual(['a', 'b', 'c']);
+    expect(resultado.custoRecuperado).toBe(10);
+  });
+
+  it('não desce por um ramo que já está bloqueado', () => {
+    const resultado = calcularCadeiaBloqueio(nos, 'a', ['a']);
+    expect(resultado.cadeia.map(no => no.id)).toEqual(['a']);
+    expect(resultado.custoRecuperado).toBe(5);
+  });
+
+  it('bloqueando um nó do meio da cadeia não afeta o pai, só os filhos', () => {
+    const resultado = calcularCadeiaBloqueio(nos, 'b', ['a', 'b', 'c']);
+    expect(resultado.cadeia.map(no => no.id)).toEqual(['b', 'c']);
+    expect(resultado.custoRecuperado).toBe(5);
+  });
+
+  it('cadeia vazia quando o nó já está bloqueado', () => {
+    const resultado = calcularCadeiaBloqueio(nos, 'c', []);
+    expect(resultado.cadeia).toEqual([]);
+    expect(resultado.custoRecuperado).toBe(0);
+  });
+
+  it('bloqueia em cascata um descendente que exige o nó bloqueado junto de outro pai ainda desbloqueado', () => {
+    // raiz -> b, raiz -> c, e d exige b e c simultaneamente (ambos desbloqueados).
+    const nosComConfluencia = [
+      { id: 'raiz', custo: 5, parentIds: [] },
+      { id: 'b', custo: 3, parentIds: ['raiz'] },
+      { id: 'c', custo: 2, parentIds: ['raiz'] },
+      { id: 'd', custo: 4, parentIds: ['b', 'c'] },
+    ];
+
+    const resultado = calcularCadeiaBloqueio(nosComConfluencia, 'b', ['raiz', 'b', 'c', 'd']);
+
+    // c continua desbloqueado (não dependia de b), mas d cai junto: precisava dos dois.
+    expect(resultado.cadeia.map(no => no.id).sort()).toEqual(['b', 'd']);
+    expect(resultado.custoRecuperado).toBe(7);
+  });
+
+  it('não processa o mesmo descendente duas vezes quando ele converge de dois pais bloqueados na mesma cascata', () => {
+    const nosComConfluencia = [
+      { id: 'raiz', custo: 5, parentIds: [] },
+      { id: 'b', custo: 3, parentIds: ['raiz'] },
+      { id: 'c', custo: 2, parentIds: ['raiz'] },
+      { id: 'd', custo: 4, parentIds: ['b', 'c'] },
+    ];
+
+    const resultado = calcularCadeiaBloqueio(nosComConfluencia, 'raiz', ['raiz', 'b', 'c', 'd']);
+
+    expect(resultado.cadeia.map(no => no.id).sort()).toEqual(['b', 'c', 'd', 'raiz']);
+    expect(resultado.custoRecuperado).toBe(14);
   });
 });
