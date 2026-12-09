@@ -120,7 +120,7 @@ describe('InfoModal / PerfilTab', () => {
       </SavingProvider>,
     );
 
-    fireEvent.click(screen.getByRole('tab', { name: 'Corpo Especial' }));
+    fireEvent.click(await screen.findByRole('tab', { name: 'Corpo Especial' }));
 
     fireEvent.click(await screen.findByRole('button', { name: /^escolher$/i }));
 
@@ -146,11 +146,52 @@ describe('InfoModal / PerfilTab', () => {
       </SavingProvider>,
     );
 
-    fireEvent.click(screen.getByRole('tab', { name: 'Corpo Especial' }));
+    fireEvent.click(await screen.findByRole('tab', { name: 'Corpo Especial' }));
 
     expect(await screen.findByText('Vantagens')).toBeInTheDocument();
     expect(screen.getByText('Vantagem especial')).toBeInTheDocument();
     expect(screen.getByText('Desvantagens')).toBeInTheDocument();
     expect(screen.getByText('Desvantagem pesada')).toBeInTheDocument();
+  });
+
+  it('pesquisa corpos especiais por nome e mantém a ordenação', async () => {
+    getCorposEspeciaisPorUniverso.mockResolvedValue([
+      { id: 'ce1', nome: 'Corpo Fênix', tipo: 'corpo especial', descricao: 'Chamas.' },
+      { id: 'ce2', nome: 'Linhagem Carmesim', tipo: 'linhagem sanguínea', descricao: 'Sangue.' },
+    ]);
+
+    render(
+      <SavingProvider>
+        <InfoModal open onClose={vi.fn()} personagem={personagem} onSave={vi.fn()} />
+      </SavingProvider>,
+    );
+
+    fireEvent.click(await screen.findByRole('tab', { name: 'Corpo Especial' }));
+
+    expect(await screen.findByText('Corpo Fênix')).toBeInTheDocument();
+    expect(screen.getByText('Linhagem Carmesim')).toBeInTheDocument();
+
+    fireEvent.change(screen.getByRole('textbox', { name: 'Pesquisar por nome' }), {
+      target: { value: 'carmesim' },
+    });
+
+    expect(screen.queryByText('Corpo Fênix')).not.toBeInTheDocument();
+    expect(screen.getByText('Linhagem Carmesim')).toBeInTheDocument();
+  });
+
+  it('oculta a aba Corpo Especial quando o universo não possui registros', async () => {
+    getCorposEspeciaisPorUniverso.mockResolvedValue([]);
+
+    render(
+      <SavingProvider>
+        <InfoModal open onClose={vi.fn()} personagem={personagem} onSave={vi.fn()} />
+      </SavingProvider>,
+    );
+
+    await waitFor(() => {
+      expect(getCorposEspeciaisPorUniverso).toHaveBeenCalledWith('universo-1');
+    });
+
+    expect(screen.queryByRole('tab', { name: 'Corpo Especial' })).not.toBeInTheDocument();
   });
 });
