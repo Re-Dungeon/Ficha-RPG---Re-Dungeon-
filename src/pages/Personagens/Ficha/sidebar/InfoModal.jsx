@@ -1,4 +1,4 @@
-import React, { useCallback, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import PropTypes from 'prop-types';
 import styled from 'styled-components';
 import Dialog from '@mui/material/Dialog';
@@ -13,6 +13,7 @@ import { MOBILE } from 'common/styles/breakpoints';
 
 import PerfilTab from '../tabs/PerfilTab';
 import CorpoEspecialGrid from '../corpoEspecial/CorpoEspecialGrid';
+import { getCorposEspeciaisPorUniverso } from 'service/storage';
 
 const ModalHeader = styled.div`
   display: flex;
@@ -56,6 +57,50 @@ const StyledDialogActions = styled(DialogActions)`
 const InfoModal = ({ open, onClose, personagem, onSave }) => {
   const { executar } = useSaving();
   const [aba, setAba] = useState('perfil');
+  const [corposEspeciais, setCorposEspeciais] = useState([]);
+  const [carregandoCorpos, setCarregandoCorpos] = useState(false);
+
+  useEffect(() => {
+    if (!open) {
+      return undefined;
+    }
+
+    let isMounted = true;
+    if (!personagem.universo) {
+      setCarregandoCorpos(false);
+      setCorposEspeciais([]);
+      return () => {
+        isMounted = false;
+      };
+    }
+
+    setCarregandoCorpos(true);
+    setCorposEspeciais([]);
+
+    getCorposEspeciaisPorUniverso(personagem.universo)
+      .then(itens => {
+        if (isMounted) {
+          setCorposEspeciais(itens);
+          setCarregandoCorpos(false);
+        }
+      })
+      .catch(() => {
+        if (isMounted) {
+          setCorposEspeciais([]);
+          setCarregandoCorpos(false);
+        }
+      });
+
+    return () => {
+      isMounted = false;
+    };
+  }, [open, personagem.universo]);
+
+  useEffect(() => {
+    if (aba === 'corpoEspecial' && !carregandoCorpos && corposEspeciais.length === 0) {
+      setAba('perfil');
+    }
+  }, [aba, carregandoCorpos, corposEspeciais.length]);
 
   const handleSalvarPerfil = useCallback(patch => executar(() => onSave(patch)), [onSave, executar]);
 
@@ -118,12 +163,18 @@ const InfoModal = ({ open, onClose, personagem, onSave }) => {
         <Tab value="perfil" label="Perfil" />
         <Tab value="geral" label="Informações Gerais" />
         <Tab value="background" label="Background" />
-        <Tab value="corpoEspecial" label="Corpo Especial" />
+        {!carregandoCorpos && corposEspeciais.length > 0 && (
+          <Tab value="corpoEspecial" label="Corpo Especial" />
+        )}
       </Tabs>
 
       <StyledDialogContent>
         {aba === 'corpoEspecial' ? (
-          <CorpoEspecialGrid personagem={personagem} onSave={onSave} />
+          <CorpoEspecialGrid
+            personagem={personagem}
+            onSave={onSave}
+            catalogoInicial={corposEspeciais}
+          />
         ) : (
           <PerfilTab personagem={personagem} onSave={handleSalvarPerfil} aba={aba} />
         )}
