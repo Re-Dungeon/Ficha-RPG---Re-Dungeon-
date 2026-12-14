@@ -99,6 +99,8 @@ const TreinamentoArteDialog = ({
       personagem.atributosExtra,
       personagem.atributosBonus,
       bonusCultivo.primarios,
+      personagem.refinoCorporal,
+      personagem.marEspiritualNivel,
     );
     const limite = calcularLimiteArtsFinal(
       primarios,

@@ -191,6 +191,8 @@ export const resgatarRecompensaAptidaoTransacional = async ({
       personagemAtual.atributosExtra,
       personagemAtual.atributosBonus,
       bonusCultivo.primarios,
+      personagemAtual.refinoCorporal,
+      personagemAtual.marEspiritualNivel,
     );
 
     const ganhasAntes = inteiroNaoNegativo(personagemAtual.aptidoesGanhas);
@@ -200,6 +202,8 @@ export const resgatarRecompensaAptidaoTransacional = async ({
       atributosExtra: personagemAtual.atributosExtra,
       atributosBonus: personagemAtual.atributosBonus,
       bonusCultivoPrimarios: bonusCultivo.primarios,
+      refinoCorporal: personagemAtual.refinoCorporal,
+      marEspiritualNivel: personagemAtual.marEspiritualNivel,
       aptidoesGanhas: ganhasAntes,
       recompensaPendente: true,
       mestreConcedeuPonto: Boolean(mestreConcedeuPonto),

@@ -19,11 +19,30 @@ import {
   writeBatch,
   startAfter,
 } from 'firebase/firestore';
-import { db } from 'service/firebase';
+import { auth, db } from 'service/firebase';
 import { DESENHO_VALIDADE_MS } from 'common/utils/gridDesenho';
-import { mesclarTresVias } from 'common/utils/mesclaTresVias';
+import {
+  mesclarTresVias,
+  mesclarTresViasComRemocoes,
+} from 'common/utils/mesclaTresVias';
 import { normalizeSupportTicketCategory } from 'common/utils/supportTickets';
-import { aplicarXpTreino, calcularBonusCultivoTotal, calcularLimiteArtsFinal, calcularPrimariosTotais, dominioVarianteValido } from 'common/utils/formulas';
+import {
+  lerInvestimentosPci,
+  lerSaldosPci,
+  prepararMigracaoPci,
+  SISTEMAS_PCI,
+  validarAtualizacaoMarEspiritualEscolhas,
+  validarAtualizacaoPci,
+} from 'common/utils/corpoImortal';
+import { classificarTalentoInato } from 'common/utils/talentoInato';
+import {
+  aplicarXpTreino,
+  arredondarResultado,
+  calcularBonusCultivoTotal,
+  calcularLimiteArtsFinal,
+  calcularPrimariosTotais,
+  dominioVarianteValido,
+} from 'common/utils/formulas';
 import {
   distribuirExperienciaTreinamento,
   processarProgressaoTreinamento,
@@ -34,6 +53,7 @@ import {
   CHAT_LIMITE_SECRETAS_MEMBRO,
   CHAT_PAGINA_ANTERIORES,
   membroChatAtivo,
+  montarMensagemTexto,
 } from 'common/utils/chat';
 
 export const getFirestoreItems = async (collectionName, ...queryConstraints) => {
@@ -178,8 +198,73 @@ export const getPersonagem = async id => {
 };
 
 export const addPersonagem = data => {
-  const payload = normalizarPersistenciaCombate({}, data ?? {});
+  const dados = data ?? {};
+  const dadosComPciInicial = Object.hasOwn(dados, 'pontosCorpoImortal')
+    ? dados
+    : { ...dados, pontosCorpoImortal: 0 };
+  const migracaoPci = prepararMigracaoPci(dadosComPciInicial);
+  const payload = normalizarPersistenciaCombate(
+    {},
+    { ...dadosComPciInicial, ...migracaoPci.patch },
+  );
   return addFirestoreItem('personagens', payload);
+};
+
+export const despertarTalentoPersonagem = async (personagemId, rolagem, campanhaId = null) => {
+  if (!personagemId) throw new Error('Personagem inválido para despertar o talento.');
+  const resultado = classificarTalentoInato(rolagem);
+
+  return runTransaction(db, async transaction => {
+    const ref = doc(db, 'personagens', personagemId);
+    const snapshot = await transaction.get(ref);
+    if (!snapshot.exists()) {
+      throw new Error('Personagem não encontrado para despertar o talento.');
+    }
+
+    const atual = snapshot.data();
+    if (atual.talentoInato) {
+      return { despertado: false, talentoInato: atual.talentoInato };
+    }
+
+    const migracao = prepararMigracaoPci(atual);
+    const base = { ...atual, ...migracao.patch };
+    const saldos = lerSaldosPci(base);
+    const novosSaldos = { ...saldos, geral: saldos.geral + resultado.pciGerais };
+    if (!Number.isSafeInteger(novosSaldos.geral)) {
+      throw new Error('O saldo PCI Geral ultrapassaria o limite permitido.');
+    }
+
+    const pci = {
+      ...migracao.patch,
+      pontosCorpoImortal: novosSaldos.geral,
+      pontosCorpoImortalSaldos: Object.fromEntries(
+        SISTEMAS_PCI.map(sistema => [sistema, novosSaldos[sistema]]),
+      ),
+      pontosCorpoImortalInvestimentos: lerInvestimentosPci(base),
+      pontosCorpoImortalVersao: 1,
+    };
+    const talentoInato = {
+      rolagem: resultado.rolagem,
+      classificacao: resultado.classificacao,
+      pciGerais: resultado.pciGerais,
+      cor: resultado.cor,
+      campanhaId: campanhaId || null,
+      chatPublicada: false,
+    };
+    const proximo = { ...base, ...pci };
+
+    if (!validarAtualizacaoPci(base, proximo)) {
+      throw new Error('Os saldos e investimentos atuais de PCI são inconsistentes.');
+    }
+
+    transaction.update(ref, {
+      ...pci,
+      talentoInato,
+      updatedAt: serverTimestamp(),
+    });
+
+    return { despertado: true, talentoInato };
+  });
 };
 
 // `base` (opcional): o personagem a partir do qual a tela montou o patch. Com
@@ -196,7 +281,35 @@ export const updatePersonagem = async (id, data, { base } = {}) => {
     const ref = doc(db, 'personagens', id);
     const snapshot = await transaction.get(ref);
     const atual = snapshot.exists() ? snapshot.data() : {};
-    const merged = { ...atual, ...mesclarTresVias(base, data, atual) };
+    if (
+      Object.hasOwn(data, 'marEspiritualEscolhas') &&
+      !validarAtualizacaoMarEspiritualEscolhas(
+        atual,
+        data.marEspiritualEscolhas,
+        data.marEspiritualNivel,
+      )
+    ) {
+      throw new Error('A escolha do marco do Mar Espiritual não é válida ou já foi vinculada.');
+    }
+
+    const patchMesclado = mesclarTresVias(base, data, atual);
+    if (Object.hasOwn(data, 'cultivoBonus')) {
+      patchMesclado.cultivoBonus = mesclarTresViasComRemocoes(
+        base?.cultivoBonus,
+        data.cultivoBonus,
+        atual.cultivoBonus,
+      );
+    }
+    if (Object.hasOwn(data, 'marEspiritualEscolhas')) {
+      patchMesclado.marEspiritualEscolhas = data.marEspiritualEscolhas;
+    }
+    const merged = { ...atual, ...patchMesclado };
+    if (
+      Object.hasOwn(data, 'pontosCorpoImortalVersao') &&
+      !validarAtualizacaoPci(atual, merged)
+    ) {
+      throw new Error('Os saldos e investimentos de PCI não correspondem à progressão atual.');
+    }
     const payload = normalizarPersistenciaCombate(atual, merged);
 
     transaction.update(ref, {
@@ -343,18 +456,30 @@ export const consumirRecursosPersonagem = async (personagemId, recursos = {}) =>
     const saudeMaxima = Number(
       saudeStatusMaximoAtual?.maximo ?? saudeStatusMaximoAtual ?? saudeStatusAtual?.maximo ?? 0,
     );
+    const maximoEnergiaNormalizado = arredondarResultado(
+      energiaMaxima || Number((statusAtual.energia ?? {}).maximo ?? energiaAtual),
+    );
+    const maximoFadigaNormalizado = arredondarResultado(
+      fadigaMaxima || Number((statusAtual.fadiga ?? {}).maximo ?? fadigaAtual),
+    );
+    const maximoSaudeNormalizado = arredondarResultado(
+      saudeMaxima || Number((statusAtual.hp ?? statusAtual.saude ?? {}).maximo ?? saudeAtual),
+    );
 
     const temGastoPositivo = gastoEnergia > 0 || gastoFadiga > 0 || gastoSaude > 0;
     if (!temGastoPositivo) {
       const resultado = {
-        energia: { atual: energiaAtual, maximo: energiaMaxima || Number((statusAtual.energia ?? {}).maximo ?? energiaAtual) },
-        fadiga: { atual: fadigaAtual, maximo: fadigaMaxima || Number((statusAtual.fadiga ?? {}).maximo ?? fadigaAtual) },
+        energia: { atual: arredondarResultado(energiaAtual), maximo: maximoEnergiaNormalizado },
+        fadiga: { atual: arredondarResultado(fadigaAtual), maximo: maximoFadigaNormalizado },
         gastoEnergia: 0,
         gastoFadiga: 0,
         gastoSaude: 0,
       };
       if (Object.prototype.hasOwnProperty.call(statusAtual, 'hp') || Object.prototype.hasOwnProperty.call(statusAtual, 'saude')) {
-        resultado.saude = { atual: saudeAtual, maximo: saudeMaxima || Number((statusAtual.hp ?? statusAtual.saude ?? {}).maximo ?? saudeAtual) };
+        resultado.saude = {
+          atual: arredondarResultado(saudeAtual),
+          maximo: maximoSaudeNormalizado,
+        };
       }
       return resultado;
     }
@@ -371,34 +496,34 @@ export const consumirRecursosPersonagem = async (personagemId, recursos = {}) =>
       throw new Error('Saúde insuficiente para realizar a ação.');
     }
 
-    const proximaEnergia = Math.max(0, energiaAtual - gastoEnergia);
-    const proximaFadiga = Math.max(0, fadigaAtual - gastoFadiga);
-    const proximaSaude = Math.max(0, saudeAtual - gastoSaude);
+    const proximaEnergia = Math.max(0, arredondarResultado(energiaAtual - gastoEnergia));
+    const proximaFadiga = Math.max(0, arredondarResultado(fadigaAtual - gastoFadiga));
+    const proximaSaude = Math.max(0, arredondarResultado(saudeAtual - gastoSaude));
     const proximoStatus = {
       ...statusAtual,
       hp: {
         ...((statusAtual.hp ?? statusAtual.saude ?? {})),
         atual: proximaSaude,
-        maximo: saudeMaxima || ((statusAtual.hp ?? statusAtual.saude ?? {}).maximo ?? proximaSaude),
+        maximo: maximoSaudeNormalizado || proximaSaude,
       },
       ...(Object.prototype.hasOwnProperty.call(statusAtual, 'saude') || Object.prototype.hasOwnProperty.call(statusMaximosAtual, 'saude')
         ? {
             saude: {
               ...((statusAtual.saude ?? statusAtual.hp ?? {})),
               atual: proximaSaude,
-              maximo: saudeMaxima || ((statusAtual.saude ?? statusAtual.hp ?? {}).maximo ?? proximaSaude),
+              maximo: maximoSaudeNormalizado || proximaSaude,
             },
           }
         : {}),
       energia: {
         ...((statusAtual.energia ?? {})),
         atual: proximaEnergia,
-        maximo: energiaMaxima || ((statusAtual.energia ?? {}).maximo ?? proximaEnergia),
+        maximo: maximoEnergiaNormalizado || proximaEnergia,
       },
       fadiga: {
         ...((statusAtual.fadiga ?? {})),
         atual: proximaFadiga,
-        maximo: fadigaMaxima || ((statusAtual.fadiga ?? {}).maximo ?? proximaFadiga),
+        maximo: maximoFadigaNormalizado || proximaFadiga,
       },
     };
 
@@ -406,28 +531,31 @@ export const consumirRecursosPersonagem = async (personagemId, recursos = {}) =>
       status: proximoStatus,
       statusMaximos: {
         ...statusMaximosAtual,
-        hp: saudeMaxima || Number(statusMaximosAtual?.hp ?? statusMaximosAtual?.saude ?? (statusAtual.hp ?? statusAtual.saude ?? {}).maximo ?? proximaSaude),
+        hp: maximoSaudeNormalizado || proximaSaude,
         ...(Object.prototype.hasOwnProperty.call(statusMaximosAtual, 'saude') || Object.prototype.hasOwnProperty.call(statusAtual, 'saude')
           ? {
-              saude: saudeMaxima || Number(statusMaximosAtual?.saude ?? statusMaximosAtual?.hp ?? (statusAtual.saude ?? statusAtual.hp ?? {}).maximo ?? proximaSaude),
+              saude: maximoSaudeNormalizado || proximaSaude,
             }
           : {}),
-        energia: energiaMaxima || Number(statusMaximosAtual?.energia ?? (statusAtual.energia ?? {}).maximo ?? proximaEnergia),
-        fadiga: fadigaMaxima || Number(statusMaximosAtual?.fadiga ?? (statusAtual.fadiga ?? {}).maximo ?? proximaFadiga),
+        energia: maximoEnergiaNormalizado || proximaEnergia,
+        fadiga: maximoFadigaNormalizado || proximaFadiga,
       },
       updatedAt: serverTimestamp(),
     });
 
     const resultado = {
-      energia: { atual: proximaEnergia, maximo: energiaMaxima || Number((statusAtual.energia ?? {}).maximo ?? proximaEnergia) },
-      fadiga: { atual: proximaFadiga, maximo: fadigaMaxima || Number((statusAtual.fadiga ?? {}).maximo ?? proximaFadiga) },
+      energia: { atual: proximaEnergia, maximo: maximoEnergiaNormalizado || proximaEnergia },
+      fadiga: { atual: proximaFadiga, maximo: maximoFadigaNormalizado || proximaFadiga },
       gastoEnergia,
       gastoFadiga,
       gastoSaude,
     };
 
     if (gastoSaude > 0 || Object.prototype.hasOwnProperty.call(statusAtual, 'hp') || Object.prototype.hasOwnProperty.call(statusAtual, 'saude')) {
-      resultado.saude = { atual: proximaSaude, maximo: saudeMaxima || Number((statusAtual.hp ?? statusAtual.saude ?? {}).maximo ?? proximaSaude) };
+      resultado.saude = {
+        atual: proximaSaude,
+        maximo: maximoSaudeNormalizado || proximaSaude,
+      };
     }
 
     return resultado;
@@ -1150,6 +1278,86 @@ export const addChatMensagem = (campanhaId, mensagem) =>
     ...mensagem,
     createdAt: serverTimestamp(),
   });
+
+export const publicarDespertarTalentoNoChat = async (personagemId, campanhaIdFallback = null) => {
+  const uid = auth.currentUser?.uid;
+  if (!personagemId || !uid) {
+    throw new Error('É necessário estar autenticado para publicar o despertar.');
+  }
+
+  const personagemRef = doc(db, 'personagens', personagemId);
+  const mensagemId = `despertar_talento_${String(personagemId).replace(/[^a-zA-Z0-9_-]/g, '_')}`;
+
+  return runTransaction(db, async transaction => {
+    const personagemSnap = await transaction.get(personagemRef);
+    if (!personagemSnap.exists()) {
+      throw new Error('Personagem não encontrado para publicar o despertar.');
+    }
+
+    const personagem = personagemSnap.data();
+    const talento = personagem.talentoInato;
+    if (!talento) {
+      throw new Error('O talento inato ainda não foi persistido.');
+    }
+    if (personagem.uid !== uid) {
+      throw new Error('O personagem não pertence ao usuário autenticado.');
+    }
+    const campanhaId = talento.campanhaId || campanhaIdFallback;
+    if (!campanhaId) return { publicada: false, motivo: 'sem-campanha' };
+    if (talento.chatPublicada && talento.campanhaId === campanhaId) {
+      return { publicada: true, idempotente: true, mensagemId };
+    }
+
+    const mensagemRef = doc(
+      db,
+      'rmCampanhas',
+      campanhaId,
+      'chatMensagens',
+      mensagemId,
+    );
+    const mensagemSnap = await transaction.get(mensagemRef);
+    if (!mensagemSnap.exists()) {
+      const resultado = classificarTalentoInato(talento.rolagem);
+      const texto = [
+        '✦ DESPERTAR DO TALENTO ✦',
+        '',
+        `👤 Cultivador: ${personagem.nome ?? 'Cultivador'}`,
+        `🎲 Rolagem: ${resultado.rolagem}/100`,
+        `✨ Talento Inato: ${resultado.classificacao}`,
+        `🌟 Recompensa: +${resultado.pciGerais} PCI Gerais`,
+        '',
+        'O talento é concedido pelo destino, mas a grandeza é conquistada pelo cultivador.',
+      ].join('\n');
+      transaction.set(
+        mensagemRef,
+        {
+          ...montarMensagemTexto(
+            {
+              uid,
+              personagemId,
+              autorNome: personagem.nome ?? 'Cultivador',
+              autorAvatar: personagem.linkImagem ?? null,
+              isMestre: false,
+            },
+            texto,
+          ),
+          createdAt: serverTimestamp(),
+        },
+      );
+    }
+
+    transaction.update(personagemRef, {
+      talentoInato: { ...talento, campanhaId, chatPublicada: true },
+      updatedAt: serverTimestamp(),
+    });
+
+    return {
+      publicada: true,
+      idempotente: mensagemSnap.exists(),
+      mensagemId,
+    };
+  });
+};
 
 export const removeChatMensagem = (campanhaId, mensagemId) =>
   deleteDoc(doc(db, 'rmCampanhas', campanhaId, 'chatMensagens', mensagemId));
@@ -1963,7 +2171,7 @@ export const concluirTreinamentoArteTransacional = async (personagemId, dadosSes
         artFinalId = artIdExistente || artRef.id;
       } else {
         const bonusCultivo = calcularBonusCultivoTotal(personagemAtual.cultivoBonus ?? {});
-        const primariosTotais = calcularPrimariosTotais(personagemAtual.atributosBase, personagemAtual.atributosExtra, personagemAtual.atributosBonus, bonusCultivo.primarios);
+        const primariosTotais = calcularPrimariosTotais(personagemAtual.atributosBase, personagemAtual.atributosExtra, personagemAtual.atributosBonus, bonusCultivo.primarios, personagemAtual.refinoCorporal, personagemAtual.marEspiritualNivel);
         const adicionalAtual = Math.max(0, Number(personagemAtual.artsLimiteAdicional ?? 0) || 0);
         const concedeuEspaco = dadosSessao.mestreConcedeuEspaco === true;
         const limiteProjetado = calcularLimiteArtsFinal(primariosTotais, adicionalAtual + (concedeuEspaco ? 1 : 0));
@@ -2022,7 +2230,7 @@ export const concluirTreinamentoArteTransacional = async (personagemId, dadosSes
       && progresso.novoNivel >= 1
       && (() => {
         const bonusCultivo = calcularBonusCultivoTotal(personagemAtual.cultivoBonus ?? {});
-        const primarios = calcularPrimariosTotais(personagemAtual.atributosBase, personagemAtual.atributosExtra, personagemAtual.atributosBonus, bonusCultivo.primarios);
+        const primarios = calcularPrimariosTotais(personagemAtual.atributosBase, personagemAtual.atributosExtra, personagemAtual.atributosBonus, bonusCultivo.primarios, personagemAtual.refinoCorporal, personagemAtual.marEspiritualNivel);
         const adicional = Math.max(0, Number(personagemAtual.artsLimiteAdicional ?? 0) || 0);
         const concedeu = dadosSessao.mestreConcedeuEspaco === true;
         const limite = calcularLimiteArtsFinal(primarios, adicional + (concedeu ? 1 : 0));

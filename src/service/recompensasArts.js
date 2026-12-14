@@ -88,6 +88,8 @@ export const resgatarRecompensaArteTransacional = async ({
       personagemAtual.atributosExtra,
       personagemAtual.atributosBonus,
       bonusCultivo.primarios,
+      personagemAtual.refinoCorporal,
+      personagemAtual.marEspiritualNivel,
     );
     const adicionalAtual = inteiroNaoNegativo(personagemAtual.artsLimiteAdicional);
     const limiteSemConcessao = calcularLimiteArtsFinal(primariosTotais, adicionalAtual);

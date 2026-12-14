@@ -678,8 +678,17 @@ const NivelModal = ({ open, onClose, personagem, onSave }) => {
         personagem.atributosExtra,
         personagem.atributosBonus,
         bonusCultivoTotal.primarios,
+        personagem.refinoCorporal,
+        personagem.marEspiritualNivel,
       ),
-    [bonusCultivoTotal.primarios, personagem.atributosBase, personagem.atributosExtra, personagem.atributosBonus],
+    [
+      bonusCultivoTotal.primarios,
+      personagem.atributosBase,
+      personagem.atributosExtra,
+      personagem.atributosBonus,
+      personagem.refinoCorporal,
+      personagem.marEspiritualNivel,
+    ],
   );
 
   const secundariosTotais = useMemo(
@@ -690,6 +699,10 @@ const NivelModal = ({ open, onClose, personagem, onSave }) => {
         personagem.secundariosExtra,
         personagem.secundariosBonus,
         bonusCultivoTotal.secundarios,
+        personagem.refinoCorporal,
+        personagem.marEspiritualNivel,
+        personagem.dantianNivel,
+        personagem.meridianos,
       ),
     [
       bonusCultivoTotal.secundarios,
@@ -697,6 +710,10 @@ const NivelModal = ({ open, onClose, personagem, onSave }) => {
       personagem.secundariosBase,
       personagem.secundariosExtra,
       personagem.secundariosBonus,
+      personagem.refinoCorporal,
+      personagem.marEspiritualNivel,
+      personagem.dantianNivel,
+      personagem.meridianos,
     ],
   );
 

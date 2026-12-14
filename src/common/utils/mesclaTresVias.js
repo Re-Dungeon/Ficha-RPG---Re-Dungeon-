@@ -50,6 +50,28 @@ const mesclarValor = (base, patch, atual) => {
   return patch;
 };
 
+const mesclarValorComRemocoes = (base, patch, atual) => {
+  if (ehObjetoSimples(patch) && ehObjetoSimples(atual) && ehObjetoSimples(base)) {
+    const resultado = { ...atual };
+    const chaves = new Set([...Object.keys(base), ...Object.keys(patch)]);
+    chaves.forEach(chave => {
+      if (!Object.hasOwn(patch, chave)) {
+        delete resultado[chave];
+        return;
+      }
+
+      resultado[chave] = mesclarValorComRemocoes(
+        base[chave],
+        patch[chave],
+        atual[chave],
+      );
+    });
+    return resultado;
+  }
+  if (valoresIguais(patch, base) && atual !== undefined) return atual;
+  return patch;
+};
+
 // Devolve o patch a gravar (só as chaves de `patch`, já mescladas).
 export const mesclarTresVias = (base, patch, atual) => {
   if (!patch || typeof patch !== 'object') return patch;
@@ -57,5 +79,19 @@ export const mesclarTresVias = (base, patch, atual) => {
   const doc = ehObjetoSimples(atual) ? atual : {};
   return Object.fromEntries(
     Object.keys(patch).map(chave => [chave, mesclarValor(base[chave], patch[chave], doc[chave])]),
+  );
+};
+
+// Como mesclarTresVias, mas considera chaves ausentes de mapas fornecidos
+// explicitamente como remoções. Use para snapshots completos que suportam reset.
+export const mesclarTresViasComRemocoes = (base, patch, atual) => {
+  if (!patch || typeof patch !== 'object') return patch;
+  if (!ehObjetoSimples(base)) return patch;
+  const doc = ehObjetoSimples(atual) ? atual : {};
+  return Object.fromEntries(
+    Object.keys(patch).map(chave => [
+      chave,
+      mesclarValorComRemocoes(base[chave], patch[chave], doc[chave]),
+    ]),
   );
 };

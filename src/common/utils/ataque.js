@@ -51,6 +51,8 @@ export const calcularValorBaseSecundario = (personagem = {}, tipoSecundario = 'a
     personagem.atributosExtra ?? {},
     personagem.atributosBonus ?? {},
     calcularBonusCultivoTotal(personagem.cultivoBonus ?? {}).primarios,
+    personagem.refinoCorporal ?? {},
+    personagem.marEspiritualNivel,
   );
   const secundariosTotais = calcularSecundarios(
     primariosTotais,
@@ -58,6 +60,10 @@ export const calcularValorBaseSecundario = (personagem = {}, tipoSecundario = 'a
     personagem.secundariosExtra ?? {},
     personagem.secundariosBonus ?? {},
     calcularBonusCultivoTotal(personagem.cultivoBonus ?? {}).secundarios,
+    personagem.refinoCorporal ?? {},
+    personagem.marEspiritualNivel,
+    personagem.dantianNivel,
+    personagem.meridianos,
   );
 
   return Number(secundariosTotais[tipo] ?? 0);

@@ -1,3 +1,10 @@
+import {
+  calcularBonusDantian,
+  calcularBonusMeridianos,
+  calcularBonusMarEspiritual,
+  calcularBonusRefinoCorporal,
+} from './corpoImortal';
+
 const PRIMARIOS = [
   'forca',
   'vitalidade',
@@ -376,13 +383,90 @@ export const resolverLimiteCultivoPorAtributo = (reino, grupo, chave) => {
 
 const somar = (...campos) => campos.reduce((total, valor) => total + (valor ?? 0), 0);
 
-export const calcularPrimariosTotais = (base = {}, extra = {}, bonus = {}, bonusCultivo = {}) =>
-  Object.fromEntries(
-    PRIMARIOS.map(chave => [
-      chave,
-      somar(base[chave], extra[chave], bonus[chave], bonusCultivo[chave]),
-    ]),
+export const arredondarResultado = valor => Math.round(Number(valor));
+
+export const arredondarStatusMaximos = statusMaximos => {
+  if (!statusMaximos || typeof statusMaximos !== 'object' || Array.isArray(statusMaximos)) {
+    return statusMaximos;
+  }
+
+  const maximosArredondados = { ...statusMaximos };
+  ['hp', 'saude', 'energia', 'fadiga'].forEach(chave => {
+    const valor = statusMaximos[chave];
+    if (valor !== undefined && valor !== null && Number.isFinite(Number(valor))) {
+      maximosArredondados[chave] = arredondarResultado(valor);
+    }
+  });
+  return maximosArredondados;
+};
+
+export const arredondarRecursosStatus = (status = {}, statusMaximos = {}) => {
+  const maximoPorChave = { hp: 'hp', saude: 'hp', energia: 'energia', fadiga: 'fadiga' };
+  if (!status || typeof status !== 'object' || Array.isArray(status)) {
+    return status;
+  }
+
+  return Object.fromEntries(
+    Object.entries(status).map(([chave, recurso]) => {
+      if (
+        !Object.hasOwn(maximoPorChave, chave) ||
+        !recurso ||
+        typeof recurso !== 'object' ||
+        Array.isArray(recurso)
+      ) {
+        return [chave, recurso];
+      }
+
+      const recursoArredondado = { ...recurso };
+      if (
+        recurso.atual !== undefined &&
+        recurso.atual !== null &&
+        Number.isFinite(Number(recurso.atual))
+      ) {
+        recursoArredondado.atual = arredondarResultado(recurso.atual);
+      }
+
+      const maximo =
+        statusMaximos[maximoPorChave[chave]] ?? statusMaximos[chave] ?? recurso.maximo;
+      if (maximo !== undefined && maximo !== null && Number.isFinite(Number(maximo))) {
+        recursoArredondado.maximo = arredondarResultado(maximo);
+      }
+
+      return [chave, recursoArredondado];
+    }),
   );
+};
+
+const aplicarPercentualCorpoImortal = (valor, percentual = 0) =>
+  arredondarResultado(valor * (1 + percentual));
+
+export const calcularPrimariosTotais = (
+  base = {},
+  extra = {},
+  bonus = {},
+  bonusCultivo = {},
+  refinoCorporal = {},
+  marEspiritualNivel = 0,
+) => {
+  const bonusCorpo = calcularBonusRefinoCorporal(refinoCorporal);
+  const bonusMarEspiritual = calcularBonusMarEspiritual(marEspiritualNivel);
+  return Object.fromEntries(
+    PRIMARIOS.map(chave => {
+      const total = somar(
+        base[chave],
+        extra[chave],
+        bonus[chave],
+        bonusCultivo[chave],
+        bonusCorpo.primarios[chave],
+        bonusMarEspiritual.primarios[chave],
+      );
+      const percentualCombinado =
+        (bonusCorpo.percentuais.primarios[chave] ?? 0) +
+        (bonusMarEspiritual.percentuais.primarios[chave] ?? 0);
+      return [chave, arredondarResultado(total * (1 + percentualCombinado))];
+    }),
+  );
+};
 
 const somarValoresNumericos = valor => {
   if (typeof valor === 'number') {
@@ -458,45 +542,113 @@ export const calcularSecundarios = (
   extra = {},
   bonus = {},
   bonusCultivo = {},
+  refinoCorporal = {},
+  marEspiritualNivel = 0,
+  dantianNivel = 0,
+  meridianos = {},
 ) => {
   const { forca, vitalidade, agilidade, inteligencia, percepcao, sorte } =
     primariosTotais;
   const ajuste = chave => somar(base[chave], extra[chave], bonus[chave], bonusCultivo[chave]);
+  const bonusCorpo = calcularBonusRefinoCorporal(refinoCorporal);
+  const bonusMarEspiritual = calcularBonusMarEspiritual(marEspiritualNivel).percentuais
+    .secundarios;
+  const bonusDantian = calcularBonusDantian(dantianNivel).secundarios;
+  const bonusMeridianos = calcularBonusMeridianos({ meridianos });
+  const defesa =
+    ((vitalidade * 0.6 + agilidade * 0.3 + sorte * 0.1) / 250) * 75 +
+    ajuste('defesa') +
+    bonusCorpo.secundarios.defesa;
+  const reacao =
+    ((agilidade * 0.5 + percepcao * 0.3 + sorte * 0.2) / 250) * 6 +
+    6 +
+    ajuste('reacao') +
+    bonusMeridianos.secundarios.reacao;
+  const prontidao =
+    ((agilidade * 0.6 + percepcao * 0.3 + sorte * 0.1) / 250) * 315 +
+    ajuste('prontidao') +
+    bonusMeridianos.secundarios.prontidao;
+  const ataque =
+    ((forca * 0.7 + inteligencia * 0.3) / 250) * 100 +
+    ajuste('ataque') +
+    bonusMeridianos.secundarios.ataque;
+  const precisao =
+    ((agilidade * 0.3 + percepcao * 0.6 + sorte * 0.1) / 250) * 12 +
+    ajuste('precisao') +
+    bonusMeridianos.secundarios.precisao;
 
   return {
-    prontidao:
-      Math.ceil(((agilidade * 0.6 + percepcao * 0.3 + sorte * 0.1) / 250) * 315) +
-      ajuste('prontidao'),
-    ataque: Math.ceil(((forca * 0.7 + inteligencia * 0.3) / 250) * 100) + ajuste('ataque'),
-    defesa:
-      Math.ceil(((vitalidade * 0.6 + agilidade * 0.3 + sorte * 0.1) / 250) * 75) +
-      ajuste('defesa'),
-    reacao:
-      Math.ceil(((agilidade * 0.5 + percepcao * 0.3 + sorte * 0.2) / 250) * 6) +
-      6 +
-      ajuste('reacao'),
-    precisao:
-      Math.ceil(((agilidade * 0.3 + percepcao * 0.6 + sorte * 0.1) / 250) * 12) +
-      ajuste('precisao'),
-    evasao:
-      Math.ceil(((agilidade * 0.5 + percepcao * 0.4 + sorte * 0.1) / 250) * 12) +
-      ajuste('evasao'),
+    prontidao: aplicarPercentualCorpoImortal(
+      prontidao,
+      (bonusMarEspiritual.prontidao ?? 0) +
+        (bonusMeridianos.percentuais.secundarios.prontidao ?? 0),
+    ),
+    ataque: aplicarPercentualCorpoImortal(
+      ataque,
+      (bonusMarEspiritual.ataque ?? 0) + bonusDantian.ataque,
+    ),
+    defesa: aplicarPercentualCorpoImortal(
+      defesa,
+      (bonusCorpo.percentuais.secundarios.defesa ?? 0) + bonusDantian.defesa,
+    ),
+    reacao: arredondarResultado(reacao),
+    precisao: aplicarPercentualCorpoImortal(precisao, bonusMarEspiritual.precisao),
+    evasao: arredondarResultado(
+      ((agilidade * 0.5 + percepcao * 0.4 + sorte * 0.1) / 250) * 12 +
+        ajuste('evasao') +
+        bonusMeridianos.secundarios.evasao,
+    ),
   };
 };
 
-export const calcularStatusMaximos = (primariosTotais, status = {}, bonusCultivo = {}) => {
+export const calcularStatusMaximos = (
+  primariosTotais,
+  status = {},
+  bonusCultivo = {},
+  refinoCorporal = {},
+  dantianNivel = 0,
+  marEspiritualNivel = 0,
+  meridianos = {},
+) => {
   const { forca, vitalidade, inteligencia, percepcao, sorte } = primariosTotais;
+  const bonusCorpo = calcularBonusRefinoCorporal(refinoCorporal);
+  const bonusMarEspiritual = calcularBonusMarEspiritual(marEspiritualNivel).percentuais
+    .status;
+  const bonusMeridianos = calcularBonusMeridianos({ meridianos });
   const ajuste = chave => {
     const campo = status[chave] ?? {};
     return somar(campo.base, campo.extra, campo.bonus, bonusCultivo[chave]);
   };
+  const hp =
+    (forca * 0.3 + vitalidade * 0.6 + sorte * 0.1) * 2 +
+    ajuste('hp') +
+    bonusCorpo.status.hp;
+  const energia =
+    (inteligencia * 0.6 + percepcao * 0.3 + sorte * 0.1) * 1.333 +
+    ajuste('energia') +
+    bonusMeridianos.status.energia;
+  const bonusDantian = calcularBonusDantian(dantianNivel).status;
 
   return {
-    hp: Math.ceil((forca * 0.3 + vitalidade * 0.6 + sorte * 0.1) * 2) + ajuste('hp'),
-    energia:
-      Math.ceil((inteligencia * 0.6 + percepcao * 0.3 + sorte * 0.1) * 1.333) +
-      ajuste('energia'),
-    fadiga: Math.ceil(forca * 0.3 + vitalidade * 0.5 + sorte * 0.2) + ajuste('fadiga'),
+    hp: aplicarPercentualCorpoImortal(
+      hp,
+      (bonusCorpo.percentuais.status.hp ?? 0) + (bonusMarEspiritual.hp ?? 0),
+    ),
+    energia: aplicarPercentualCorpoImortal(
+      energia,
+      bonusDantian.energia + (bonusMarEspiritual.energia ?? 0),
+    ),
+    fadiga: aplicarPercentualCorpoImortal(
+      forca * 0.3 +
+        vitalidade * 0.5 +
+        sorte * 0.2 +
+        ajuste('fadiga') +
+        bonusCorpo.status.fadiga +
+        bonusMeridianos.status.fadiga,
+      (bonusCorpo.percentuais.status.fadiga ?? 0) +
+        bonusDantian.fadiga +
+        (bonusMarEspiritual.fadiga ?? 0),
+    ),
   };
 };
 
@@ -504,7 +656,7 @@ export const calcularPowerCombat = (primariosTotais, secundariosTotais) => {
   const { forca, vitalidade, agilidade, inteligencia, percepcao, sorte } =
     primariosTotais;
   const { ataque, defesa, reacao, precisao, evasao, prontidao } = secundariosTotais;
-  return Math.floor(
+  return arredondarResultado(
     (ataque + defesa + reacao + precisao + evasao) * 0.6 +
       (forca + vitalidade + agilidade + inteligencia + percepcao + sorte) * 0.4 +
       prontidao * 0.1,

@@ -72,9 +72,18 @@ const AptidoesTab = ({ personagem, onSave }) => {
         personagem.atributosExtra,
         personagem.atributosBonus,
         bonusCultivoTotal.primarios,
+        personagem.refinoCorporal,
+        personagem.marEspiritualNivel,
       );
     },
-    [personagem.atributosBase, personagem.atributosBonus, personagem.atributosExtra, personagem.cultivoBonus],
+    [
+      personagem.atributosBase,
+      personagem.atributosBonus,
+      personagem.atributosExtra,
+      personagem.cultivoBonus,
+      personagem.refinoCorporal,
+      personagem.marEspiritualNivel,
+    ],
   );
 
   const maximo = calcularMaximoAptidoes(primariosTotais, ganhas);

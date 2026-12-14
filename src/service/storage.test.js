@@ -1,5 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { addDoc, collection, doc, getDoc, getDocs, runTransaction, where } from 'firebase/firestore';
+import { prepararAprimoramentoDantian } from 'common/utils/corpoImortal';
+import { removerBonusCultivoDosReinos } from 'common/utils/formulas';
 
 vi.mock('service/firebase', () => ({
   auth: { currentUser: { uid: 'user-1', email: 'user@example.com' } },
@@ -13,7 +15,11 @@ vi.mock('firebase/firestore', async () => {
     ...actual,
     addDoc: vi.fn(),
     collection: vi.fn((dbRef, name) => ({ dbRef, name })),
-    doc: vi.fn((dbRef, name, id) => ({ dbRef, name, id })),
+    doc: vi.fn((dbRef, ...segmentos) => ({
+      dbRef,
+      name: segmentos[0],
+      id: segmentos[segmentos.length - 1],
+    })),
     query: vi.fn((...args) => args),
     serverTimestamp: vi.fn(() => 'server-ts'),
     where: vi.fn((field, op, value) => ({ field, op, value })),
@@ -31,8 +37,10 @@ vi.mock('firebase/firestore', async () => {
 });
 
 import {
+  addPersonagem,
   addSupportTicket,
   atualizarRecursoAtualPersonagem,
+  despertarTalentoPersonagem,
   getChatMensagensAntes,
   consumirRecursosPersonagem,
   getBeneficios,
@@ -45,8 +53,145 @@ import {
   getPersonagens,
   limparCacheCatalogos,
   normalizarPersonagemCarregado,
+  publicarDespertarTalentoNoChat,
   updatePersonagem,
 } from './storage';
+
+describe('PCI do personagem', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  afterEach(() => {
+    vi.mocked(runTransaction).mockImplementation(async (_db, callback) => {
+      const transaction = {
+        get: vi.fn().mockResolvedValue({ exists: () => false, data: () => ({}) }),
+        update: vi.fn(),
+      };
+      await callback(transaction);
+      return transaction;
+    });
+  });
+
+  it('inicializa um personagem novo com zero PCI Geral e os saldos específicos em zero', async () => {
+    vi.mocked(addDoc).mockResolvedValue({ id: 'novo-personagem' });
+
+    await addPersonagem({ uid: 'user-1', nome: 'Novo personagem' });
+
+    const payload = vi.mocked(addDoc).mock.calls[0][1];
+    expect(payload).toMatchObject({
+      pontosCorpoImortal: 0,
+      pontosCorpoImortalSaldos: {
+        refinoCorporal: 0,
+        dantian: 0,
+        meridianos: 0,
+        marEspiritual: 0,
+      },
+      pontosCorpoImortalInvestimentos: {
+        refinoCorporal: { geral: 0, especifico: 0 },
+        dantian: { geral: 0, especifico: 0 },
+        meridianos: { geral: 0, especifico: 0 },
+        marEspiritual: { geral: 0, especifico: 0 },
+      },
+      pontosCorpoImortalVersao: 1,
+    });
+  });
+
+  it('concede o resultado e os PCI Gerais juntos, preservando investimentos legados', async () => {
+    let personagemAtual = {
+      uid: 'user-1',
+      nome: 'Cultivador',
+      pontosCorpoImortal: 4,
+      refinoCorporal: { pele: 2 },
+    };
+    const atualizacoes = [];
+    vi.mocked(runTransaction).mockImplementation(async (_db, callback) => {
+      const transaction = {
+        get: vi.fn().mockResolvedValue({
+          exists: () => true,
+          data: () => personagemAtual,
+        }),
+        update: vi.fn((_ref, patch) => {
+          atualizacoes.push(patch);
+          personagemAtual = { ...personagemAtual, ...patch };
+        }),
+      };
+      return callback(transaction);
+    });
+
+    const primeiro = await despertarTalentoPersonagem('p1', 95, 'camp-1');
+    const segundo = await despertarTalentoPersonagem('p1', 100, 'camp-1');
+
+    expect(primeiro).toMatchObject({
+      despertado: true,
+      talentoInato: {
+        rolagem: 95,
+        classificacao: 'Prodígio',
+        pciGerais: 6,
+        campanhaId: 'camp-1',
+      },
+    });
+    expect(segundo).toMatchObject({
+      despertado: false,
+      talentoInato: primeiro.talentoInato,
+    });
+    expect(atualizacoes).toHaveLength(1);
+    expect(atualizacoes[0]).toMatchObject({
+      pontosCorpoImortal: 10,
+      pontosCorpoImortalInvestimentos: {
+        refinoCorporal: { geral: 2, especifico: 0 },
+      },
+      talentoInato: primeiro.talentoInato,
+    });
+  });
+
+  it('publica o despertar usando um único documento estável no chat', async () => {
+    let personagemAtual = {
+      uid: 'user-1',
+      nome: 'Cultivador',
+      talentoInato: {
+        rolagem: 95,
+        classificacao: 'Prodígio',
+        pciGerais: 6,
+        campanhaId: 'camp-1',
+        chatPublicada: false,
+      },
+    };
+    const mensagens = [];
+    vi.mocked(runTransaction).mockImplementation(async (_db, callback) => {
+      const transaction = {
+        get: vi.fn(async ref => {
+          const existe = ref.name === 'personagens' || mensagens.length > 0;
+          return {
+            exists: () => existe,
+            data: () => ref.name === 'personagens' ? personagemAtual : undefined,
+          };
+        }),
+        set: vi.fn((ref, mensagem) => mensagens.push({ ref, mensagem })),
+        update: vi.fn((_ref, patch) => {
+          personagemAtual = { ...personagemAtual, ...patch };
+        }),
+      };
+      return callback(transaction);
+    });
+
+    const primeira = await publicarDespertarTalentoNoChat('p1');
+    const segunda = await publicarDespertarTalentoNoChat('p1');
+
+    expect(primeira).toMatchObject({ publicada: true, idempotente: false });
+    expect(segunda).toMatchObject({ publicada: true, idempotente: true });
+    expect(mensagens).toHaveLength(1);
+    expect(mensagens[0].ref.id).toBe('despertar_talento_p1');
+    expect(mensagens[0].mensagem).toMatchObject({
+      uid: 'user-1',
+      personagemId: 'p1',
+      autorNome: 'Cultivador',
+      tipo: 'texto',
+      texto: expect.stringContaining('Talento Inato: Prodígio'),
+    });
+    expect(personagemAtual.talentoInato.chatPublicada).toBe(true);
+  });
+});
 
 describe('support ticket write contract', () => {
   beforeEach(() => {
@@ -347,6 +492,155 @@ describe('combat persistence compatibility', () => {
         historicoAcoes: payload.estadoCombate.historicoAcoes,
       }),
     );
+  });
+});
+
+describe('persistência imutável das especializações do Mar Espiritual', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  const executarComPersonagem = (personagem, callback) => {
+    const transaction = {
+      get: vi.fn().mockResolvedValue({
+        exists: () => true,
+        data: () => personagem,
+      }),
+      update: vi.fn(),
+    };
+    vi.mocked(runTransaction).mockImplementationOnce(async (_db, executar) => {
+      await executar(transaction);
+      return transaction;
+    });
+    return callback(transaction);
+  };
+
+  it('persiste a remoção dos pontos de Cultivo no reset completo', async () => {
+    const personagem = {
+      id: 'p1',
+      cultivoBonus: {
+        primarios: { forca: { r1: 3 } },
+        secundarios: { ataque: { r1: 2 } },
+        status: { hp: { r1: 1 } },
+      },
+    };
+    const patch = {
+      cultivoBonus: removerBonusCultivoDosReinos(personagem.cultivoBonus, ['r1']),
+    };
+
+    await executarComPersonagem(personagem, async transaction => {
+      await updatePersonagem('p1', patch, { base: personagem });
+
+      expect(transaction.update).toHaveBeenCalledWith(
+        expect.any(Object),
+        expect.objectContaining({ cultivoBonus: {} }),
+      );
+    });
+  });
+
+  it('rejeita consumo concorrente quando o PCI Geral já foi investido em outro sistema', async () => {
+    const personagemAtual = {
+      pontosCorpoImortal: 0,
+      pontosCorpoImortalVersao: 1,
+      pontosCorpoImortalSaldos: {
+        refinoCorporal: 0,
+        dantian: 0,
+        meridianos: 0,
+        marEspiritual: 0,
+      },
+      pontosCorpoImortalInvestimentos: {
+        refinoCorporal: { geral: 1, especifico: 0 },
+        dantian: { geral: 0, especifico: 0 },
+        meridianos: { geral: 0, especifico: 0 },
+        marEspiritual: { geral: 0, especifico: 0 },
+      },
+      refinoCorporal: { pele: 1 },
+      dantianNivel: 0,
+    };
+    const consumoDesatualizado = prepararAprimoramentoDantian({
+      pontosCorpoImortal: 1,
+      dantianNivel: 0,
+    });
+
+    await executarComPersonagem(personagemAtual, async transaction => {
+      await expect(
+        updatePersonagem('p1', consumoDesatualizado.patch, {
+          base: consumoDesatualizado.base,
+        }),
+      ).rejects.toThrow('saldos e investimentos de PCI');
+      expect(transaction.update).not.toHaveBeenCalled();
+    });
+  });
+
+  it('grava uma escolha permitida no documento existente sem alterar PCI', async () => {
+    const personagem = { id: 'p1', marEspiritualNivel: 3, pontosCorpoImortal: 0 };
+    const patch = {
+      marEspiritualEscolhas: { 3: 'consciencia-paralela' },
+    };
+
+    await executarComPersonagem(personagem, async transaction => {
+      await updatePersonagem('p1', patch, {
+        base: { ...personagem, marEspiritualEscolhas: {} },
+      });
+
+      expect(transaction.update).toHaveBeenCalledWith(
+        expect.any(Object),
+        expect.objectContaining({
+          marEspiritualEscolhas: { 3: 'consciencia-paralela' },
+          pontosCorpoImortal: 0,
+        }),
+      );
+    });
+  });
+
+  it('rejeita substituição concorrente de uma escolha já vinculada', async () => {
+    const personagem = {
+      id: 'p1',
+      marEspiritualNivel: 3,
+      marEspiritualEscolhas: { 3: 'percepcao-do-invisivel' },
+    };
+    const patch = {
+      marEspiritualEscolhas: { 3: 'consciencia-paralela' },
+    };
+
+    await executarComPersonagem(personagem, async transaction => {
+      await expect(
+        updatePersonagem('p1', patch, {
+          base: {
+            ...personagem,
+            marEspiritualEscolhas: {},
+          },
+        }),
+      ).rejects.toThrow('não é válida ou já foi vinculada');
+      expect(transaction.update).not.toHaveBeenCalled();
+    });
+  });
+
+  it('limpa escolhas no reset transacional do Mar Espiritual', async () => {
+    const personagem = {
+      id: 'p1',
+      marEspiritualNivel: 7,
+      marEspiritualEscolhas: {
+        3: 'percepcao-do-invisivel',
+        7: 'memoria-da-alma',
+      },
+    };
+
+    await executarComPersonagem(personagem, async transaction => {
+      await updatePersonagem(
+        'p1',
+        { marEspiritualNivel: 0, marEspiritualEscolhas: {} },
+        { base: personagem },
+      );
+
+      expect(transaction.update).toHaveBeenCalledWith(
+        expect.any(Object),
+        expect.objectContaining({
+          marEspiritualNivel: 0,
+          marEspiritualEscolhas: {},
+        }),
+      );
+    });
   });
 });
 

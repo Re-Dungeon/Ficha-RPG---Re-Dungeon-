@@ -196,6 +196,8 @@ const SorteTab = ({ personagem, onSave }) => {
     personagem.atributosExtra,
     personagem.atributosBonus,
     bonusCultivoTotal.primarios,
+    personagem.refinoCorporal,
+    personagem.marEspiritualNivel,
   );
   const sorteTotal = primariosTotais.sorte;
   const bonusBase = calcularBonusPorSorte(sorteTotal);

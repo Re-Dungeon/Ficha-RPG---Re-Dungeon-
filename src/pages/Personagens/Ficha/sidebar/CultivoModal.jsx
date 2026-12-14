@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
 import Dialog from '@mui/material/Dialog';
 import DialogTitle from '@mui/material/DialogTitle';
@@ -13,7 +13,10 @@ import Tab from '@mui/material/Tab';
 import Menu from '@mui/material/Menu';
 import MenuItem from '@mui/material/MenuItem';
 import CircularProgress from '@mui/material/CircularProgress';
+import Tooltip from '@mui/material/Tooltip';
 import CloseIcon from '@mui/icons-material/Close';
+import ArrowBackIcon from '@mui/icons-material/ArrowBack';
+import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
 import SelfImprovementIcon from '@mui/icons-material/SelfImprovement';
 import StarRoundedIcon from '@mui/icons-material/StarRounded';
 import StarOutlineRoundedIcon from '@mui/icons-material/StarOutlineRounded';
@@ -22,17 +25,42 @@ import CheckCircleRoundedIcon from '@mui/icons-material/CheckCircleRounded';
 import AutoAwesomeIcon from '@mui/icons-material/AutoAwesome';
 import LockRoundedIcon from '@mui/icons-material/LockRounded';
 import HeartBrokenIcon from '@mui/icons-material/HeartBroken';
+import RestartAltIcon from '@mui/icons-material/RestartAlt';
+import SettingsRoundedIcon from '@mui/icons-material/SettingsRounded';
 import AddCircleOutlineRoundedIcon from '@mui/icons-material/AddCircleOutlineRounded';
+import FitnessCenterIcon from '@mui/icons-material/FitnessCenter';
+import Brightness5Icon from '@mui/icons-material/Brightness5';
+import RouteIcon from '@mui/icons-material/Route';
+import WavesIcon from '@mui/icons-material/Waves';
 
 import { getCatalogoItem, getReinosCultivo } from 'service/storage';
+import {
+  contarMeridianos,
+  contarRefinamentosCorporais,
+  lerNivelDantian,
+  lerNivelMarEspiritual,
+  NIVEL_MAXIMO_DANTIAN,
+  NIVEL_MAXIMO_MAR_ESPIRITUAL,
+  PROGRESSO_MAXIMO_MERIDIANOS,
+  PROGRESSO_MAXIMO_REFINO_CORPORAL,
+  lerRefinamentosCorporais,
+  lerSaldosPci,
+  prepararAjusteSaldoPci,
+  prepararResetGeralCorpoImortal,
+  prepararResetSistemaCorpoImortal,
+  TIPOS_PCI,
+} from 'common/utils/corpoImortal';
 import {
   aplicarFalhaTribulacao,
   aplicarXpCultivo,
   calcularBonusCultivoTotal,
+  calcularPowerCombat,
   calcularPrimariosTotais,
   calcularProgressoCultivo,
   calcularSecundarios,
   calcularStatusMaximos,
+  arredondarResultado,
+  arredondarRecursosStatus,
   ordenarReinosCultivo,
   podeAdicionarPontoCultivo,
   removerBonusCultivoDosReinos,
@@ -47,6 +75,7 @@ import cultivoModalImg from 'pages/Personagens/Ficha/assets/cultivo-modal.webp';
 import cultivoFundoImg from 'pages/Personagens/Ficha/assets/cultivo-fundo.webp';
 import cultivoReinoImg from 'pages/Personagens/Ficha/assets/cultivo-reino.webp';
 import { useSaving } from 'context/SavingContext';
+import useConfirmacao from 'components/ConfirmDialog/useConfirmacao';
 import { PRIMARIOS_LABELS, SECUNDARIOS_LABELS, STATUS_LABELS } from '../constants';
 
 import {
@@ -76,6 +105,23 @@ import {
   CultivoMain,
   CultivoStatusRow,
   EstrelasRow,
+  CentralCultivo,
+  CentralCultivoTopo,
+  CentralCultivoTitulo,
+  PontosCorpoCard,
+  PciSaldosGrade,
+  PciDialogResumo,
+  PciSaldoItem,
+  CentralCultivacaoCard,
+  CentralCultivacaoInfo,
+  CentralCultivacaoReino,
+  FundacaoTitulo,
+  FundacaoGrid,
+  FundacaoCard,
+  FundacaoIcone,
+  FundacaoConteudo,
+  FundacaoProgresso,
+  FundacaoPlaceholder,
   ReinoBanner,
   ReinoTitulo,
   ResetActionDivider,
@@ -92,9 +138,187 @@ import {
   ResetCompleteText,
   ResetCompleteTitle,
   ResetList,
+  ResetConfirmacaoDialogEspacamento,
+  ResetConfirmacaoMensagem,
+  ResetarSistemaButton,
 } from '../cultivo/styles';
+import RefinoCorporal from '../cultivo/RefinoCorporal';
+import Dantian from '../cultivo/Dantian';
+import Meridianos from '../cultivo/Meridianos';
+import MarEspiritual from '../cultivo/MarEspiritual';
+import TalentoInato from '../cultivo/TalentoInato';
 
 import styled from 'styled-components';
+
+const PontosQuantidadeInput = styled.input`
+  box-sizing: border-box;
+  width: 42px;
+  height: 34px;
+  padding: 0 3px;
+  border: 1px solid rgba(232, 203, 133, 0.28);
+  border-radius: 9px;
+  background: rgba(15, 12, 24, 0.75);
+  color: var(--text-primary);
+  font: inherit;
+  font-weight: 800;
+  text-align: center;
+
+  &:focus-visible {
+    outline: 2px solid rgba(232, 203, 133, 0.7);
+    outline-offset: 2px;
+  }
+
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.55;
+  }
+
+  &::-webkit-inner-spin-button,
+  &::-webkit-outer-spin-button {
+    margin: 0;
+    -webkit-appearance: none;
+  }
+
+  &[type='number'] {
+    -moz-appearance: textfield;
+  }
+`;
+
+const SISTEMAS_RESET_CORPO = {
+  corporal: { sistema: 'refinoCorporal', nome: 'Refino Corporal' },
+  dantian: { sistema: 'dantian', nome: 'Dantian' },
+  meridianos: { sistema: 'meridianos', nome: 'Meridianos' },
+  espiritual: { sistema: 'marEspiritual', nome: 'Mar Espiritual' },
+};
+
+const PCI_ICONES = {
+  geral: AutoAwesomeIcon,
+  refinoCorporal: FitnessCenterIcon,
+  dantian: Brightness5Icon,
+  meridianos: RouteIcon,
+  marEspiritual: WavesIcon,
+};
+
+const criarMensagemConfirmacaoReset = (resetGeral, sistema) => {
+  const titulo = resetGeral
+    ? 'Reset geral do Corpo Imortal'
+    : `Somente ${sistema.nome} será reiniciado`;
+  const descricao = resetGeral
+    ? 'Os quatro sistemas serão zerados e os PCI investidos voltarão aos saldos de origem.'
+    : `O progresso e os benefícios de ${sistema.nome} serão removidos. Os PCI investidos serão devolvidos.`;
+  const consequencias = resetGeral
+    ? [
+        'Refino Corporal, Dantian, Meridianos e Mar Espiritual serão zerados.',
+        'Vida e Qi atuais serão ajustados aos novos valores máximos.',
+        'Reino, estrelas, EXP acumulada e Pontos de Cultivo serão preservados.',
+      ]
+    : [
+        'Os atributos e status derivados serão recalculados.',
+        'Vida e Qi atuais serão ajustados aos novos valores máximos.',
+        'Os outros três sistemas permanecerão intactos.',
+      ];
+
+  return (
+    <ResetConfirmacaoMensagem>
+      <span className="reset-confirmacao-resumo">
+        <span className="reset-confirmacao-icone">
+          <RestartAltIcon fontSize="small" aria-hidden="true" />
+        </span>
+        <span className="reset-confirmacao-texto">
+          <strong>{titulo}</strong>
+          <small>{descricao}</small>
+        </span>
+      </span>
+      <span className="reset-confirmacao-lista">
+        {consequencias.map(item => (
+          <span className="reset-confirmacao-item" key={item}>
+            <CheckCircleRoundedIcon aria-hidden="true" />
+            <span>{item}</span>
+          </span>
+        ))}
+      </span>
+    </ResetConfirmacaoMensagem>
+  );
+};
+
+const ajustarRecursoAposReset = (recurso, maximo) => {
+  if (!recurso || typeof recurso !== 'object' || Array.isArray(recurso)) {
+    return recurso;
+  }
+
+  const atual = Number(recurso.atual);
+  return {
+    ...recurso,
+    ...(Number.isFinite(atual) ? { atual: Math.min(arredondarResultado(atual), maximo) } : {}),
+    maximo,
+  };
+};
+
+const calcularPatchDerivadoAposReset = (personagem, patchReset) => {
+  const projetado = { ...personagem, ...patchReset };
+  const bonusCultivo = calcularBonusCultivoTotal(projetado.cultivoBonus ?? {});
+  const primariosTotais = calcularPrimariosTotais(
+    projetado.atributosBase,
+    projetado.atributosExtra,
+    projetado.atributosBonus,
+    bonusCultivo.primarios,
+    projetado.refinoCorporal,
+    projetado.marEspiritualNivel,
+  );
+  const secundariosTotais = calcularSecundarios(
+    primariosTotais,
+    projetado.secundariosBase,
+    projetado.secundariosExtra,
+    projetado.secundariosBonus,
+    bonusCultivo.secundarios,
+    projetado.refinoCorporal,
+    projetado.marEspiritualNivel,
+    projetado.dantianNivel,
+    projetado.meridianos,
+  );
+  const statusMaximosCalculados = calcularStatusMaximos(
+    primariosTotais,
+    projetado.status ?? {},
+    bonusCultivo.status,
+    projetado.refinoCorporal,
+    projetado.dantianNivel,
+    projetado.marEspiritualNivel,
+    projetado.meridianos,
+  );
+  const statusMaximosAtuais = projetado.statusMaximos ?? {};
+  const status = { ...(projetado.status ?? {}) };
+  let statusAtualizado = false;
+
+  ['hp', 'saude', 'energia', 'fadiga'].forEach(chave => {
+    if (!status[chave] || typeof status[chave] !== 'object' || Array.isArray(status[chave])) {
+      return;
+    }
+
+    const maximo =
+      chave === 'energia'
+        ? statusMaximosCalculados.energia
+        : chave === 'fadiga'
+          ? statusMaximosCalculados.fadiga
+          : statusMaximosCalculados.hp;
+    status[chave] = ajustarRecursoAposReset(status[chave], maximo);
+    statusAtualizado = true;
+  });
+  const statusArredondado = arredondarRecursosStatus(status, statusMaximosCalculados);
+
+  return {
+    atributosTotais: primariosTotais,
+    secundariosTotais,
+    powerCombat: calcularPowerCombat(primariosTotais, secundariosTotais),
+    statusMaximos: {
+      ...statusMaximosAtuais,
+      ...statusMaximosCalculados,
+      ...(Object.hasOwn(statusMaximosAtuais, 'saude') || status.saude
+        ? { saude: statusMaximosCalculados.hp }
+        : {}),
+    },
+    ...(statusAtualizado ? { status: statusArredondado } : {}),
+  };
+};
 
 // (Aviso deslocado; estilo FlashingWarning removido — não utilizado)
 
@@ -199,6 +423,33 @@ const HighlightWarning = styled.div`
 `;
 
 const CHAVE_CULTIVO_PADRAO = 'principal';
+
+const AREAS_CORPO_IMORTAL = [
+  {
+    chave: 'corporal',
+    nome: 'Refino Corporal',
+    descricao: 'Fortaleça e refine o corpo para suportar os caminhos do cultivo.',
+    Icon: FitnessCenterIcon,
+  },
+  {
+    chave: 'dantian',
+    nome: 'Dantian',
+    descricao: 'Desenvolva o núcleo que concentra e conduz a energia do cultivador.',
+    Icon: Brightness5Icon,
+  },
+  {
+    chave: 'meridianos',
+    nome: 'Meridianos',
+    descricao: 'Desenvolva os 35 pontos energéticos em três caminhos independentes.',
+    Icon: RouteIcon,
+  },
+  {
+    chave: 'espiritual',
+    nome: 'Mar Espiritual',
+    descricao: 'Expanda a consciência e o domínio sobre a energia espiritual.',
+    Icon: WavesIcon,
+  },
+];
 
 const normalizarNumero = valor => {
   if (typeof valor === 'number') {
@@ -369,7 +620,29 @@ const getIconeAtributo = chave => {
 };
 
 const CultivoModal = ({ open, onClose, personagem, onSave }) => {
-  const { executar } = useSaving();
+  const { executar, salvando } = useSaving();
+  const [confirmarResetCorpo, dialogoConfirmacaoResetCorpo] = useConfirmacao();
+  const saldosPciIniciais = useMemo(
+    () => lerSaldosPci(personagem),
+    [personagem],
+  );
+  const saldosPciChave = JSON.stringify(saldosPciIniciais);
+  const [saldosPci, setSaldosPci] = useState(saldosPciIniciais);
+  const saldosPciVisiveisRef = useRef(saldosPciIniciais);
+  const estadoPciSalvoRef = useRef(personagem);
+  const saldosPciSalvosRef = useRef(saldosPciIniciais);
+  const pciAjustesPendentesRef = useRef([]);
+  const pciSalvandoRef = useRef(false);
+  const personagemRef = useRef(personagem);
+  personagemRef.current = personagem;
+  const resetCorpoPendenteRef = useRef(false);
+
+  const refinamentosCorporais = lerRefinamentosCorporais(personagem);
+  const progressoRefinoCorporal = contarRefinamentosCorporais(refinamentosCorporais);
+  const progressoDantian = lerNivelDantian(personagem);
+  const progressoMeridianos = contarMeridianos(personagem.meridianos);
+  const progressoMarEspiritual = lerNivelMarEspiritual(personagem);
+  const [tela, setTela] = useState('central');
   const [subUniversos, setSubUniversos] = useState([]);
   const [carregandoSistemas, setCarregandoSistemas] = useState(false);
   const [reinosCatalogo, setReinosCatalogo] = useState([]);
@@ -382,6 +655,7 @@ const CultivoModal = ({ open, onClose, personagem, onSave }) => {
   const [estrelasPerdidasInput, setEstrelasPerdidasInput] = useState('');
   const [xpDialogAberto, setXpDialogAberto] = useState(false);
   const [pontosDialogAberto, setPontosDialogAberto] = useState(false);
+  const [pciDialogAberto, setPciDialogAberto] = useState(false);
   const [openPrimarios, setOpenPrimarios] = useState(true);
   const [openSecundarios, setOpenSecundarios] = useState(false);
   const [openStatus, setOpenStatus] = useState(false);
@@ -395,6 +669,147 @@ const CultivoModal = ({ open, onClose, personagem, onSave }) => {
   const [resetCompleto, setResetCompleto] = useState(false);
   const [limiteDialogAberto, setLimiteDialogAberto] = useState(false);
   const [limiteDialogInfo, setLimiteDialogInfo] = useState(null);
+  const sistemaResetAtual = SISTEMAS_RESET_CORPO[tela] ?? null;
+  const totalPciDisponivel = Object.values(saldosPci).reduce(
+    (total, saldo) => total + saldo,
+    0,
+  );
+
+  const handleSolicitarResetCorpo = useCallback(
+    async chaveSistema => {
+      if (resetCorpoPendenteRef.current || salvando) {
+        return undefined;
+      }
+
+      const resetGeral = chaveSistema === 'todos';
+      const sistema = SISTEMAS_RESET_CORPO[chaveSistema];
+      if (!resetGeral && !sistema) {
+        return undefined;
+      }
+
+      resetCorpoPendenteRef.current = true;
+      try {
+        const confirmado = await confirmarResetCorpo({
+          titulo: resetGeral
+            ? 'Resetar todo o Corpo Imortal?'
+            : `Resetar ${sistema.nome}?`,
+          mensagem: criarMensagemConfirmacaoReset(resetGeral, sistema),
+          confirmarTexto: 'Resetar',
+        });
+        if (!confirmado) {
+          return undefined;
+        }
+
+        return await executar(async () => {
+          const personagemAtual = personagemRef.current ?? {};
+          const reset = resetGeral
+            ? prepararResetGeralCorpoImortal(personagemAtual)
+            : prepararResetSistemaCorpoImortal(personagemAtual, sistema.sistema);
+          if (!reset) {
+            throw new Error('Não foi possível preparar o reset do Corpo Imortal.');
+          }
+
+          const patchDerivado = calcularPatchDerivadoAposReset(
+            personagemAtual,
+            reset.patch,
+          );
+          await onSave(
+            { ...reset.patch, ...patchDerivado },
+            { base: reset.base },
+          );
+        });
+      } finally {
+        resetCorpoPendenteRef.current = false;
+      }
+    },
+    [confirmarResetCorpo, executar, onSave, salvando],
+  );
+
+  useEffect(() => {
+    if (pciSalvandoRef.current || pciAjustesPendentesRef.current.length > 0) {
+      return;
+    }
+
+    estadoPciSalvoRef.current = personagem;
+    saldosPciSalvosRef.current = saldosPciIniciais;
+    saldosPciVisiveisRef.current = saldosPciIniciais;
+    setSaldosPci(saldosPciIniciais);
+  }, [personagem, personagem.id, saldosPciChave, saldosPciIniciais]);
+
+  const handleAjustarPci = useCallback(
+    (tipo, ajuste) => {
+      if (salvando && !pciSalvandoRef.current) return undefined;
+      const saldoVisivelNovo = saldosPciVisiveisRef.current[tipo] + ajuste;
+      if (
+        !TIPOS_PCI.some(item => item.id === tipo) ||
+        ![-1, 1].includes(ajuste) ||
+        saldoVisivelNovo < 0 ||
+        !Number.isSafeInteger(saldoVisivelNovo)
+      ) {
+        return undefined;
+      }
+
+      saldosPciVisiveisRef.current = {
+        ...saldosPciVisiveisRef.current,
+        [tipo]: saldoVisivelNovo,
+      };
+      pciAjustesPendentesRef.current.push({ tipo, ajuste });
+      setSaldosPci(saldosPciVisiveisRef.current);
+
+      if (pciSalvandoRef.current) {
+        return undefined;
+      }
+
+      pciSalvandoRef.current = true;
+      return executar(async () => {
+        try {
+          while (pciAjustesPendentesRef.current.length > 0) {
+            const { tipo: tipoPendente, ajuste } = pciAjustesPendentesRef.current.shift();
+            let ajustePendente = ajuste;
+            for (let indice = pciAjustesPendentesRef.current.length - 1; indice >= 0; indice -= 1) {
+              if (pciAjustesPendentesRef.current[indice].tipo !== tipoPendente) continue;
+              ajustePendente += pciAjustesPendentesRef.current[indice].ajuste;
+              pciAjustesPendentesRef.current.splice(indice, 1);
+            }
+            if (ajustePendente === 0) continue;
+
+            const ajustePreparado = prepararAjusteSaldoPci(
+              estadoPciSalvoRef.current,
+              tipoPendente,
+              ajustePendente,
+            );
+            if (!ajustePreparado) {
+              throw new Error('O ajuste resultaria em um saldo de PCI inválido.');
+            }
+
+            await onSave(ajustePreparado.patch, { base: ajustePreparado.base });
+            estadoPciSalvoRef.current = {
+              ...ajustePreparado.base,
+              ...ajustePreparado.patch,
+            };
+            saldosPciSalvosRef.current = lerSaldosPci(estadoPciSalvoRef.current);
+          }
+          return true;
+        } catch (error) {
+          pciAjustesPendentesRef.current = [];
+          saldosPciVisiveisRef.current = saldosPciSalvosRef.current;
+          setSaldosPci(saldosPciSalvosRef.current);
+          throw error;
+        } finally {
+          pciSalvandoRef.current = false;
+        }
+      }).then(resultado => {
+        if (!resultado) {
+          pciSalvandoRef.current = false;
+          pciAjustesPendentesRef.current = [];
+          saldosPciVisiveisRef.current = saldosPciSalvosRef.current;
+          setSaldosPci(saldosPciSalvosRef.current);
+        }
+        return resultado;
+      });
+    },
+    [executar, onSave, salvando],
+  );
 
   const universoId = personagem.universo;
   // `cultivo` é um mapa keyed por subUniverso; em universos sem múltiplos
@@ -523,6 +938,7 @@ const CultivoModal = ({ open, onClose, personagem, onSave }) => {
 
   useEffect(() => {
     if (open) {
+      setTela('central');
       setXpGanhoInput('');
       setAddMenuAnchor(null);
       setTribulacaoAberta(false);
@@ -576,8 +992,17 @@ const CultivoModal = ({ open, onClose, personagem, onSave }) => {
         personagem.atributosExtra,
         personagem.atributosBonus,
         bonusCultivoPrimarios,
+        personagem.refinoCorporal,
+        personagem.marEspiritualNivel,
       ),
-    [bonusCultivoPrimarios, personagem.atributosBase, personagem.atributosBonus, personagem.atributosExtra],
+    [
+      bonusCultivoPrimarios,
+      personagem.atributosBase,
+      personagem.atributosBonus,
+      personagem.atributosExtra,
+      personagem.refinoCorporal,
+      personagem.marEspiritualNivel,
+    ],
   );
   const secundariosTotais = useMemo(
     () =>
@@ -587,12 +1012,43 @@ const CultivoModal = ({ open, onClose, personagem, onSave }) => {
         personagem.secundariosExtra,
         personagem.secundariosBonus,
         bonusCultivoSecundarios,
+        personagem.refinoCorporal,
+        personagem.marEspiritualNivel,
+        personagem.dantianNivel,
+        personagem.meridianos,
       ),
-    [bonusCultivoSecundarios, personagem.secundariosBase, personagem.secundariosBonus, personagem.secundariosExtra, primariosTotais],
+    [
+      bonusCultivoSecundarios,
+      personagem.secundariosBase,
+      personagem.secundariosBonus,
+      personagem.secundariosExtra,
+      personagem.refinoCorporal,
+      personagem.marEspiritualNivel,
+      personagem.dantianNivel,
+      personagem.meridianos,
+      primariosTotais,
+    ],
   );
   const statusMaximos = useMemo(
-    () => calcularStatusMaximos(primariosTotais, personagem.status ?? {}, bonusCultivoStatus),
-    [bonusCultivoStatus, personagem.status, primariosTotais],
+    () =>
+      calcularStatusMaximos(
+        primariosTotais,
+        personagem.status ?? {},
+        bonusCultivoStatus,
+        personagem.refinoCorporal,
+        personagem.dantianNivel,
+        personagem.marEspiritualNivel,
+        personagem.meridianos,
+      ),
+    [
+      bonusCultivoStatus,
+      personagem.dantianNivel,
+      personagem.refinoCorporal,
+      personagem.marEspiritualNivel,
+      personagem.status,
+      personagem.meridianos,
+      primariosTotais,
+    ],
   );
   // A interface visual de Pontos mostrará sempre as três categorias (primários, secundários, status).
   // Os arrays e valores usados na renderização abaixo vêm diretamente dos constantes/valores calculados
@@ -713,9 +1169,22 @@ const CultivoModal = ({ open, onClose, personagem, onSave }) => {
     setAlocacoesPontos(mapa);
   }, [open, personagem?.cultivoBonus, reinoAtual]);
 
-  const handleAjustarPonto = useCallback(
-    (chave, delta) => {
+  const handleDefinirPontos = useCallback(
+    (chave, valorDigitado) => {
       if (!reinoAtual) {
+        return;
+      }
+
+      const proximoSolicitado =
+        typeof valorDigitado === 'function'
+          ? valorDigitado
+          : valorDigitado === ''
+            ? 0
+            : Number(valorDigitado);
+      if (
+        typeof proximoSolicitado !== 'function' &&
+        (!Number.isSafeInteger(proximoSolicitado) || proximoSolicitado < 0)
+      ) {
         return;
       }
 
@@ -727,20 +1196,27 @@ const CultivoModal = ({ open, onClose, personagem, onSave }) => {
 
       setAlocacoesPontos(prev => {
         const atual = normalizarNumero(prev[chave]);
-        const proximo = atual + delta;
-
-        if (proximo < 0) {
+        const proximo =
+          typeof proximoSolicitado === 'function'
+            ? proximoSolicitado(atual)
+            : proximoSolicitado;
+        if (!Number.isSafeInteger(proximo) || proximo < 0) {
+          return prev;
+        }
+        if (proximo === atual) {
           return prev;
         }
 
-        if (delta > 0) {
-          const totalAtual = Object.values(prev).reduce((soma, valor) => soma + normalizarNumero(valor), 0);
-          const totalProximo = totalAtual + delta;
+        const totalAtual = Object.values(prev).reduce(
+          (soma, valor) => soma + normalizarNumero(valor),
+          0,
+        );
+        const totalProximo = totalAtual - atual + proximo;
+        if (totalProximo > pontosDisponiveis) {
+          return prev;
+        }
 
-          if (totalProximo > pontosDisponiveis) {
-            return prev;
-          }
-
+        if (proximo > atual) {
           try {
             const limite = resolverLimiteCultivoPorAtributo(reinoAtual, categoria, chave);
             const podeAdicionar = podeAdicionarPontoCultivo({
@@ -766,6 +1242,13 @@ const CultivoModal = ({ open, onClose, personagem, onSave }) => {
       });
     },
     [pontosDisponiveis, reinoAtual],
+  );
+
+  const handleAjustarPonto = useCallback(
+    (chave, delta) => {
+      handleDefinirPontos(chave, atual => atual + delta);
+    },
+    [handleDefinirPontos],
   );
 
   const handleAplicarPontos = useCallback(async () => {
@@ -885,9 +1368,11 @@ const CultivoModal = ({ open, onClose, personagem, onSave }) => {
       open={open}
       onClose={onClose}
       fullWidth
-      maxWidth="md"
+      maxWidth={tela === 'corporal' || tela === 'meridianos' || tela === 'espiritual' ? 'lg' : 'md'}
       slotProps={{ paper: { sx: {
-          width: 'min(100%, 920px)',
+          width: tela === 'corporal' || tela === 'meridianos' || tela === 'espiritual'
+            ? 'min(100%, 1104px)'
+            : 'min(100%, 920px)',
           maxHeight: 'min(100vh, 94vh)',
           borderRadius: '22px',
           backgroundImage: `linear-gradient(rgba(10, 9, 19, 0.88), rgba(10, 9, 19, 0.88)), url(${cultivoModalImg})`,
@@ -900,15 +1385,248 @@ const CultivoModal = ({ open, onClose, personagem, onSave }) => {
       scroll="paper"
     >
       <DialogHeaderRow>
-        <DialogHeaderTitle style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-          <SelfImprovementIcon fontSize="small" /> Sistema de Cultivo
+        {tela !== 'central' &&
+          tela !== 'corporal' &&
+          tela !== 'cultivacao' &&
+          tela !== 'dantian' &&
+          tela !== 'meridianos' &&
+          tela !== 'espiritual' && (
+          <Button
+            type="button"
+            startIcon={<ArrowBackIcon />}
+            onClick={() => setTela('central')}
+            sx={{ color: 'var(--text-secondary)', textTransform: 'none', whiteSpace: 'nowrap' }}
+          >
+            Voltar
+          </Button>
+        )}
+        <DialogHeaderTitle style={{ display: 'flex', alignItems: 'center', gap: 8, flex: 1 }}>
+          <SelfImprovementIcon fontSize="small" />
+          {tela === 'central'
+            ? 'Central de Cultivo'
+            : tela === 'cultivacao'
+              ? 'Cultivação'
+              : AREAS_CORPO_IMORTAL.find(area => area.chave === tela)?.nome}
         </DialogHeaderTitle>
+        {tela === 'corporal' && (
+          <Tooltip title="Retornar à Central de Cultivo">
+            <DialogFecharButton
+              type="button"
+              aria-label="Retornar à Central de Cultivo"
+              onClick={() => setTela('central')}
+            >
+              <ArrowBackIcon fontSize="small" />
+            </DialogFecharButton>
+          </Tooltip>
+        )}
+        {tela === 'dantian' && (
+          <Tooltip title="Retornar à Central de Cultivo">
+            <DialogFecharButton
+              type="button"
+              aria-label="Retornar à Central de Cultivo"
+              onClick={() => setTela('central')}
+            >
+              <ArrowBackIcon fontSize="small" />
+            </DialogFecharButton>
+          </Tooltip>
+        )}
+        {tela === 'meridianos' && (
+          <Tooltip title="Retornar à Central de Cultivo">
+            <DialogFecharButton
+              type="button"
+              aria-label="Retornar à Central de Cultivo"
+              onClick={() => setTela('central')}
+            >
+              <ArrowBackIcon fontSize="small" />
+            </DialogFecharButton>
+          </Tooltip>
+        )}
+        {tela === 'espiritual' && (
+          <Tooltip title="Retornar à Central de Cultivo">
+            <DialogFecharButton
+              type="button"
+              aria-label="Retornar à Central de Cultivo"
+              onClick={() => setTela('central')}
+            >
+              <ArrowBackIcon fontSize="small" />
+            </DialogFecharButton>
+          </Tooltip>
+        )}
+        {tela === 'cultivacao' && (
+          <Tooltip title="Voltar à Central de Cultivo">
+            <DialogFecharButton
+              type="button"
+              aria-label="Voltar à Central de Cultivo"
+              onClick={() => setTela('central')}
+            >
+              <ArrowBackIcon fontSize="small" />
+            </DialogFecharButton>
+          </Tooltip>
+        )}
+        {sistemaResetAtual && (
+          <Tooltip title={`Resetar ${sistemaResetAtual.nome}`}>
+            <span>
+              <ResetarSistemaButton
+                type="button"
+                aria-label={`Resetar ${sistemaResetAtual.nome}`}
+                disabled={salvando}
+                onClick={() => handleSolicitarResetCorpo(tela)}
+              >
+                <RestartAltIcon fontSize="small" />
+              </ResetarSistemaButton>
+            </span>
+          </Tooltip>
+        )}
         <DialogFecharButton type="button" aria-label="Fechar" onClick={onClose}>
           <CloseIcon fontSize="small" />
         </DialogFecharButton>
       </DialogHeaderRow>
 
       <DialogContent sx={{ px: { xs: 2, sm: 3 }, pt: 2, pb: 3 }}>
+        {tela === 'central' ? (
+          <CentralCultivo>
+            <CentralCultivoTopo>
+              <CentralCultivoTitulo>
+                <h2>Desenvolvimento do Cultivador</h2>
+                <p>Escolha um caminho para continuar sua jornada.</p>
+              </CentralCultivoTitulo>
+              <PontosCorpoCard
+                type="button"
+                aria-label={`Gerenciar PCI: ${totalPciDisponivel} ${totalPciDisponivel === 1 ? 'disponível' : 'disponíveis'}`}
+                aria-haspopup="dialog"
+                aria-expanded={pciDialogAberto}
+                onClick={() => setPciDialogAberto(true)}
+              >
+                <span className="pci-total">
+                  {totalPciDisponivel} PCI {totalPciDisponivel === 1 ? 'disponível' : 'disponíveis'}
+                </span>
+                <span className="pci-manage">
+                  Gerenciar
+                  <SettingsRoundedIcon />
+                </span>
+              </PontosCorpoCard>
+            </CentralCultivoTopo>
+
+            <TalentoInato personagem={personagem} />
+
+            <CentralCultivacaoCard
+              type="button"
+              aria-label="Abrir Cultivação"
+              onClick={() => setTela('cultivacao')}
+            >
+              <CentralCultivacaoInfo>
+                <h3>Cultivação</h3>
+                <p>Avance pelos reinos, estrelas e sistemas de cultivo disponíveis.</p>
+              </CentralCultivacaoInfo>
+              <CentralCultivacaoReino>
+                {carregandoSistemas || carregandoReinos ? (
+                  <span>Carregando reino atual...</span>
+                ) : reinoAtual && cultivoMap[chaveAtual]?.reinoId ? (
+                  <>
+                    <strong>{getNome(reinoAtual)}</strong>
+                    <EstrelasRow aria-label={`${progresso.estrelas} estrelas`}>
+                      {Array.from({ length: reinoAtual.quantidadeSubReinos ?? 0 }).map((_, estrela) =>
+                        estrela < progresso.estrelas ? (
+                          <StarRoundedIcon key={estrela} fontSize="small" />
+                        ) : (
+                          <StarOutlineRoundedIcon key={estrela} fontSize="small" sx={{ color: 'var(--text-muted)' }} />
+                        ),
+                      )}
+                    </EstrelasRow>
+                  </>
+                ) : (
+                  <strong>Cultivo ainda não iniciado</strong>
+                )}
+                <span>Acessar Cultivação <ArrowForwardIcon sx={{ fontSize: 16, verticalAlign: 'middle' }} /></span>
+              </CentralCultivacaoReino>
+            </CentralCultivacaoCard>
+
+            <FundacaoTitulo>Fundação do Corpo Imortal</FundacaoTitulo>
+            <FundacaoGrid>
+              {AREAS_CORPO_IMORTAL.map(({ chave, nome, descricao, Icon }) => {
+                const progresso =
+                  chave === 'corporal'
+                    ? progressoRefinoCorporal
+                    : chave === 'dantian'
+                      ? progressoDantian
+                      : chave === 'meridianos'
+                        ? progressoMeridianos
+                        : chave === 'espiritual'
+                          ? progressoMarEspiritual
+                        : 0;
+                const limiteProgresso =
+                  chave === 'corporal'
+                    ? PROGRESSO_MAXIMO_REFINO_CORPORAL
+                    : chave === 'espiritual'
+                    ? NIVEL_MAXIMO_MAR_ESPIRITUAL
+                    : chave === 'dantian'
+                      ? NIVEL_MAXIMO_DANTIAN
+                      : PROGRESSO_MAXIMO_MERIDIANOS;
+                return (
+                  <FundacaoCard
+                    key={chave}
+                    type="button"
+                    $tipo={chave}
+                    aria-label={`Abrir ${nome}`}
+                    onClick={() => setTela(chave)}
+                  >
+                    <FundacaoIcone>
+                      <Icon fontSize="small" />
+                    </FundacaoIcone>
+                    <FundacaoConteudo>
+                      <strong>{nome}</strong>
+                      <span>{descricao}</span>
+                      <FundacaoProgresso
+                        aria-label={`${nome}: progresso ${progresso} de ${limiteProgresso}`}
+                      >
+                        <i />
+                        {progresso} / {limiteProgresso}
+                      </FundacaoProgresso>
+                    </FundacaoConteudo>
+                  </FundacaoCard>
+                );
+              })}
+            </FundacaoGrid>
+          </CentralCultivo>
+        ) : tela === 'corporal' ? (
+          <RefinoCorporal personagem={personagem} onSave={onSave} />
+        ) : tela === 'dantian' ? (
+          <Dantian personagem={personagem} onSave={onSave} />
+        ) : tela === 'meridianos' ? (
+          <Meridianos
+            personagem={personagem}
+            onSave={onSave}
+          />
+        ) : tela === 'espiritual' ? (
+          <MarEspiritual personagem={personagem} onSave={onSave} />
+        ) : tela !== 'cultivacao' ? (
+          (() => {
+            const area = AREAS_CORPO_IMORTAL.find(item => item.chave === tela);
+            if (!area) {
+              return null;
+            }
+            const Icon = area.Icon;
+            return (
+              <FundacaoPlaceholder $tipo={area.chave}>
+                <FundacaoIcone>
+                  <Icon fontSize="small" />
+                </FundacaoIcone>
+                <h2>{area.nome}</h2>
+                <p>{area.descricao}</p>
+                <p>Esta interface é provisória. As mecânicas serão implementadas posteriormente.</p>
+                <Button
+                  type="button"
+                  startIcon={<ArrowBackIcon />}
+                  onClick={() => setTela('central')}
+                  sx={{ alignSelf: 'flex-start', color: 'var(--text-primary)', textTransform: 'none' }}
+                >
+                  Retornar à central
+                </Button>
+              </FundacaoPlaceholder>
+            );
+          })()
+        ) : (
+          <>
         {carregandoSistemas && (
           <div style={{ display: 'flex', justifyContent: 'center', marginTop: 12 }}>
             <CircularProgress size={28} sx={{ color: 'var(--color-primary)' }} />
@@ -1151,7 +1869,12 @@ const CultivoModal = ({ open, onClose, personagem, onSave }) => {
             </CultivoAside>
           </CultivoLayout>
         )}
+          </>
+        )}
       </DialogContent>
+
+      {dialogoConfirmacaoResetCorpo}
+      <ResetConfirmacaoDialogEspacamento />
 
       <Dialog open={xpDialogAberto} onClose={() => setXpDialogAberto(false)} fullWidth maxWidth="xs">
         <DialogHeaderRow>
@@ -1452,9 +2175,19 @@ const CultivoModal = ({ open, onClose, personagem, onSave }) => {
 
                         {permitido ? (
                           <div style={{ display: 'flex', justifyContent: 'center', gap: 8, marginTop: 12 }}>
-                            <button type="button" onClick={() => handleAjustarPonto(chave, -1)} disabled={quantidadeAtual <= 0} style={{ width: 34, height: 34, borderRadius: '50%', border: '1px solid rgba(255,255,255,0.06)', background: 'transparent', color: 'var(--text-primary)' }}>−</button>
-                            <div style={{ minWidth: 34, textAlign: 'center', fontWeight: 800 }}>{quantidadeAtual}</div>
-                            <button type="button" onClick={() => handleAjustarPonto(chave, 1)} style={{ width: 34, height: 34, borderRadius: '50%', border: '1px solid rgba(232,203,133,0.28)', background: 'rgba(232,203,133,0.04)', color: 'var(--status-gold-strong)' }}>+</button>
+                            <button type="button" aria-label={`Remover 1 ponto de ${label}`} onClick={() => handleAjustarPonto(chave, -1)} disabled={quantidadeAtual <= 0} style={{ width: 34, height: 34, borderRadius: '50%', border: '1px solid rgba(255,255,255,0.06)', background: 'transparent', color: 'var(--text-primary)' }}>−</button>
+                            <PontosQuantidadeInput
+                              type="number"
+                              min="0"
+                              step="1"
+                              inputMode="numeric"
+                              aria-label={`Pontos de cultivo para ${label}`}
+                              value={quantidadeAtual}
+                              disabled={!permitido}
+                              onFocus={event => event.currentTarget.select()}
+                              onChange={event => handleDefinirPontos(chave, event.target.value)}
+                            />
+                            <button type="button" aria-label={`Adicionar 1 ponto de ${label}`} onClick={() => handleAjustarPonto(chave, 1)} style={{ width: 34, height: 34, borderRadius: '50%', border: '1px solid rgba(232,203,133,0.28)', background: 'rgba(232,203,133,0.04)', color: 'var(--status-gold-strong)' }}>+</button>
                           </div>
                         ) : (
                           <div
@@ -1577,9 +2310,19 @@ const CultivoModal = ({ open, onClose, personagem, onSave }) => {
 
                         {permitido ? (
                           <div style={{ display: 'flex', justifyContent: 'center', gap: 8, marginTop: 12 }}>
-                            <button type="button" onClick={() => handleAjustarPonto(chave, -1)} disabled={quantidadeAtual <= 0} style={{ width: 34, height: 34, borderRadius: '50%', border: '1px solid rgba(255,255,255,0.06)', background: 'transparent', color: 'var(--text-primary)' }}>−</button>
-                            <div style={{ minWidth: 32, textAlign: 'center', fontWeight: 800 }}>{quantidadeAtual}</div>
-                            <button type="button" onClick={() => handleAjustarPonto(chave, 1)} style={{ width: 34, height: 34, borderRadius: '50%', border: '1px solid rgba(232,203,133,0.22)', background: 'rgba(232,203,133,0.03)', color: 'var(--status-gold-strong)' }}>+</button>
+                            <button type="button" aria-label={`Remover 1 ponto de ${label}`} onClick={() => handleAjustarPonto(chave, -1)} disabled={quantidadeAtual <= 0} style={{ width: 34, height: 34, borderRadius: '50%', border: '1px solid rgba(255,255,255,0.06)', background: 'transparent', color: 'var(--text-primary)' }}>−</button>
+                            <PontosQuantidadeInput
+                              type="number"
+                              min="0"
+                              step="1"
+                              inputMode="numeric"
+                              aria-label={`Pontos de cultivo para ${label}`}
+                              value={quantidadeAtual}
+                              disabled={!permitido}
+                              onFocus={event => event.currentTarget.select()}
+                              onChange={event => handleDefinirPontos(chave, event.target.value)}
+                            />
+                            <button type="button" aria-label={`Adicionar 1 ponto de ${label}`} onClick={() => handleAjustarPonto(chave, 1)} style={{ width: 34, height: 34, borderRadius: '50%', border: '1px solid rgba(232,203,133,0.22)', background: 'rgba(232,203,133,0.03)', color: 'var(--status-gold-strong)' }}>+</button>
                           </div>
                         ) : (
                           <div
@@ -1702,9 +2445,19 @@ const CultivoModal = ({ open, onClose, personagem, onSave }) => {
 
                         {permitido ? (
                           <div style={{ display: 'flex', justifyContent: 'center', gap: 8, marginTop: 12 }}>
-                            <button type="button" onClick={() => handleAjustarPonto(chave, -1)} disabled={quantidadeAtual <= 0} style={{ width: 34, height: 34, borderRadius: '50%', border: '1px solid rgba(255,255,255,0.06)', background: 'transparent', color: 'var(--text-primary)' }}>−</button>
-                            <div style={{ minWidth: 32, textAlign: 'center', fontWeight: 800 }}>{quantidadeAtual}</div>
-                            <button type="button" onClick={() => handleAjustarPonto(chave, 1)} style={{ width: 34, height: 34, borderRadius: '50%', border: '1px solid rgba(232,203,133,0.22)', background: 'rgba(232,203,133,0.03)', color: 'var(--status-gold-strong)' }}>+</button>
+                            <button type="button" aria-label={`Remover 1 ponto de ${label}`} onClick={() => handleAjustarPonto(chave, -1)} disabled={quantidadeAtual <= 0} style={{ width: 34, height: 34, borderRadius: '50%', border: '1px solid rgba(255,255,255,0.06)', background: 'transparent', color: 'var(--text-primary)' }}>−</button>
+                            <PontosQuantidadeInput
+                              type="number"
+                              min="0"
+                              step="1"
+                              inputMode="numeric"
+                              aria-label={`Pontos de cultivo para ${label}`}
+                              value={quantidadeAtual}
+                              disabled={!permitido}
+                              onFocus={event => event.currentTarget.select()}
+                              onChange={event => handleDefinirPontos(chave, event.target.value)}
+                            />
+                            <button type="button" aria-label={`Adicionar 1 ponto de ${label}`} onClick={() => handleAjustarPonto(chave, 1)} style={{ width: 34, height: 34, borderRadius: '50%', border: '1px solid rgba(232,203,133,0.22)', background: 'rgba(232,203,133,0.03)', color: 'var(--status-gold-strong)' }}>+</button>
                           </div>
                         ) : (
                           <div
@@ -1736,6 +2489,124 @@ const CultivoModal = ({ open, onClose, personagem, onSave }) => {
             sx={{ borderRadius: '14px', minWidth: 160 }}
           >
             Aplicar
+          </Button>
+        </DialogActions>
+      </Dialog>
+
+      <Dialog
+        open={pciDialogAberto}
+        onClose={() => setPciDialogAberto(false)}
+        fullWidth
+        maxWidth="sm"
+        aria-labelledby="gerenciar-pci-titulo"
+        slotProps={{
+          paper: {
+            sx: {
+              width: 'min(100%, 620px)',
+              maxHeight: 'min(100vh, 90vh)',
+              borderRadius: '20px',
+              background: 'linear-gradient(145deg, rgba(20, 17, 31, 0.98), rgba(10, 9, 19, 0.98))',
+              border: '1px solid rgba(232, 203, 133, 0.2)',
+              ...PAPER_TELA_CHEIA,
+            },
+          },
+        }}
+      >
+        <DialogHeaderRow>
+          <DialogHeaderTitle id="gerenciar-pci-titulo" style={{ flex: 1 }}>
+            Gerenciar Pontos do Corpo Imortal
+          </DialogHeaderTitle>
+          <DialogFecharButton
+            type="button"
+            aria-label="Fechar gerenciamento de PCI"
+            onClick={() => setPciDialogAberto(false)}
+          >
+            <CloseIcon fontSize="small" />
+          </DialogFecharButton>
+        </DialogHeaderRow>
+        <DialogContent sx={{ px: { xs: 2, sm: 3 }, py: 2 }}>
+          <PciDialogResumo
+            role="status"
+            aria-live="polite"
+            aria-label={`Total PCI disponível: ${totalPciDisponivel}`}
+          >
+            Total disponível:{' '}
+            <strong>
+              {totalPciDisponivel} PCI {totalPciDisponivel === 1 ? 'disponível' : 'disponíveis'}
+            </strong>
+          </PciDialogResumo>
+          <PciSaldosGrade>
+            {TIPOS_PCI.map(tipo => {
+              const IconePci = PCI_ICONES[tipo.id];
+              return (
+                <PciSaldoItem
+                  key={tipo.id}
+                  data-pci={tipo.id}
+                  aria-label={`${tipo.nome}: ${saldosPci[tipo.id]}`}
+                >
+                  <div className="pci-saldo-info">
+                    <span className="pci-icon" aria-hidden="true">
+                      <IconePci fontSize="small" />
+                    </span>
+                    <div className="pci-detalhe">
+                      <strong>{tipo.nome}</strong>
+                      <span>Saldo disponível</span>
+                    </div>
+                  </div>
+                  <strong className="pci-quantidade">{saldosPci[tipo.id]}</strong>
+                  <div className="pci-saldo-controles">
+                    <Tooltip title={`Remover 1 ${tipo.nome}`}>
+                      <span>
+                        <button
+                          type="button"
+                          aria-label={`Remover 1 ${tipo.nome}`}
+                          disabled={
+                            (salvando && !pciSalvandoRef.current) ||
+                            saldosPci[tipo.id] === 0
+                          }
+                          onClick={() => handleAjustarPci(tipo.id, -1)}
+                        >
+                          −
+                        </button>
+                      </span>
+                    </Tooltip>
+                    <Tooltip title={`Adicionar 1 ${tipo.nome}`}>
+                      <span>
+                        <button
+                          type="button"
+                          aria-label={`Adicionar 1 ${tipo.nome}`}
+                          disabled={
+                            (salvando && !pciSalvandoRef.current) ||
+                            !Number.isSafeInteger(saldosPci[tipo.id] + 1)
+                          }
+                          onClick={() => handleAjustarPci(tipo.id, 1)}
+                        >
+                          +
+                        </button>
+                      </span>
+                    </Tooltip>
+                  </div>
+                </PciSaldoItem>
+              );
+            })}
+          </PciSaldosGrade>
+        </DialogContent>
+        <DialogActions
+          sx={{
+            justifyContent: 'flex-start',
+            px: 3,
+            py: 2,
+            borderTop: '1px solid rgba(255, 255, 255, 0.07)',
+          }}
+        >
+          <Button
+            color="error"
+            startIcon={<RestartAltIcon />}
+            disabled={salvando}
+            onClick={() => handleSolicitarResetCorpo('todos')}
+            sx={{ borderRadius: '10px', textTransform: 'none' }}
+          >
+            Resetar todos os sistemas
           </Button>
         </DialogActions>
       </Dialog>

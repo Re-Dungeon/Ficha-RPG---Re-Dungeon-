@@ -66,12 +66,19 @@ const VeiasAstraisTab = ({ personagem, onSave }) => {
     personagem.atributosExtra,
     personagem.atributosBonus,
     bonusCultivoTotal.primarios,
+    personagem.refinoCorporal,
+    personagem.marEspiritualNivel,
   );
   const secundariosTotais = calcularSecundarios(
     primariosTotais,
     personagem.secundariosBase,
     personagem.secundariosExtra,
     personagem.secundariosBonus,
+    {},
+    personagem.refinoCorporal,
+    personagem.marEspiritualNivel,
+    personagem.dantianNivel,
+    personagem.meridianos,
   );
   const powerCombat = calcularPowerCombat(primariosTotais, secundariosTotais);
 

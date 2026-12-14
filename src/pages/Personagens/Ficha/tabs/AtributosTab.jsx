@@ -6,6 +6,7 @@ import {
   calcularBonusCultivoTotal,
   calcularPowerCombat,
   calcularPrimariosTotais,
+  arredondarRecursosStatus,
   calcularSecundarios,
   calcularStatusMaximos,
 } from 'common/utils/formulas';
@@ -69,6 +70,8 @@ const AtributosFormBody = ({
     values.atributosExtra,
     values.atributosBonus,
     bonusCultivoTotal.primarios,
+    personagem.refinoCorporal,
+    personagem.marEspiritualNivel,
   );
   const secundariosTotais = calcularSecundarios(
     primariosTotais,
@@ -76,8 +79,20 @@ const AtributosFormBody = ({
     values.secundariosExtra,
     values.secundariosBonus,
     bonusCultivoTotal.secundarios,
+    personagem.refinoCorporal,
+    personagem.marEspiritualNivel,
+    personagem.dantianNivel,
+    personagem.meridianos,
   );
-  const statusMaximos = calcularStatusMaximos(primariosTotais, values.status, bonusCultivoTotal.status);
+  const statusMaximos = calcularStatusMaximos(
+    primariosTotais,
+    values.status,
+    bonusCultivoTotal.status,
+    personagem.refinoCorporal,
+    personagem.dantianNivel,
+    personagem.marEspiritualNivel,
+    personagem.meridianos,
+  );
   const powerCombat = calcularPowerCombat(primariosTotais, secundariosTotais);
   const pontosPrimarios = Object.values(primariosTotais).reduce(
     (total, valor) => total + valor,
@@ -214,6 +229,8 @@ const AtributosTab = ({ personagem, onSave, onExcluir }) => {
           values.atributosExtra,
           values.atributosBonus,
           bonusCultivoTotal.primarios,
+          personagem.refinoCorporal,
+          personagem.marEspiritualNivel,
         );
         const secundariosTotais = calcularSecundarios(
           primariosTotais,
@@ -221,18 +238,33 @@ const AtributosTab = ({ personagem, onSave, onExcluir }) => {
           values.secundariosExtra,
           values.secundariosBonus,
           bonusCultivoTotal.secundarios,
+          personagem.refinoCorporal,
+          personagem.marEspiritualNivel,
+          personagem.dantianNivel,
+          personagem.meridianos,
         );
+        const statusMaximos = calcularStatusMaximos(
+          primariosTotais,
+          values.status,
+          bonusCultivoTotal.status,
+          personagem.refinoCorporal,
+          personagem.dantianNivel,
+          personagem.marEspiritualNivel,
+          personagem.meridianos,
+        );
+        const status = arredondarRecursosStatus(values.status, statusMaximos);
         const payload = {
           ...values,
+          status,
           atributosTotais: primariosTotais,
           secundariosTotais,
-          statusMaximos: calcularStatusMaximos(primariosTotais, values.status, bonusCultivoTotal.status),
+          statusMaximos,
           powerCombat: calcularPowerCombat(primariosTotais, secundariosTotais),
         };
         await executar(() => onSave(payload, { base: baseRef.current }));
         // Limpa o "sujo"; o próximo personagem que chegar (já com o que foi
         // gravado) reinicia o formulário pelo efeito do FormBody.
-        resetForm({ values });
+        resetForm({ values: { ...values, status } });
         limparRascunho();
         setRascunhoDisponivel(null);
       } catch {
@@ -241,7 +273,16 @@ const AtributosTab = ({ personagem, onSave, onExcluir }) => {
         setSubmitting(false);
       }
     },
-    [onSave, limparRascunho, executar, personagem.cultivoBonus],
+    [
+      onSave,
+      limparRascunho,
+      executar,
+      personagem.cultivoBonus,
+      personagem.refinoCorporal,
+      personagem.marEspiritualNivel,
+      personagem.dantianNivel,
+      personagem.meridianos,
+    ],
   );
 
   return (
