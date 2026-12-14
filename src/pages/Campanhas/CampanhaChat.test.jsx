@@ -1222,9 +1222,11 @@ describe('CampanhaChat', () => {
           expect.any(Function),
         );
         const aldric = container.querySelector('[data-token-id="t1"]');
-        expect(aldric.querySelector('[data-barra="pv"] > span')).toHaveStyle({
-          width: '50%',
-        });
+        await waitFor(() =>
+          expect(aldric.querySelector('[data-barra="pv"] > span')).toHaveStyle({
+            width: '50%',
+          }),
+        );
         await waitFor(() =>
           expect(aldric.querySelector('[data-condicao="c1"] img')).toHaveAttribute(
             'src',

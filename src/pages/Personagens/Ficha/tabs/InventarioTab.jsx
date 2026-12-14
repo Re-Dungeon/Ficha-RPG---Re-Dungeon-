@@ -107,8 +107,17 @@ const InventarioTab = ({ personagem, inventarioAtualizacoes }) => {
         personagem.atributosExtra,
         personagem.atributosBonus,
         bonusCultivoTotal.primarios,
+        personagem.refinoCorporal,
+        personagem.marEspiritualNivel,
       ),
-    [bonusCultivoTotal.primarios, personagem.atributosBase, personagem.atributosBonus, personagem.atributosExtra],
+    [
+      bonusCultivoTotal.primarios,
+      personagem.atributosBase,
+      personagem.atributosBonus,
+      personagem.atributosExtra,
+      personagem.refinoCorporal,
+      personagem.marEspiritualNivel,
+    ],
   );
 
   const itensParaEspaco = itens.map(item => ({

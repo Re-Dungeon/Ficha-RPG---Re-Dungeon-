@@ -1033,6 +1033,8 @@ export const validarPontosRecompensaAptidao = ({
   atributosExtra = {},
   atributosBonus = {},
   bonusCultivoPrimarios = {},
+  refinoCorporal = {},
+  marEspiritualNivel = 0,
   aptidoesGanhas = 0,
   recompensaPendente = false,
   mestreConcedeuPonto = false,
@@ -1045,6 +1047,8 @@ export const validarPontosRecompensaAptidao = ({
       atributosExtra,
       atributosBonus,
       bonusCultivoPrimarios,
+      refinoCorporal,
+      marEspiritualNivel,
     );
     const maximoSemPendente = calcularMaximoAptidoes(primariosSemPendente, ganhasSemPendente);
 
@@ -1070,6 +1074,8 @@ export const validarPontosRecompensaAptidao = ({
     atributosExtra,
     atributosBonus,
     bonusCultivoPrimarios,
+    refinoCorporal,
+    marEspiritualNivel,
   );
   const maximoAntes = calcularMaximoAptidoes(primariosTotais, ganhasAntes);
   const pontoAdicionalConcedido = Boolean(mestreConcedeuPonto);

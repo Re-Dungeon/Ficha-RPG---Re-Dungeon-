@@ -1,4 +1,4 @@
-import styled from 'styled-components';
+import styled, { createGlobalStyle } from 'styled-components';
 import cultivoCardImg from 'pages/Personagens/Ficha/assets/cultivo-card.webp';
 
 // Layout de duas colunas: painel principal (Reino atual + progresso) e a trilha
@@ -83,6 +83,523 @@ export const CultivoStatusRow = styled.div`
   align-items: baseline;
   justify-content: space-between;
   flex-wrap: wrap;
+`;
+
+const coresFundacao = {
+  corporal: '#e98972',
+  dantian: '#d9a441',
+  meridianos: '#6fbf9f',
+  espiritual: '#8b9cf5',
+};
+
+export const CentralCultivo = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+`;
+
+export const CentralCultivoTopo = styled.div`
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+
+  @media (max-width: 599.95px) {
+    align-items: stretch;
+    flex-direction: column;
+  }
+`;
+
+export const CentralCultivoTitulo = styled.div`
+  h2 {
+    margin: 0;
+    color: var(--status-gold-strong);
+    font-family: 'Cinzel', Georgia, 'Times New Roman', serif;
+    font-size: 1.35rem;
+  }
+
+  p {
+    margin: 6px 0 0;
+    color: var(--text-secondary);
+    font-size: 0.88rem;
+  }
+`;
+
+export const PontosCorpoCard = styled.button`
+  all: unset;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-shrink: 0;
+  width: min(100%, 300px, calc(100vw - 330px));
+  min-height: 60px;
+  padding: 10px 14px;
+  border: 1px solid rgba(232, 203, 133, 0.28);
+  border-radius: 14px;
+  background: linear-gradient(135deg, rgba(232, 203, 133, 0.12), rgba(232, 203, 133, 0.03));
+  color: var(--text-primary);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.18s ease, background 0.18s ease, transform 0.18s ease;
+
+  @media (max-width: 599.95px) {
+    width: 100%;
+  }
+
+  &:hover {
+    border-color: rgba(232, 203, 133, 0.58);
+    background: linear-gradient(135deg, rgba(232, 203, 133, 0.17), rgba(232, 203, 133, 0.05));
+    transform: translateY(-1px);
+  }
+
+  &:focus-visible {
+    outline: 2px solid rgba(232, 203, 133, 0.8);
+    outline-offset: 3px;
+  }
+
+  .pci-total {
+    color: var(--status-gold-strong);
+    font-size: 1rem;
+    font-weight: 800;
+    white-space: nowrap;
+  }
+
+  .pci-manage {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--text-secondary);
+    font-size: 0.76rem;
+    white-space: nowrap;
+
+    svg {
+      color: var(--status-gold-strong);
+      font-size: 1.15rem;
+    }
+  }
+`;
+
+export const ResetarSistemaButton = styled.button`
+  all: unset;
+  box-sizing: border-box;
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(233, 137, 114, 0.22);
+  border-radius: 8px;
+  background: rgba(233, 137, 114, 0.04);
+  color: #e98972;
+  cursor: pointer;
+
+  &:hover:not(:disabled) {
+    border-color: rgba(233, 137, 114, 0.5);
+    background: rgba(233, 137, 114, 0.12);
+  }
+
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
+`;
+
+export const ResetConfirmacaoMensagem = styled.span`
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+  color: var(--text-primary);
+
+  .reset-confirmacao-resumo {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 12px;
+    border: 1px solid rgba(233, 137, 114, 0.3);
+    border-radius: 12px;
+    background: linear-gradient(
+      120deg,
+      rgba(233, 137, 114, 0.12),
+      rgba(233, 137, 114, 0.035)
+    );
+  }
+
+  .reset-confirmacao-icone {
+    display: grid;
+    flex: 0 0 32px;
+    width: 32px;
+    height: 32px;
+    place-items: center;
+    border: 1px solid rgba(233, 137, 114, 0.32);
+    border-radius: 10px;
+    background: rgba(233, 137, 114, 0.1);
+    color: #f0a08a;
+  }
+
+  .reset-confirmacao-texto {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+  }
+
+  .reset-confirmacao-texto strong {
+    color: #f0c2b5;
+    font-size: 0.82rem;
+  }
+
+  .reset-confirmacao-texto small {
+    color: var(--text-secondary);
+    font-size: 0.74rem;
+    line-height: 1.5;
+  }
+
+  .reset-confirmacao-lista {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .reset-confirmacao-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 8px 10px;
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    border-radius: 9px;
+    background: rgba(255, 255, 255, 0.025);
+    color: var(--text-secondary);
+    font-size: 0.72rem;
+    line-height: 1.45;
+  }
+
+  .reset-confirmacao-item svg {
+    flex: 0 0 auto;
+    margin-top: 1px;
+    color: #d3a08d;
+    font-size: 0.95rem;
+  }
+`;
+
+export const ResetConfirmacaoDialogEspacamento = createGlobalStyle`
+  .MuiDialog-paper:has(.reset-confirmacao-resumo) > form > #confirm-dialog-titulo {
+    padding-top: 24px;
+  }
+
+  .MuiDialog-paper:has(.reset-confirmacao-resumo) > form > .MuiDialogContent-root {
+    padding-top: 16px;
+  }
+`;
+
+export const PciSaldosGrade = styled.div`
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+
+  @media (max-width: 599.95px) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+`;
+
+export const PciDialogResumo = styled.div`
+  margin-bottom: 14px;
+  padding: 10px 12px;
+  border: 1px solid rgba(232, 203, 133, 0.18);
+  border-radius: 10px;
+  background: rgba(232, 203, 133, 0.05);
+  color: var(--text-secondary);
+  font-size: 0.82rem;
+
+  strong {
+    color: var(--status-gold-strong);
+  }
+`;
+
+export const PciSaldoItem = styled.div`
+  --pci-cor: #e8cb85;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-width: 0;
+  padding: 10px;
+  border: 1px solid color-mix(in srgb, var(--pci-cor) 40%, transparent);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--pci-cor) 8%, transparent);
+
+  &[data-pci='refinoCorporal'] {
+    --pci-cor: #e98972;
+  }
+
+  &[data-pci='dantian'] {
+    --pci-cor: #e5c578;
+  }
+
+  &[data-pci='meridianos'] {
+    --pci-cor: #6fbf9f;
+  }
+
+  &[data-pci='marEspiritual'] {
+    --pci-cor: #bba6ff;
+  }
+
+  .pci-saldo-info {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    min-width: 0;
+  }
+
+  .pci-icon {
+    display: grid;
+    flex: 0 0 34px;
+    width: 34px;
+    height: 34px;
+    place-items: center;
+    border: 1px solid color-mix(in srgb, var(--pci-cor) 45%, transparent);
+    border-radius: 10px;
+    background: color-mix(in srgb, var(--pci-cor) 14%, transparent);
+    color: var(--pci-cor);
+  }
+
+  .pci-detalhe {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+
+  .pci-detalhe strong {
+    overflow: hidden;
+    color: var(--text-primary);
+    font-size: 0.78rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .pci-detalhe span {
+    color: var(--text-secondary);
+    font-size: 0.67rem;
+  }
+
+  .pci-quantidade {
+    color: var(--pci-cor);
+    font-size: 1rem;
+  }
+
+  .pci-saldo-controles {
+    display: flex;
+    flex: 0 0 auto;
+    gap: 6px;
+  }
+
+  .pci-saldo-controles button {
+    display: grid;
+    width: 32px;
+    height: 32px;
+    place-items: center;
+    border: 1px solid color-mix(in srgb, var(--pci-cor) 45%, transparent);
+    border-radius: 9px;
+    background: color-mix(in srgb, var(--pci-cor) 10%, transparent);
+    color: var(--pci-cor);
+    font-size: 1.15rem;
+    line-height: 1;
+    cursor: pointer;
+    transition: background 0.18s ease, opacity 0.18s ease;
+  }
+
+  .pci-saldo-controles button:hover:not(:disabled) {
+    background: color-mix(in srgb, var(--pci-cor) 22%, transparent);
+  }
+
+  .pci-saldo-controles button:focus-visible {
+    outline: 2px solid var(--pci-cor);
+    outline-offset: 2px;
+  }
+
+  .pci-saldo-controles button:disabled {
+    cursor: not-allowed;
+    opacity: 0.45;
+  }
+`;
+
+export const CentralCultivacaoCard = styled.button`
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  width: 100%;
+  padding: 20px;
+  border: 1px solid rgba(232, 203, 133, 0.42);
+  border-radius: 20px;
+  background-image: linear-gradient(90deg, rgba(13, 10, 20, 0.9), rgba(13, 10, 20, 0.58)),
+    url(${cultivoCardImg});
+  background-size: cover;
+  background-position: center;
+  color: var(--text-primary);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.2s ease, transform 0.2s ease;
+
+  &:hover {
+    border-color: var(--status-gold-strong);
+    transform: translateY(-2px);
+  }
+
+  @media (max-width: 599.95px) {
+    align-items: flex-start;
+    flex-direction: column;
+    padding: 16px;
+  }
+`;
+
+export const CentralCultivacaoInfo = styled.div`
+  min-width: 0;
+
+  h3 {
+    margin: 0;
+    color: var(--status-gold-strong);
+    font-family: 'Cinzel', Georgia, 'Times New Roman', serif;
+    font-size: 1.2rem;
+  }
+
+  p {
+    margin: 6px 0 0;
+    color: var(--text-secondary);
+    font-size: 0.86rem;
+  }
+`;
+
+export const CentralCultivacaoReino = styled.div`
+  display: flex;
+  flex-shrink: 0;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+  color: var(--text-secondary);
+  font-size: 0.82rem;
+
+  strong {
+    color: var(--text-primary);
+    font-size: 0.96rem;
+  }
+
+  @media (max-width: 599.95px) {
+    align-items: flex-start;
+  }
+`;
+
+export const FundacaoTitulo = styled.h3`
+  margin: 4px 0 -6px;
+  color: var(--text-primary);
+  font-family: 'Cinzel', Georgia, 'Times New Roman', serif;
+  font-size: 1rem;
+  letter-spacing: 0.04em;
+`;
+
+export const FundacaoGrid = styled.div`
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+
+  @media (max-width: 599.95px) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+`;
+
+export const FundacaoCard = styled.button`
+  --fundacao-cor: ${({ $tipo }) => coresFundacao[$tipo] ?? 'var(--status-gold)'};
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  min-width: 0;
+  padding: 14px;
+  border: 1px solid color-mix(in srgb, var(--fundacao-cor) 35%, transparent);
+  border-radius: 16px;
+  background: linear-gradient(145deg, color-mix(in srgb, var(--fundacao-cor) 10%, transparent), rgba(16, 14, 28, 0.92));
+  color: var(--text-primary);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.2s ease, transform 0.2s ease;
+
+  &:hover {
+    border-color: var(--fundacao-cor);
+    transform: translateY(-2px);
+  }
+`;
+
+export const FundacaoIcone = styled.span`
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--fundacao-cor) 15%, transparent);
+  color: var(--fundacao-cor);
+`;
+
+export const FundacaoConteudo = styled.span`
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+
+  strong {
+    font-size: 0.92rem;
+  }
+
+  > span {
+    margin-top: 4px;
+    color: var(--text-secondary);
+    font-size: 0.76rem;
+    line-height: 1.4;
+  }
+`;
+
+export const FundacaoProgresso = styled.span`
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+  color: var(--fundacao-cor);
+  font-size: 0.72rem;
+  font-weight: 700;
+
+  i {
+    display: block;
+    flex: 1;
+    height: 4px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.13);
+  }
+`;
+
+export const FundacaoPlaceholder = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 22px;
+  border: 1px solid color-mix(in srgb, ${({ $tipo }) => coresFundacao[$tipo] ?? 'var(--status-gold)'} 35%, transparent);
+  border-radius: 18px;
+  background: radial-gradient(circle at top left, color-mix(in srgb, ${({ $tipo }) => coresFundacao[$tipo] ?? 'var(--status-gold)'} 12%, transparent), rgba(16, 14, 28, 0.96));
+
+  h2 {
+    margin: 0;
+    color: ${({ $tipo }) => coresFundacao[$tipo] ?? 'var(--status-gold)'};
+    font-family: 'Cinzel', Georgia, 'Times New Roman', serif;
+  }
+
+  p {
+    margin: 0;
+    color: var(--text-secondary);
+    line-height: 1.55;
+  }
 `;
 
 export const CaminhoCard = styled.div`

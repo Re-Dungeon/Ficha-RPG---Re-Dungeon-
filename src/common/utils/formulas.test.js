@@ -28,6 +28,7 @@ import {
   calcularRolagemFortuna,
   calcularSecundarios,
   calcularStatusMaximos,
+  arredondarRecursosStatus,
   calcularXpNecessario,
   calcularXpNecessarioNivel,
   dominioVarianteValido,
@@ -316,6 +317,316 @@ describe('calcularPrimariosTotais', () => {
 
     expect(totais.forca).toBe(30);
   });
+
+  it('soma o bônus fixo do Refino antes de aplicar arredondamento sem gravá-lo na base', () => {
+    const totais = calcularPrimariosTotais(
+      { forca: 10 },
+      { forca: 2 },
+      { forca: 3 },
+      { forca: 5 },
+      { musculos: 1 },
+    );
+
+    expect(totais.forca).toBe(25);
+  });
+
+  it('arredonda o resultado final dos atributos principais para o inteiro mais próximo', () => {
+    const totais = calcularPrimariosTotais({ forca: 10.5, vitalidade: 10.4 });
+
+    expect(totais.forca).toBe(11);
+    expect(totais.vitalidade).toBe(10);
+  });
+
+  it('soma bônus fixos antes de aplicar os percentuais do Mar Espiritual nos níveis 0 a 12', () => {
+    const niveisEsperados = [
+      { inteligencia: 100, percepcao: 100 },
+      { inteligencia: 100, percepcao: 105 },
+      { inteligencia: 105, percepcao: 105 },
+      { inteligencia: 105, percepcao: 116 },
+      { inteligencia: 116, percepcao: 116 },
+      { inteligencia: 116, percepcao: 116 },
+      { inteligencia: 116, percepcao: 116 },
+      { inteligencia: 116, percepcao: 116 },
+      { inteligencia: 116, percepcao: 116 },
+      { inteligencia: 116, percepcao: 116 },
+      { inteligencia: 116, percepcao: 116 },
+      { inteligencia: 131, percepcao: 131 },
+      { inteligencia: 131, percepcao: 131 },
+    ];
+
+    niveisEsperados.forEach((esperado, marEspiritualNivel) => {
+      const totais = calcularPrimariosTotais(
+        { inteligencia: 100, percepcao: 100 },
+        {},
+        {},
+        {},
+        {},
+        marEspiritualNivel,
+      );
+
+      expect(totais.inteligencia).toBe(esperado.inteligencia);
+      expect(totais.percepcao).toBe(esperado.percepcao);
+    });
+  });
+
+  it.each([
+    [10, 116, 116, 145, 5],
+    [11, 131, 131, 151, 6],
+    [12, 131, 131, 179, 7],
+  ])(
+    'aplica os bônus cumulativos do Mar Espiritual no nível %i',
+    (nivel, inteligenciaEsperada, percepcaoEsperada, prontidaoEsperada, precisaoEsperada) => {
+      const atributosBase = {
+        forca: 100,
+        vitalidade: 100,
+        agilidade: 100,
+        inteligencia: 100,
+        percepcao: 100,
+        sorte: 100,
+      };
+      const primarios = calcularPrimariosTotais(
+        atributosBase,
+        {},
+        {},
+        {},
+        {},
+        nivel,
+      );
+      const secundarios = calcularSecundarios(
+        primarios,
+        {},
+        {},
+        {},
+        {},
+        {},
+        nivel,
+      );
+
+      expect(primarios.inteligencia).toBe(inteligenciaEsperada);
+      expect(primarios.percepcao).toBe(percepcaoEsperada);
+      expect(secundarios.prontidao).toBe(prontidaoEsperada);
+      expect(secundarios.precisao).toBe(precisaoEsperada);
+      expect(atributosBase).toEqual({
+        forca: 100,
+        vitalidade: 100,
+        agilidade: 100,
+        inteligencia: 100,
+        percepcao: 100,
+        sorte: 100,
+      });
+    },
+  );
+
+  it('não duplica os bônus após recarregar e remove-os ao voltar ao nível zero', () => {
+    const atributosBase = {
+      forca: 100,
+      vitalidade: 100,
+      agilidade: 100,
+      inteligencia: 100,
+      percepcao: 100,
+      sorte: 100,
+    };
+    const totaisSalvos = calcularPrimariosTotais(
+      atributosBase,
+      {},
+      {},
+      {},
+      {},
+      12,
+    );
+    const personagemRecarregado = {
+      atributosBase,
+      atributosTotais: totaisSalvos,
+      marEspiritualNivel: 12,
+    };
+    const totaisRecarregados = calcularPrimariosTotais(
+      personagemRecarregado.atributosBase,
+      {},
+      {},
+      {},
+      {},
+      personagemRecarregado.marEspiritualNivel,
+    );
+
+    expect(totaisRecarregados).toEqual(totaisSalvos);
+    expect(
+      calcularPrimariosTotais(atributosBase, {}, {}, {}, {}, 0),
+    ).toEqual(atributosBase);
+  });
+
+  it('combina Mar Espiritual, Refino, Dantian e Meridianos sem gravar bônus na base', () => {
+    const personagem = {
+      marEspiritualNivel: 12,
+      dantianNivel: 8,
+      meridianos: { absorcao: 7, circulacao: 21, distribuicao: 7 },
+      refinoCorporal: {
+        pele: 6,
+        musculos: 6,
+        ossos: 6,
+        tendoes: 6,
+        orgaos: 6,
+        sangue: 6,
+      },
+    };
+    const base = {
+      forca: 100,
+      vitalidade: 100,
+      agilidade: 100,
+      inteligencia: 100,
+      percepcao: 100,
+      sorte: 100,
+    };
+    const extra = { inteligencia: 10, percepcao: 10 };
+    const bonus = { inteligencia: 5, percepcao: 5 };
+    const bonusCultivo = { inteligencia: 15, percepcao: 15 };
+    const baseOriginal = { ...base };
+    const primarios = calcularPrimariosTotais(
+      base,
+      extra,
+      bonus,
+      bonusCultivo,
+      personagem.refinoCorporal,
+      personagem.marEspiritualNivel,
+    );
+    const secundariosBase = calcularSecundarios(
+      primarios,
+      {},
+      {},
+      {},
+      {},
+      personagem.refinoCorporal,
+      personagem.marEspiritualNivel,
+      personagem.dantianNivel,
+    );
+    const secundarios = calcularSecundarios(
+      primarios,
+      {},
+      {},
+      {},
+      {},
+      personagem.refinoCorporal,
+      personagem.marEspiritualNivel,
+      personagem.dantianNivel,
+      personagem.meridianos,
+    );
+    const statusBase = calcularStatusMaximos(
+      primarios,
+      {},
+      {},
+      personagem.refinoCorporal,
+      personagem.dantianNivel,
+      personagem.marEspiritualNivel,
+    );
+    const statusMaximos = calcularStatusMaximos(
+      primarios,
+      {},
+      {},
+      personagem.refinoCorporal,
+      personagem.dantianNivel,
+      personagem.marEspiritualNivel,
+      personagem.meridianos,
+    );
+
+    expect(primarios.forca).toBe(193);
+    expect(primarios.vitalidade).toBe(193);
+    expect(primarios.agilidade).toBe(193);
+    expect(primarios.inteligencia).toBe(169);
+    expect(primarios.percepcao).toBe(169);
+    expect(secundarios.ataque).toBeGreaterThan(secundariosBase.ataque);
+    expect(secundarios.defesa).toBe(secundariosBase.defesa);
+    expect(secundarios.reacao).toBe(secundariosBase.reacao + 3);
+    expect(secundarios.precisao).toBeGreaterThan(secundariosBase.precisao);
+    expect(secundarios.evasao).toBe(secundariosBase.evasao + 3);
+    expect(secundarios.prontidao).toBeGreaterThan(secundariosBase.prontidao);
+    expect(statusMaximos.hp).toBe(statusBase.hp);
+    expect(statusMaximos.energia).toBeGreaterThan(statusBase.energia);
+    expect(statusMaximos.fadiga).toBeGreaterThan(statusBase.fadiga);
+    expect(calcularPowerCombat(primarios, secundarios)).toBeGreaterThan(
+      calcularPowerCombat(primarios, secundariosBase),
+    );
+    expect(base).toEqual(baseOriginal);
+  });
+
+  it('aplica os modificadores diretos e percentuais de Refino em 36/36', () => {
+    const refinoCorporal = {
+      pele: 6,
+      musculos: 6,
+      ossos: 6,
+      tendoes: 6,
+      orgaos: 6,
+      sangue: 6,
+    };
+    const atributosBase = {
+      forca: 100,
+      vitalidade: 100,
+      agilidade: 100,
+      inteligencia: 100,
+      percepcao: 100,
+      sorte: 100,
+    };
+    const primarios = calcularPrimariosTotais(
+      atributosBase,
+      {},
+      {},
+      {},
+      refinoCorporal,
+    );
+    const secundarios = calcularSecundarios(
+      primarios,
+      {},
+      {},
+      {},
+      {},
+      refinoCorporal,
+    );
+    const statusMaximos = calcularStatusMaximos(
+      primarios,
+      {},
+      {},
+      refinoCorporal,
+    );
+
+    expect(primarios).toEqual({
+      forca: 193,
+      vitalidade: 193,
+      agilidade: 193,
+      inteligencia: 100,
+      percepcao: 100,
+      sorte: 100,
+    });
+    expect(secundarios).toEqual({
+      prontidao: 196,
+      ataque: 66,
+      defesa: 181,
+      reacao: 10,
+      precisao: 6,
+      evasao: 7,
+    });
+    expect(statusMaximos).toEqual({ hp: 741, energia: 133, fadiga: 467 });
+    expect(calcularPowerCombat(primarios, secundarios)).toBe(533);
+    const personagemRecarregado = {
+      atributosBase,
+      atributosTotais: primarios,
+      refinoCorporal,
+    };
+    expect(
+      calcularPrimariosTotais(
+        personagemRecarregado.atributosBase,
+        {},
+        {},
+        {},
+        personagemRecarregado.refinoCorporal,
+      ),
+    ).toEqual(primarios);
+    expect(atributosBase).toEqual({
+      forca: 100,
+      vitalidade: 100,
+      agilidade: 100,
+      inteligencia: 100,
+      percepcao: 100,
+      sorte: 100,
+    });
+  });
 });
 
 describe('calcularSecundarios', () => {
@@ -332,11 +643,25 @@ describe('calcularSecundarios', () => {
     expect(calcularSecundarios(primariosTotais)).toEqual({
       prontidao: 65,
       ataque: 18,
-      defesa: 14,
-      reacao: 8,
-      precisao: 3,
-      evasao: 3,
+      defesa: 13,
+      reacao: 7,
+      precisao: 2,
+      evasao: 2,
     });
+  });
+
+  it('arredonda os secundários somente depois de somar ajustes e percentuais', () => {
+    const resultado = calcularSecundarios({
+      forca: 1,
+      vitalidade: 1,
+      agilidade: 1,
+      inteligencia: 1,
+      percepcao: 1,
+      sorte: 1,
+    });
+
+    expect(Object.values(resultado).every(Number.isInteger)).toBe(true);
+    expect(resultado.defesa).toBe(0);
   });
 
   it('soma os ajustes manuais (base/extra/bônus) do próprio secundário', () => {
@@ -348,7 +673,7 @@ describe('calcularSecundarios', () => {
     );
 
     expect(resultado.ataque).toBe(20);
-    expect(resultado.defesa).toBe(15);
+    expect(resultado.defesa).toBe(14);
   });
 
   it('retorna tudo zero quando os primários totais são zero', () => {
@@ -379,7 +704,76 @@ describe('calcularSecundarios', () => {
     });
 
     expect(resultado.ataque).toBe(23);
-    expect(resultado.defesa).toBe(16);
+    expect(resultado.defesa).toBe(15);
+  });
+
+  it('soma a Defesa fixa do Refino sem alterar Reação', () => {
+    const resultado = calcularSecundarios(
+      primariosTotais,
+      {},
+      {},
+      {},
+      {},
+      { pele: 1, tendoes: 1 },
+    );
+
+    expect(resultado.defesa).toBe(20);
+    expect(resultado.reacao).toBe(7);
+  });
+
+  it('aplica os percentuais acumulados de Prontidão, Ataque e Precisão após os bônus fixos', () => {
+    const primarios = {
+      forca: 250,
+      vitalidade: 250,
+      agilidade: 250,
+      inteligencia: 250,
+      percepcao: 250,
+      sorte: 250,
+    };
+    const semMarEspiritual = calcularSecundarios(primarios);
+    const nivelCinco = calcularSecundarios(primarios, {}, {}, {}, {}, {}, 5);
+    const nivelNove = calcularSecundarios(primarios, {}, {}, {}, {}, {}, 9);
+    const nivelDoze = calcularSecundarios(
+      primarios,
+      {},
+      {},
+      { prontidao: 5, ataque: 10, precisao: 4 },
+      {},
+      {},
+      12,
+    );
+
+    expect(semMarEspiritual).toMatchObject({
+      prontidao: 315,
+      ataque: 100,
+      precisao: 12,
+    });
+
+    expect(nivelCinco.prontidao).toBe(347);
+    expect(nivelNove.ataque).toBe(115);
+    expect(nivelDoze).toMatchObject({
+      prontidao: 416,
+      ataque: 126,
+      precisao: 20,
+    });
+  });
+
+  it('aplica Ataque e Defesa do Dantian cumulativamente nos níveis correspondentes', () => {
+    const niveis = Array.from({ length: 9 }, (_, nivel) =>
+      calcularSecundarios(primariosTotais, {}, {}, {}, {}, {}, 0, nivel),
+    );
+
+    expect(niveis.map(({ ataque, defesa }) => [ataque, defesa])).toEqual([
+      [18, 13],
+      [18, 13],
+      [18, 13],
+      [18, 13],
+      [19, 13],
+      [19, 13],
+      [19, 13],
+      [19, 15],
+      [21, 15],
+    ]);
   });
 
   it('aplica a nova escala de balanceamento para ATA e DEF em 250 e demais referências', () => {
@@ -444,6 +838,36 @@ describe('calcularSecundarios', () => {
       expect(resultado.defesa).toBe(defesa);
     });
   });
+
+  it('aplica todos os modificadores automáticos dos Meridianos em 35/35', () => {
+    const resultado = calcularSecundarios(
+      {
+        forca: 250,
+        vitalidade: 250,
+        agilidade: 250,
+        inteligencia: 250,
+        percepcao: 250,
+        sorte: 250,
+      },
+      {},
+      {},
+      {},
+      {},
+      {},
+      0,
+      0,
+      { absorcao: 7, circulacao: 21, distribuicao: 7 },
+    );
+
+    expect(resultado).toEqual({
+      prontidao: 378,
+      ataque: 119,
+      defesa: 75,
+      reacao: 15,
+      precisao: 15,
+      evasao: 15,
+    });
+  });
 });
 
 describe('calcularStatusMaximos', () => {
@@ -473,6 +897,137 @@ describe('calcularStatusMaximos', () => {
     expect(resultado.hp).toBe(92);
     expect(resultado.energia).toBe(40);
   });
+
+  it('soma o bônus fixo de Saúde Máxima de Sangue depois dos ajustes manuais', () => {
+    const resultado = calcularStatusMaximos(
+      primariosTotais,
+      { hp: { base: 10 } },
+      {},
+      { pele: 1, sangue: 1 },
+    );
+
+    expect(resultado.hp).toBe(107);
+  });
+
+  it('aplica o bônus fixo de Fadiga Máxima de Órgãos sem alterar Saúde', () => {
+    expect(calcularStatusMaximos(primariosTotais, {}, {}, { orgaos: 1 })).toEqual({
+      hp: 82,
+      energia: 45,
+      fadiga: 54,
+    });
+  });
+
+  it('aplica Energia e Fadiga Máximas dos Meridianos sem alterar os valores atuais', () => {
+    const status = {
+      energia: { atual: 20 },
+      fadiga: { atual: 12 },
+    };
+    const resultado = calcularStatusMaximos(
+      primariosTotais,
+      status,
+      {},
+      {},
+      0,
+      0,
+      { absorcao: 2, circulacao: 4 },
+    );
+
+    expect(resultado).toEqual({ hp: 82, energia: 55, fadiga: 44 });
+    expect(status).toEqual({
+      energia: { atual: 20 },
+      fadiga: { atual: 12 },
+    });
+  });
+
+  it('arredonda os máximos de status ao inteiro mais próximo depois da fórmula', () => {
+    expect(
+      calcularStatusMaximos({
+        forca: 1,
+        vitalidade: 0,
+        agilidade: 0,
+        inteligencia: 0,
+        percepcao: 0,
+        sorte: 0,
+      }),
+    ).toEqual({ hp: 1, energia: 0, fadiga: 0 });
+  });
+
+  it('aplica os percentuais de Energia e Fadiga Máximas do Dantian nos níveis 0 a 8', () => {
+    const niveis = Array.from({ length: 9 }, (_, nivel) =>
+      calcularStatusMaximos(primariosTotais, {}, {}, {}, nivel),
+    );
+
+    expect(niveis.map(({ energia, fadiga }) => [energia, fadiga])).toEqual([
+      [45, 39],
+      [49, 39],
+      [56, 39],
+      [56, 39],
+      [56, 39],
+      [56, 43],
+      [63, 43],
+      [63, 43],
+      [67, 43],
+    ]);
+  });
+
+  it('aplica o bônus de Energia depois dos ajustes existentes sem alterar o valor atual', () => {
+    const resultado = calcularStatusMaximos(
+      primariosTotais,
+      { energia: { base: 5, atual: 20 } },
+      {},
+      {},
+      6,
+    );
+
+    expect(resultado.energia).toBe(70);
+  });
+
+  it('combina percentuais de Saúde, Energia e Fadiga aditivamente sem tocar nos valores atuais', () => {
+    const status = {
+      hp: { base: 2, atual: 10 },
+      energia: { base: 5, atual: 20 },
+      fadiga: { bonus: 1, atual: 12 },
+    };
+    const resultado = calcularStatusMaximos(
+      primariosTotais,
+      status,
+      {},
+      { orgaos: 1 },
+      6,
+      10,
+    );
+
+    expect(resultado).toEqual({ hp: 97, energia: 82, fadiga: 69 });
+    expect(status).toEqual({
+      hp: { base: 2, atual: 10 },
+      energia: { base: 5, atual: 20 },
+      fadiga: { bonus: 1, atual: 12 },
+    });
+
+  });
+
+  it('arredonda atuais e máximos de status sem alterar os outros campos', () => {
+    expect(
+      arredondarRecursosStatus(
+        {
+          hp: { atual: 12.5, base: 2, maximo: 50.6 },
+          saude: { atual: 2.6, maximo: 9.4 },
+          energia: { atual: 3.4, bonus: 1 },
+          fadiga: { atual: 4.5, maximo: 6.4 },
+        },
+        { hp: 51.5, saude: 10.5, energia: 20.6, fadiga: 7.5 },
+      ),
+    ).toEqual({
+      hp: { atual: 13, base: 2, maximo: 52 },
+      saude: { atual: 3, maximo: 52 },
+      energia: { atual: 3, bonus: 1, maximo: 21 },
+      fadiga: { atual: 5, maximo: 8 },
+    });
+
+    expect(
+      arredondarRecursosStatus({ saude: { maximo: 9.4 } }, { saude: 10.5 }),
+    ).toEqual({ saude: { maximo: 11 } });
+  });
 });
 
 describe('calcularPowerCombat', () => {
@@ -498,7 +1053,7 @@ describe('calcularPowerCombat', () => {
     expect(calcularPowerCombat(primariosTotais, secundariosTotais)).toBe(94);
   });
 
-  it('usa floor (arredonda para baixo)', () => {
+  it('arredonda o Power Combat para o inteiro mais próximo', () => {
     const primariosTotais = {
       forca: 0,
       vitalidade: 0,
@@ -507,9 +1062,9 @@ describe('calcularPowerCombat', () => {
       percepcao: 0,
       sorte: 0,
     };
-    const secundariosTotais = { ataque: 2, defesa: 0, reacao: 0, precisao: 0, evasao: 0, prontidao: 0 };
+    const secundariosTotais = { ataque: 1, defesa: 0, reacao: 0, precisao: 0, evasao: 0, prontidao: 0 };
 
-    // 2*0.6 = 1.2 -> floor = 1
+    // 1*0.6 = 0.6 -> 1
     expect(calcularPowerCombat(primariosTotais, secundariosTotais)).toBe(1);
   });
 });

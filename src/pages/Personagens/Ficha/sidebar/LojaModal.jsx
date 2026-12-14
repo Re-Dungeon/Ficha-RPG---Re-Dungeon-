@@ -119,6 +119,8 @@ const LojaModal = ({ open, onClose, personagem, onSave, onInventarioAtualizado =
     personagem.atributosExtra,
     personagem.atributosBonus,
     bonusCultivoTotal.primarios,
+    personagem.refinoCorporal,
+    personagem.marEspiritualNivel,
   );
   const itensParaEspaco = itensInventario.map(item => ({
     espaco: item.pesoUnitario ?? 0,

@@ -9,6 +9,7 @@ import CloseIcon from '@mui/icons-material/Close';
 import LockIcon from '@mui/icons-material/Lock';
 
 import NumberField from 'components/NumberField/NumberField';
+import { arredondarResultado } from 'common/utils/formulas';
 import {
   NumberFieldBox,
   NumberFieldLabel,
@@ -41,7 +42,12 @@ const StatusCard = ({ label, variante, grande = false, maximo, atual, atualName,
   const { submitForm } = useFormikContext();
   const snapshotRef = useRef(null);
 
-  const percentual = maximo > 0 ? Math.min(100, Math.max(0, (atual / maximo) * 100)) : 0;
+  const maximoInteiro = arredondarResultado(maximo);
+  const atualInteiro = arredondarResultado(Number(atualField.value ?? atual) || 0);
+  const percentual =
+    maximoInteiro > 0
+      ? Math.min(100, Math.max(0, (atualInteiro / maximoInteiro) * 100))
+      : 0;
 
   const abrir = () => {
     snapshotRef.current = {
@@ -74,8 +80,8 @@ const StatusCard = ({ label, variante, grande = false, maximo, atual, atualName,
 
   // Dano/cura rápidos: ajusta o atual (0..máximo) e grava na hora, sem fechar.
   const ajustarRapido = delta => {
-    const atualNumero = Number(atualField.value) || 0;
-    const novo = Math.min(Math.max(atualNumero + delta, 0), Math.max(maximo, 0));
+    const atualNumero = arredondarResultado(Number(atualField.value) || 0);
+    const novo = Math.min(Math.max(atualNumero + delta, 0), Math.max(maximoInteiro, 0));
     if (novo === atualNumero) return;
     snapshotRef.current = { ...snapshotRef.current, atual: novo };
     Promise.resolve(atualHelpers.setValue(novo)).then(() => submitForm());
@@ -86,7 +92,7 @@ const StatusCard = ({ label, variante, grande = false, maximo, atual, atualName,
       <StatusColunaButton type="button" onClick={abrir}>
         <StatusTitulo>{label}</StatusTitulo>
         <StatusSubtitulo>
-          {atual} / {maximo}
+          {atualInteiro} / {maximoInteiro}
         </StatusSubtitulo>
         <StatusBarraTrack $grande={grande}>
           <StatusBarraFill $percentual={percentual} $variante={variante} />
@@ -109,9 +115,13 @@ const StatusCard = ({ label, variante, grande = false, maximo, atual, atualName,
                   Máximo
                   <LockIcon fontSize="inherit" />
                 </NumberFieldLabel>
-                <NumberFieldBox value={maximo} disabled />
+                <NumberFieldBox value={maximoInteiro} disabled />
               </NumberFieldWrapper>
-              <NumberField name={atualName} label="Atual" />
+              <NumberField
+                name={atualName}
+                label="Atual"
+                displayValue={arredondarResultado(Number(atualField.value) || 0)}
+              />
             </FieldsRow>
             <AjusteRapidoRow role="group" aria-label={`Ajuste rápido de ${label}`}>
               {AJUSTES_RAPIDOS.map(delta => (

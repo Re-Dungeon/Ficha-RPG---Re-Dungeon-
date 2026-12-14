@@ -22,6 +22,8 @@ const TreinamentoTab = ({ personagem }) => {
     personagem.atributosExtra,
     personagem.atributosBonus,
     bonusCultivoTotal.primarios,
+    personagem.refinoCorporal,
+    personagem.marEspiritualNivel,
   );
 
   return (

@@ -12,6 +12,12 @@ Este documento descreve como migrar o site atual (HTML/CSS/JS vanilla, ~88 mil l
 
 **Desvio importante em relação à seção 0**: a migração **não** foi feita em um repositório novo separado — foi implementada neste mesmo repositório (`Ficha-RPG---Re-Dungeon-`), substituindo o site vanilla no lugar. Os arquivos antigos (`js/`, `css/`, `index.html`, `data/*.js`, `html-components/`) já foram removidos. Ver `CLAUDE.md` para as convenções de código deste projeto.
 
+### Talento Inato (2026-12-14)
+
+- O Despertar do Talento acontece uma vez na Central de Cultivo. `talentoInato` guarda a rolagem, a classificação, a recompensa, a campanha de publicação e o estado do anúncio; o registro e a concessão de PCI Gerais são gravados juntos em uma transação do documento existente do personagem.
+- Personagens novos são inicializados com zero PCI Gerais e específicos. O fallback histórico de 1 PCI Geral para documentos legados sem o campo permanece para preservar personagens antigos. Resets do Corpo Imortal não removem `talentoInato`.
+- O anúncio usa uma mensagem `tipo: 'texto'` no chat existente, com ID determinístico por personagem; não altera coleções nem regras do Firestore.
+
 ### QOL leva 1 (2026-11-09)
 
 Decisões que mudam como a ficha grava (valem para código novo):
@@ -242,7 +248,8 @@ A análise do código vanilla revelou dívida técnica típica de um projeto que
 
 ### 2.1 Decisões já tomadas (não reabrir)
 - **Reputação (Fama/Terror) — implementada em 2026-07-22, mas em modelo diferente do site vanilla.** A versão descrita em `FUNCIONALIDADES.md` §5 (Fama/Temor globais, por Mundo/Região, com limiares fixos 6/11/21/31/46/61/76/91) **não foi portada** — ver seção "Decisões e desvios" abaixo para o modelo realmente implementado, por Origem.
-- **Corpo Imortal não será implementado nesta fase.** Documentado em `FUNCIONALIDADES.md` §19, fora do roadmap.
+- **Os quatro sistemas do Corpo Imortal, PCI e seus resets estão implementados.** Refino Corporal, Dantian, Meridianos e Mar Espiritual persistem seus próprios campos; benefícios de atributos são derivados, sem alterar a base. O Refino Corporal tem seis estruturas independentes, cada uma de 0 a 6 níveis (36 no total): Pele concede Defesa `7/11/15/19/23/27`; Músculos, Força; Ossos, Vitalidade; e Tendões, Agilidade `5/8/11/14/17/20` cada; Órgãos concede Fadiga Máxima e Sangue, Saúde Máxima `15/25/35/45/60/70` cada. Seus marcos automáticos e cumulativos são 6/36 (+5% Saúde, +5% Defesa), 18/36 (+10% Força, Vitalidade e Agilidade) e 36/36 (+15% Saúde, +10% Defesa e Fadiga). Os bônus antigos de dano, recuperação e resistência não se aplicam. O Dantian possui 8 níveis, mantendo os benefícios existentes e os marcos em 2/8, 5/8 e 8/8. O Mar Espiritual possui 12 níveis, benefícios automáticos por nível e marcos em 3/12, 7/12 e 12/12, cada um com uma escolha permanente consultiva em `marEspiritualEscolhas`. PCI Geral ausente equivale a 1; quatro saldos específicos começam em zero. Personagens legados migram seu saldo disponível para Geral e registram os níveis adquiridos como investimentos Gerais, uma única vez. Aprimoramentos consomem primeiro o saldo específico e depois Geral; resets devolvem cada investimento à origem e o reset geral preserva saldos disponíveis. Os resets recalculam atributos e máximos e limitam Vida/Qi atuais, sem afetar Cultivo ou Pontos de Cultivo.
+- **Meridianos — progressão atual:** os três caminhos persistidos são independentes e sequenciais: Absorção Espiritual (7 níveis), Circulação Energética (21) e Distribuição Espiritual (7), totalizando 35 PCI. Os pontos corporais correspondem individualmente aos níveis adquiridos. Bônus automáticos integram fórmulas e atributos derivados; EXP, recuperação e consumo de Energia são apenas consultivos. O ganho de EXP de Cultivo não recebe multiplicador automático. Quatro marcos são derivados diretamente dos níveis (Absorção 7/7, Circulação 21/21, Distribuição 7/7 e total 35/35) e desbloqueiam habilidades consultivas de uso manual; não alteram fórmulas nem persistem estado próprio, contadores ou usos.
 - **Companheiros não serão implementados nesta fase.** Documentado em `FUNCIONALIDADES.md` §17 (e as seções que o referenciam — Aptidões de Companheiro em §9, Companheiro Arts em §10, Inventário isolado em §17), fora do roadmap.
 - **Cultivação não será implementada nesta fase.** Documentado em `FUNCIONALIDADES.md` §18, fora do roadmap.
 - **A barra de desbloqueio de Classes por Power Combat continua puramente informativa.** Não vira trava automática de seleção de classe — replica o comportamento atual (marcos visuais em 100/200/300 PC), sem bloquear a escolha. A única trava real permanece sendo o limite de 3 classes simultâneas.
@@ -259,12 +266,12 @@ Atributos, Status (HP/Energia/Fadiga), Power Combat, Sorte/Fortuna (+ histórico
 ### 2.3 Fora do escopo (backlog futuro, não portar agora)
 | Sistema | Por quê fica de fora agora |
 |---|---|
-| Corpo Imortal | Decisão de produto — não implementar nesta fase |
+| Corpo Imortal (exceto Refino Corporal, Dantian, Meridianos, Mar Espiritual, modificadores numéricos e PCI) | Aquisição de PCI por classes e aplicação mecânica dos efeitos passivos não numéricos ficam para etapas futuras |
 | Companheiros (ficha, inventário isolado, aptidões/arts de companheiro, clonagem) | Decisão de produto — não implementar nesta fase |
 | Cultivação (universal + Elder Gods/Boreal Line/Murim) | Decisão de produto — não implementar nesta fase |
 | Importação de ficha antiga (`.json` do site vanilla) | Decisão de produto — sem ferramenta de conversão; personagens começam do zero no site novo |
 
-A modelagem do documento `personagens` (seção 5) deixa esses campos comentados/reservados para que, quando algum deles voltar ao roadmap, a estrutura de dados não precise ser redesenhada do zero.
+A modelagem do documento `personagens` (seção 5) deixa os campos dos sistemas ainda pendentes comentados/reservados para que, quando voltarem ao roadmap, a estrutura de dados não precise ser redesenhada do zero.
 
 ---
 
@@ -418,8 +425,51 @@ Em todo campo que referencia outra coleção (`universo`, `raca`, `classes`, `or
     },
   },
 
+  pontosCorpoImortal: number,   // PCI Geral; novos personagens começam em 0; em fichas legadas, ausente equivale a 1
+  pontosCorpoImortalSaldos: {   // PCI específicos; saldos independentes de cada sistema
+    refinoCorporal: number,
+    dantian: number,
+    meridianos: number,
+    marEspiritual: number,
+  },
+  pontosCorpoImortalInvestimentos: { // origem dos PCI gastos por sistema
+    refinoCorporal: { geral: number, especifico: number },
+    dantian: { geral: number, especifico: number },
+    meridianos: { geral: number, especifico: number },
+    marEspiritual: { geral: number, especifico: number },
+  },
+  pontosCorpoImortalVersao: 1, // marca a migração única do esquema de PCI
+  talentoInato?: {             // despertar único; PCI Gerais concedidos junto com este registro em transação
+    rolagem: number,           // resultado oficial do d100 (1..100)
+    classificacao: string,     // faixa de talento correspondente
+    pciGerais: number,         // recompensa concedida
+    cor: string,               // cor de raridade para a interface
+    campanhaId: string | null, // campanha destino do anúncio (chat aberto ou primeira vinculada)
+    chatPublicada: boolean,    // evita repetir publicação já confirmada
+  },
+  dantianNivel: 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8,  // nível persistido; campo ausente equivale a 0; bônus de Qi são derivados nas fórmulas
+  marEspiritualNivel: 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12,  // nível persistido; campo ausente equivale a 0; modificadores existentes são derivados nas fórmulas
+  marEspiritualEscolhas?: {    // uma escolha permanente por marco; os IDs válidos são validados antes da escrita
+    3?: 'percepcao-do-invisivel' | 'consciencia-paralela' | 'leitura-espiritual',
+    7?: 'dilatacao-da-consciencia' | 'memoria-da-alma' | 'vontade-inquebrantavel',
+    12?: 'consciencia-absoluta' | 'alma-indestrutivel' | 'dominio-da-consciencia' | 'transcendencia-mental',
+  },
+  meridianos: {                  // progresso persistido dos três caminhos; ausente/caminho ausente equivale a 0
+    absorcao: 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7,
+    circulacao: number, // inteiro no intervalo 0..21
+    distribuicao: 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7,
+  },
+  refinoCorporal: {             // seis níveis independentes (0..6) por estrutura; modificadores são derivados, não gravados nos atributos-base
+    pele: 0 | 1 | 2 | 3 | 4 | 5 | 6,
+    musculos: 0 | 1 | 2 | 3 | 4 | 5 | 6,
+    ossos: 0 | 1 | 2 | 3 | 4 | 5 | 6,
+    tendoes: 0 | 1 | 2 | 3 | 4 | 5 | 6,
+    orgaos: 0 | 1 | 2 | 3 | 4 | 5 | 6,
+    sangue: 0 | 1 | 2 | 3 | 4 | 5 | 6,
+  },
+
   // reservado para quando estes sistemas voltarem ao roadmap (não usar ainda — seção 2.3)
-  // corpoImortal: { dantian, meridianos, refino, marEspiritual, melhoriasDesbloqueadas: [...] },
+  // corpoImortal: { melhoriasDesbloqueadas: [...] },
   // cultivacao: { universal: {...}, elderGods: {...}, borealLine: {...}, murim: {...} },
 
   createdAt: serverTimestamp(),
@@ -659,14 +709,15 @@ Mesmo sem Companheiros nesta fase, vale desenhar o componente de Inventário e o
 - Deploy (GitHub Pages, via GitHub Actions — ver `.github/workflows/deploy.yml`).
 
 ### Backlog futuro (fora desta migração)
-Reputação, Corpo Imortal, Companheiros, Cultivação — ver seção 2.3. Quando alguma dessas voltar ao roadmap, reabrir a modelagem comentada na seção 5 e criar uma fase própria, seguindo o mesmo padrão de leitura de catálogo (se aplicável) + campos/subcoleção em `personagens`.
+Reputação, funções restantes do Corpo Imortal, Companheiros, Cultivação — ver seção 2.3. Quando alguma dessas voltar ao roadmap, reabrir a modelagem comentada na seção 5 e criar uma fase própria, seguindo o mesmo padrão de leitura de catálogo (se aplicável) + campos/subcoleção em `personagens`.
 
 ---
 
 ## 11. Riscos, decisões pendentes e pontos de atenção
 
 ### Decisões já resolvidas (não reabrir)
-- ✅ Corpo Imortal, Companheiros e Cultivação ficam fora desta fase (seção 2). Reputação **saiu dessa lista em 2026-07-22** — foi implementada, mas em modelo por Origem (não o antigo Mundo/Região), ver seção 2.1.
+- ✅ Refino Corporal aplica os bônus fixos cumulativos das seis estruturas e os três marcos automáticos (6/36, 18/36, 36/36), sem gravá-los nos atributos-base ou manter efeitos secundários antigos. Os modificadores fixos e percentuais são combinados nas fórmulas de primários, secundários, máximos de status e Power Combat. O Dantian possui 8 níveis, Meridianos 35 níveis (7/21/7) e o Mar Espiritual 12 níveis. PCI Geral ausente equivale a 1; PCI específico, investimentos por sistema e versão da migração são persistidos no documento de `personagens`. Personagens antigos têm o saldo legado preservado como Geral, com progresso existente contabilizado como investimento Geral; a migração é incluída na primeira operação de PCI e não se repete após a versão ser gravada. O consumo prioriza o saldo específico; operações de saldo, progresso e investimento são persistidas juntas. Resets individuais e geral devolvem os investimentos à origem, preservando todos os saldos disponíveis; o reset geral também limpa as escolhas do Mar Espiritual. Os resets recalculam máximos e limitam Vida/Qi atuais. Reputação **saiu dessa lista em 2026-07-22** — foi implementada em modelo por Origem (não o antigo Mundo/Região), ver seção 2.1.
+- ✅ Meridianos: 35 aprimoramentos sequenciais em caminhos independentes (7/21/7); bônus automáticos são derivados, enquanto os efeitos consultivos não alteram EXP ou status automaticamente. Marcos sem efeitos ativos até a definição posterior dos benefícios.
 - ✅ Barra de desbloqueio de Classes por Power Combat permanece apenas informativa, sem virar trava automática (seção 2.1).
 - ✅ Aptidões não concedem mais bônus numérico a atributos — Vantagens são só texto narrativo (seção 2.1).
 - ✅ Loja Rokmas lê `itens` filtrada por `universo` do personagem — sem catálogo próprio (seção 2.1/4).

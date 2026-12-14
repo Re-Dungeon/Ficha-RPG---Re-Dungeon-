@@ -27,7 +27,12 @@ import {
 } from './config';
 import { getItensInventario, removeItemInventario, updateItemInventario } from 'service/storage';
 import ErrorSnackbar from 'components/ErrorSnackbar/ErrorSnackbar';
-import { avancarDuracaoCondicoes } from 'common/utils/formulas';
+import {
+  avancarDuracaoCondicoes,
+  arredondarRecursosStatus,
+  arredondarResultado,
+  arredondarStatusMaximos,
+} from 'common/utils/formulas';
 import { QUALIDADE_META, obterEmojiTipo } from 'pages/Personagens/Ficha/inventario/constants';
 import { rotulosDosStatus } from './avisoChat';
 
@@ -257,14 +262,14 @@ const obterStatusReal = (personagem, tipo, alias = tipo) => {
 const obterStatusAtual = (personagem, tipo, alias = tipo) => {
   const item = obterStatusReal(personagem, tipo, alias);
   const valor = Number(item?.atual ?? item?.valor ?? 0);
-  return Number.isFinite(valor) ? Math.max(0, valor) : 0;
+  return Number.isFinite(valor) ? Math.max(0, arredondarResultado(valor)) : 0;
 };
 
 const obterStatusMaximo = (personagem, tipo, alias = tipo) => {
   const item = obterStatusReal(personagem, tipo, alias);
   const maximos = personagem?.statusMaximos ?? {};
   const valor = Number(maximos[tipo] ?? maximos[alias] ?? item?.maximo ?? 0);
-  return Number.isFinite(valor) ? Math.max(0, valor) : 0;
+  return Number.isFinite(valor) ? Math.max(0, arredondarResultado(valor)) : 0;
 };
 
 const calcularRecuperacaoStatus = (personagem, percentual) => {
@@ -334,7 +339,15 @@ const ProntidaoModal = ({ open, onClose, personagem, onSave = null, prontidaoVal
     setEstadoCombate(proximoEstado);
     if (!onSave) return true;
     try {
-      await onSave({ ...patchExtra, estadoCombate: proximoEstado });
+      const patch = { ...patchExtra };
+      if (patch.status) {
+        const statusMaximos = patch.statusMaximos ?? personagem?.statusMaximos;
+        if (statusMaximos) {
+          patch.statusMaximos = arredondarStatusMaximos(statusMaximos);
+        }
+        patch.status = arredondarRecursosStatus(patch.status, patch.statusMaximos ?? {});
+      }
+      await onSave({ ...patch, estadoCombate: proximoEstado });
       return true;
     } catch (error) {
       // eslint-disable-next-line no-console
@@ -815,7 +828,9 @@ const ProntidaoModal = ({ open, onClose, personagem, onSave = null, prontidaoVal
       const statusAtual = proximoStatus[chave] ?? proximoStatus[statusId] ?? {};
       const maximoAtual = Number(proximoStatusMaximos[chave] ?? proximoStatusMaximos[statusId] ?? statusAtual.maximo ?? 0) || 0;
       const atualAtual = Number(statusAtual.atual ?? 0) || 0;
-      const proximoValor = Math.min(maximoAtual, atualAtual + valorRecuperacao);
+      const proximoValor = arredondarResultado(
+        Math.min(maximoAtual, atualAtual + valorRecuperacao),
+      );
 
       proximoStatus[chave] = {
         ...statusAtual,

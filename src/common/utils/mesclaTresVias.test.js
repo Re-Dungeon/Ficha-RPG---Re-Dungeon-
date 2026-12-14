@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest';
 
-import { mesclarTresVias, valoresIguais } from 'common/utils/mesclaTresVias';
+import {
+  mesclarTresVias,
+  mesclarTresViasComRemocoes,
+  valoresIguais,
+} from 'common/utils/mesclaTresVias';
 
 const status = (hp, energia) => ({
   hp: { base: 10, extra: 0, bonus: 0, atual: hp },
@@ -57,6 +61,34 @@ describe('mesclarTresVias', () => {
   it('sem base devolve o patch como veio', () => {
     const patch = { status: status(1, 1) };
     expect(mesclarTresVias(undefined, patch, { status: status(9, 9) })).toBe(patch);
+  });
+});
+
+describe('mesclarTresViasComRemocoes', () => {
+  it('remove pontos ausentes do mapa do patch e preserva valores de outros ranks', () => {
+    const base = {
+      cultivoBonus: {
+        primarios: { forca: { r1: 3, r2: 4 } },
+        secundarios: { ataque: { r1: 2 } },
+      },
+    };
+    const patch = {
+      cultivoBonus: {
+        primarios: { forca: { r2: 4 } },
+      },
+    };
+    const atual = {
+      cultivoBonus: {
+        primarios: { forca: { r1: 3, r2: 5, r3: 6 } },
+        secundarios: { ataque: { r1: 2 } },
+      },
+    };
+
+    expect(mesclarTresViasComRemocoes(base, patch, atual)).toEqual({
+      cultivoBonus: {
+        primarios: { forca: { r2: 5, r3: 6 } },
+      },
+    });
   });
 });
 
