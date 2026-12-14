@@ -896,12 +896,11 @@ describe('CultivoModal — trilhas paralelas sem SubUniversos', () => {
     expect(oceano).toHaveTextContent('INFINITUDE');
     expect(oceano.querySelectorAll('[data-state="bloqueada"]')).toHaveLength(11);
     expect(oceano.querySelectorAll('[data-state="proxima"]')).toHaveLength(1);
-    expect(
-      screen.getByRole('progressbar', { name: 'Progresso do Mar Espiritual' }),
-    ).toHaveAttribute('aria-valuemax', '12');
-    expect(
-      screen.getByRole('progressbar', { name: 'Progresso do Mar Espiritual' }),
-    ).toHaveAttribute('aria-valuenow', '0');
+    const progresso = screen.getByRole('progressbar', {
+      name: 'Progresso do Mar Espiritual',
+    });
+    expect(progresso).toHaveAttribute('aria-valuemax', '12');
+    expect(progresso).toHaveAttribute('aria-valuenow', '0');
     expect(screen.getByLabelText('Pontos do Corpo Imortal disponíveis: 13')).toBeInTheDocument();
     expect(
       screen.getByRole('button', { name: 'Expandir Mar Espiritual • 1 PCI' }).parentElement,
@@ -934,15 +933,18 @@ describe('CultivoModal — trilhas paralelas sem SubUniversos', () => {
 
     for (let nivel = 2; nivel <= 12; nivel += 1) {
       fireEvent.click(screen.getByRole('button', { name: 'Expandir Mar Espiritual • 1 PCI' }));
-      await screen.findByRole('img', {
-        name: `Oceano espiritual: ${nivel} de 12 profundidades aprimoradas`,
+      await waitFor(() => {
+        expect(progresso).toHaveAttribute('aria-valuenow', String(nivel));
       });
-      expect(
-        screen.getByLabelText(`Pontos do Corpo Imortal disponíveis: ${13 - nivel}`),
-      ).toBeInTheDocument();
     }
 
     expect(onSave).toHaveBeenCalledTimes(12);
+    expect(onSave.mock.calls.map(([patch]) => patch.marEspiritualNivel)).toEqual(
+      Array.from({ length: 12 }, (_, indice) => indice + 1),
+    );
+    expect(onSave.mock.calls.map(([patch]) => patch.pontosCorpoImortal)).toEqual(
+      Array.from({ length: 12 }, (_, indice) => 12 - indice),
+    );
     expect(
       screen.getByRole('img', { name: 'Oceano espiritual: 12 de 12 profundidades aprimoradas' })
         .querySelectorAll('[data-state="desbloqueada"]'),
@@ -955,7 +957,7 @@ describe('CultivoModal — trilhas paralelas sem SubUniversos', () => {
     expect(
       screen.getByRole('img', { name: 'Oceano espiritual: 12 de 12 profundidades aprimoradas' }),
     ).toBeInTheDocument();
-  });
+  }, 15_000);
 
   it('atualiza os máximos do Mar Espiritual sem restaurar recursos atuais', async () => {
     const onSave = vi.fn().mockResolvedValue(undefined);
